@@ -184,6 +184,9 @@ function normalizeTopic(raw, sourceFile) {
   ].map((k) => String(k).trim()).filter(Boolean))].slice(0, 60);
   return {
     id,
+    order: typeof raw.order === "number" ? raw.order
+      : typeof raw.sira === "number" ? raw.sira
+      : typeof raw["sıra"] === "number" ? raw["sıra"] : null,
     course,
     title,
     author: String(raw.author || raw.hoca || "").trim(),
@@ -372,15 +375,36 @@ for (const f of topicFiles) {
 next = [...new Set(next)];
 const orderIndex = new Map(TOPIC_ORDER.map((f, i) => [f, i]));
 const lastKnownByFolder = {};
+const firstKnownByFolder = {};
 TOPIC_ORDER.forEach((f, i) => {
-  lastKnownByFolder[f.split("/").slice(0, 2).join("/")] = i;
+  const folder = f.split("/").slice(0, 2).join("/");
+  if (firstKnownByFolder[folder] === undefined) firstKnownByFolder[folder] = i;
+  lastKnownByFolder[folder] = i;
 });
+const fileOrder = new Map();
+for (const f of next) {
+  try {
+    const parsed = parseTopics(path.join(root, f));
+    const ord = parsed && parsed[0] &&
+      (typeof parsed[0].order === "number" ? parsed[0].order
+        : typeof parsed[0].sira === "number" ? parsed[0].sira
+        : typeof parsed[0]["sıra"] === "number" ? parsed[0]["sıra"] : null);
+    if (typeof ord === "number") fileOrder.set(f, ord);
+  } catch {}
+}
 next = next
   .map((f, i) => {
+    const folder = f.split("/").slice(0, 2).join("/");
+    const ord = fileOrder.get(f);
     let key;
-    if (orderIndex.has(f)) key = orderIndex.get(f);
-    else {
-      const folder = f.split("/").slice(0, 2).join("/");
+    if (typeof ord === "number" && ord < 1000) {
+      key = (firstKnownByFolder[folder] ?? TOPIC_ORDER.length) - 1 + ord / 1000;
+    } else if (orderIndex.has(f)) {
+      key = orderIndex.get(f);
+    } else if (typeof ord === "number") {
+      key = (lastKnownByFolder[folder] ?? TOPIC_ORDER.length) + 0.5 +
+        (ord - 1000) / 10000 + i / 100000;
+    } else {
       key = (lastKnownByFolder[folder] ?? TOPIC_ORDER.length) + 0.5 + i / 10000;
     }
     return { f, key };
