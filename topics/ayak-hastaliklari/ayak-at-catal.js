@@ -1,5 +1,5 @@
 // Ayak Hastalıkları > Çatal Çürüğü, Ökçe Darlığı, Tırnak Çatlağı ve Krapo (At)
-// Yeni konu eklerken bu dosyayı kopyalayıp alanları değiştirmen yeterli.
+// Otomatik yapılandırıldı; elle düzenleme yapma, yeni JS atman yeterli.
 window.__VM_REGISTER_TOPIC__({
  "id": "ayak-at-catal",
  "course": "Ayak Hastalıkları",
@@ -182,6 +182,44 @@ window.__VM_REGISTER_TOPIC__({
   "ölü dokular kürete edilir basınçlı bandaj",
   "bandaj haftada bir 6-8 hafta tekrar"
  ],
+ "sectionKeywords": {
+  "Çatal Çürüğü": [
+   "çatal çürüğü yumuşaması direncini kaybetmesi erimesi",
+   "Spherophorus necrophorus ıslak çamurlu zemin",
+   "idrar gaitalı altlıklar kapalı nal havasız ökçe darlığı",
+   "lezyon orta oluktan başlar fena koku siyah irinli akıntı",
+   "çatal basınca duyarlı sümbüğü ile basar kasnakta halkalar",
+   "nekrotik kısımlar kürete edilir yaş antiseptik kompres"
+  ],
+  "Ökçe Darlığı": [
+   "ökçe darlığı çatalın atrofiye uğraması arka yarım daralması",
+   "hafif orta ileri derece çatal çürüğü yere temas",
+   "uzun mahmuzlu nal podotrochlosis genç yaşta nallama",
+   "yuvarlak form kaybolur ökçe dayakları yaklaşır orta oluk daralır",
+   "ayağını dik basar bükük dizli ökçeler üst üste biner",
+   "kıkırdak kemikleşir ökçe nekrozu tutuk yürüyüş",
+   "yarım ay şeklinde nal içten yaprağı dışa meyilli",
+   "kasnağa oluklar açmak törpülemek esneme"
+  ],
+  "Tırnak Çatlağı ve Kırığı": [
+   "tırnak çatlağı kırığı kasnakta dikey yatay yarıklar",
+   "tırnağın kuru olması uzun süre yontulmaması ökçe darlığı",
+   "kronik arpalama kontüzyonlar korona yaraları",
+   "yüzlek çatlaklar derin çatlak canlı doku sıkışır",
+   "horoz yürüyüşü pis kokulu yeşilimsi irin",
+   "enlemesine çentik yarığın ilerlemesi önlenir",
+   "korona bölgesinin 2-3 mm altından çentik kornu çatlaksız",
+   "köprülü yapraklı nal agraflarla dikilebilir plastik madde"
+  ],
+  "Krapo": [
+   "krapo çatal ökçeler taban koriumu eksudatif proliferatif vejetasyonlu",
+   "ayak kanseri zeminin ıslak hijyenik olmaması",
+   "karnabahar görünümünde üremeler beyaz peynir kıvamında",
+   "ülserler çabuk kanayan yaralar kanser izlenimi",
+   "ölü dokular kürete edilir basınçlı bandaj",
+   "bandaj haftada bir 6-8 hafta tekrar"
+  ]
+ },
  "cases": [],
  "quiz": []
 });

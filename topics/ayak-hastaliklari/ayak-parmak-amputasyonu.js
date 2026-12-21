@@ -1,5 +1,5 @@
 // Ayak Hastalıkları > Parmak Amputasyonu ve Dezartikülasyonu
-// Yeni konu eklerken bu dosyayı kopyalayıp alanları değiştirmen yeterli.
+// Otomatik yapılandırıldı; elle düzenleme yapma, yeni JS atman yeterli.
 window.__VM_REGISTER_TOPIC__({
  "id": "ayak-parmak-amputasyonu",
  "course": "Ayak Hastalıkları",
@@ -241,12 +241,90 @@ window.__VM_REGISTER_TOPIC__({
   "İVREGAB post-operatif üç kez",
   "İM antibiyotik devam",
   "gazlı bez tampon boşluk",
-  "U deri gerdirilerek dikme",
-  "basınçlı pansuman",
-  "incik ligatür çözme",
-  "parmak dezartikülasyonu",
-  "fotoğraf"
+  "U deri gerdirilerek dikme"
  ],
+ "sectionKeywords": {
+  "Endikasyonlar": [
+   "parmak amputasyonu endikasyon",
+   "distal interfalangeal eklem septik artritis",
+   "profund tendo septik tendovaginitis",
+   "distal sesamoid osteomyelitis",
+   "phalanx osteomyelitis",
+   "şiddetli travma",
+   "exungulation",
+   "corium bandı kaybı",
+   "corium bandı yumuşak doku sepsisi"
+  ],
+  "Avantajlar ve Dezavantajlar": [
+   "avantajlar",
+   "iyileşmesi mümkün olmayan doku uzaklaştırma",
+   "ağrı azaltma ortadan kaldırma",
+   "hızlı iyileşme süt verimi kondisyon",
+   "yeniden üretime geçiş",
+   "cerrahi teknik basit",
+   "dezavantajlar",
+   "zayıf olgu enfeksiyon riski başarı düşer",
+   "ağır cüsseli boğa inek yürüme zorluğu",
+   "ekonomik değer düşer",
+   "uzun süre üretimde tutulmaz"
+  ],
+  "Teknik: Hazırlık": [
+   "teknik hazırlık",
+   "iki gün önce antiseptik yaş kompres",
+   "parenteral antibiyotik",
+   "septik yangı araştırma",
+   "sedatif xylazine hydrochloride 0.1-0.2 mg/kg",
+   "acepromazine 0.1 mg/kg",
+   "lezyonlu ayak üstte lateral pozisyon",
+   "ayaklar sıkıca tespit",
+   "bol su fırça yıkama",
+   "mahmuz üstüne kadar tıraş"
+  ],
+  "Teknik: Ensizyonlar": [
+   "teknik ensizyonlar",
+   "İVRA İVREGAB",
+   "steril örtü sınırlandırma",
+   "ilk ensizyon koronaya paralel 0.5 cm",
+   "dorso-palmar plantar yumuşak ökçe",
+   "ikinci ensizyon median hat I phalanx proksimali",
+   "üçüncü ensizyon kaudo-lateral mahmuz altı",
+   "U biçiminde deri parçası",
+   "dördüncü ensizyon aksial yüzey",
+   "ligamentum interdigitale distale kesme",
+   "interdigital yağ dokusu"
+  ],
+  "Amputasyon Yerleri": [
+   "amputasyon üç yerden",
+   "I phalanx distal 1/3 rezeksiyon Pfeiffer",
+   "art interphalangea proximalis ex-artikülasyon Salvisberg",
+   "art interphalangea distalis ex-artikülasyon"
+  ],
+  "Pfeiffer Yöntemi": [
+   "Pfeiffer yöntemi",
+   "tel testere uzun eksene paralel",
+   "interdigital aralık ensizyon hattı",
+   "I phalanx distal ucu kesme",
+   "45 derece açı",
+   "medio-lateral oblik kesme"
+  ],
+  "Salvisberg Yöntemi ve Kapatma": [
+   "Salvisberg yöntemi",
+   "ayak taç eklemi tel testere",
+   "içten dışa yumuşak doku kesme ex-artikülasyon",
+   "deri ile örtme rutin kapatma",
+   "pansuman devam",
+   "İVREGAB post-operatif üç kez",
+   "İM antibiyotik devam",
+   "gazlı bez tampon boşluk",
+   "U deri gerdirilerek dikme",
+   "basınçlı pansuman",
+   "incik ligatür çözme"
+  ],
+  "Parmak Dezartikülasyonu": [
+   "parmak dezartikülasyonu",
+   "fotoğraf"
+  ]
+ },
  "cases": [],
  "quiz": []
 });

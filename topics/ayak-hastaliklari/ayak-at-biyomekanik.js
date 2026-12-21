@@ -1,5 +1,5 @@
 // Ayak Hastalıkları > Tırnağın Biyomekaniği ve Normal Tırnak (At)
-// Yeni konu eklerken bu dosyayı kopyalayıp alanları değiştirmen yeterli.
+// Otomatik yapılandırıldı; elle düzenleme yapma, yeni JS atman yeterli.
 window.__VM_REGISTER_TOPIC__({
  "id": "ayak-at-biyomekanik",
  "course": "Ayak Hastalıkları",
@@ -126,6 +126,51 @@ window.__VM_REGISTER_TOPIC__({
   "çatal yan olukları derin",
   "ayak açısı bukağılık açısına eşit"
  ],
+ "sectionKeywords": {
+  "Tırnağın Biyomekaniği": [
+   "tırnağın biyomekaniği mihanikiyeti elastikiyeti",
+   "paries pila çatal yük taşıyan",
+   "pila ungulae ağırlığı taşıyan en önemli",
+   "nallama sırasında yerinde bırakılmalı",
+   "paries alt kenarı çatal aynı yükseklik",
+   "taban yastığı kıkırdaklar ökçeler açılır",
+   "yük binme taban yastığı çatal çöker",
+   "ökçeler yanlara itilir genişler",
+   "tırnak genişlemiş olur"
+  ],
+  "Biyomekaniğin Yararları ve Tırnağın Uzaması": [
+   "biyomekaniğin yararları",
+   "canlı dokuları sıkmadığı için yürüme rahat",
+   "sarsıntıların etkisi azalır",
+   "kan dolaşımı düzenli corium beslenmesi",
+   "tırnağın uzaması paries ayda 8 mm",
+   "solea ayda 3-4 mm uzar",
+   "yumuşak arazi hızlı uzar",
+   "nalsız tırnaklar arka tırnaklar hızlı",
+   "kısraklar iğdiş aygırlar hızlı",
+   "periyodik nallama tırnak bakımı",
+   "sağlıklı gençler çabuk uzar",
+   "asfalt beton sıcak kumlu arazi kuraklık kötü bakım yavaşlatır"
+  ],
+  "Normal At Tırnağının Özellikleri": [
+   "normal at tırnağı özellikleri",
+   "boynuz tırnak kalın esnek kurumaya dirençli",
+   "en kalın yeri sümbük",
+   "paries düzgün çatlak bulunmamalı",
+   "paries açısı ön 45-50 arka 50-55 derece",
+   "yumuşak ökçeler aynı düzey dolgun yuvarlak",
+   "solea kalın olmalı",
+   "pila iyi gelişmiş",
+   "coroner band zemin ile paralel",
+   "çatal geniş kuvvetli tabanı iki eşit böler",
+   "cartilago ungulae yumuşak esnek",
+   "ön tırnak yuvarlak geniş",
+   "arka tırnak sivri küçük",
+   "arka taban içbükey",
+   "çatal yan olukları derin",
+   "ayak açısı bukağılık açısına eşit"
+  ]
+ },
  "cases": [],
  "quiz": []
 });

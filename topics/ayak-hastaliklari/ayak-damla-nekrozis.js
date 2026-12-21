@@ -1,5 +1,5 @@
 // Ayak Hastalıkları > Damla (Nekrozis)
-// Yeni konu eklerken bu dosyayı kopyalayıp alanları değiştirmen yeterli.
+// Otomatik yapılandırıldı; elle düzenleme yapma, yeni JS atman yeterli.
 window.__VM_REGISTER_TOPIC__({
  "id": "ayak-damla-nekrozis",
  "course": "Ayak Hastalıkları",
@@ -54,6 +54,25 @@ window.__VM_REGISTER_TOPIC__({
   "yeme A vitamini ilave",
   "içme suyuna sodyum bikarbonat"
  ],
+ "sectionKeywords": {
+  "Tanım, Neden ve Klinik Görünüm": [
+   "damla nekrozis",
+   "yetişkin kanatlılarda eklem hizasında şişkinlik",
+   "kötü kaliteli yemler predispoze faktör",
+   "ürik asit üratlar yapıcı nedenler",
+   "tarsal metatarso phalangeal eklem",
+   "ağrı topallık yürüyüş bozukluğu tek ayakla yürümeye çalışma",
+   "eklemlerde ödemli şişkinlik",
+   "şişkinlikler yumuşak zamanla sertleşerek kemik gibi",
+   "peynirimsi ürat alkalileri alçıya benzer kül rengi",
+   "taban yastığı şişer ağrı yapar"
+  ],
+  "Sağaltım": [
+   "sağaltım rasyon düzenlenmeli",
+   "yeme A vitamini ilave",
+   "içme suyuna sodyum bikarbonat"
+  ]
+ },
  "cases": [],
  "quiz": []
 });

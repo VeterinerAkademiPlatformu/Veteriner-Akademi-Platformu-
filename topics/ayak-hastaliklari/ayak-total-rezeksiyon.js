@@ -1,5 +1,5 @@
 // Ayak Hastalıkları > Profund Tendo, Distal Sesamoid ve Distal İnterfalangeal Eklemin Total Rezeksiyonu
-// Yeni konu eklerken bu dosyayı kopyalayıp alanları değiştirmen yeterli.
+// Otomatik yapılandırıldı; elle düzenleme yapma, yeni JS atman yeterli.
 window.__VM_REGISTER_TOPIC__({
  "id": "ayak-total-rezeksiyon",
  "course": "Ayak Hastalıkları",
@@ -74,6 +74,30 @@ window.__VM_REGISTER_TOPIC__({
   "dorsal fleksiyon önleme tırnak uçları tel tespit",
   "İM antibiyotik"
  ],
+ "sectionKeywords": {
+  "Endikasyonları": [
+   "total rezeksiyon endikasyon",
+   "distal interfalangeal eklem purulent yangı",
+   "solea ülserasyonu osteomyelitis",
+   "iyileşmeyen ökçe erozyonu",
+   "kronik interdigital nekrobasilozis",
+   "distal sesamoid osteomyelitis",
+   "distal phalanx osteomyelitis",
+   "ciddi interfalangeal eklem sepsisi",
+   "ihmal edilmiş solea ülserasyonu"
+  ],
+  "Teknik": [
+   "total rezeksiyon teknik",
+   "operasyon hazırlığı amputasyon gibi",
+   "3-3.5 cm ensizyon ökçe",
+   "profund tendo distal susam kemiği uzaklaştırma",
+   "kemik kırıntıları uzaklaştırma",
+   "serum fizyolojik yıkama antibiyotik tozu",
+   "basınçlı pansuman",
+   "dorsal fleksiyon önleme tırnak uçları tel tespit",
+   "İM antibiyotik"
+  ]
+ },
  "cases": [],
  "quiz": []
 });

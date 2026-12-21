@@ -1,5 +1,5 @@
 // Ayak Hastalıkları > Ayak Kemiği Kırığı ve Podotrochlosis (At)
-// Yeni konu eklerken bu dosyayı kopyalayıp alanları değiştirmen yeterli.
+// Otomatik yapılandırıldı; elle düzenleme yapma, yeni JS atman yeterli.
 window.__VM_REGISTER_TOPIC__({
  "id": "ayak-at-kirik",
  "course": "Ayak Hastalıkları",
@@ -131,6 +131,33 @@ window.__VM_REGISTER_TOPIC__({
   "nörektomi ramus palmaris 1-2 cm kesilir",
   "nörom eksungulasyon profund tendo kopuğu"
  ],
+ "sectionKeywords": {
+  "Ayak Kemiği Kırığı": [
+   "ayak kemiği kırığı şiddetli travma sıkışma",
+   "oblik kırık şiddetli basış topallığı",
+   "sümbük ucu ile yere basar terleme titreme",
+   "krepitasyon hiç duyulmaz",
+   "perküsyon kırık hattında ağrı reaksiyonu",
+   "ökçelerin sıkılması aşırı ağrılı",
+   "çift yönlü özel pozisyon bilateral çekim",
+   "8-10 ay kapalı yapraklı nal tespit",
+   "palmar ayak sinirlerine nörektomi",
+   "Lag vidası tünel akrilikle kapatılır"
+  ],
+  "Podotrochlosis": [
+   "podotrochlosis bursa podotrochlearis yangısı",
+   "navikular kemik derin flexor tendo ayak eklemi",
+   "derin bükücü tendonun kopması navikular erime kırık",
+   "dik bileklilik sivri cisim batmaları nallama hataları",
+   "dinlenme ile kaybolan sıcak aralıklı topallık",
+   "çatalın orta üçte biri omuz topallığı izlenimi",
+   "radyolojik osteoporoz eksostoz skleroz osteoliz",
+   "kama deneyi adımın kısalığı sinir uzamına anestezi",
+   "bursa içine kortizon sistemik NSAİD antikoagulant",
+   "nörektomi ramus palmaris 1-2 cm kesilir",
+   "nörom eksungulasyon profund tendo kopuğu"
+  ]
+ },
  "cases": [],
  "quiz": []
 });

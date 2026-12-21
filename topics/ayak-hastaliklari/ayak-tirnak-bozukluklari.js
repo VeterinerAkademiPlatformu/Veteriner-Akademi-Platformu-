@@ -1,5 +1,5 @@
 // Ayak Hastalıkları > Tırnak Bozuklukları
-// Yeni konu eklerken bu dosyayı kopyalayıp alanları değiştirmen yeterli.
+// Otomatik yapılandırıldı; elle düzenleme yapma, yeni JS atman yeterli.
 window.__VM_REGISTER_TOPIC__({
  "id": "ayak-tirnak-bozukluklari",
  "course": "Ayak Hastalıkları",
@@ -269,7 +269,6 @@ window.__VM_REGISTER_TOPIC__({
   "solea",
   "dorsal açı",
   "uç yukarı kıvrılma",
-  "tırnak bozukluğu",
   "sivri tırnak",
   "sivri",
   "ön duvar açısı",
@@ -277,23 +276,18 @@ window.__VM_REGISTER_TOPIC__({
   "yan duvar",
   "alçak duvar",
   "basık duvar",
-  "tırnak bozukluğu",
   "küt tırnak",
   "küt",
   "dorsal duvar açısı",
   "55 derece",
   "ön kısma yük",
-  "tırnak bozukluğu",
   "yayvan tırnak",
   "yayvan",
   "geniş tırnak",
   "dolgun tırnak",
-  "alçak duvar",
-  "basık duvar",
   "taban çatlağı",
   "çift taban",
   "iki katlı taban",
-  "tırnak bozukluğu",
   "gaga tırnak",
   "gaga",
   "terlik tırnak",
@@ -301,7 +295,6 @@ window.__VM_REGISTER_TOPIC__({
   "İran terliği",
   "papağan gagası",
   "yukarı kıvrılma",
-  "tırnak bozukluğu",
   "tirbuşon tırnak",
   "tirbuşon",
   "spiral tırnak",
@@ -310,65 +303,118 @@ window.__VM_REGISTER_TOPIC__({
   "lateral tırnak",
   "medial tırnak",
   "yan duvarla basış",
-  "kalıtsal",
-  "tırnak bozukluğu",
-  "hipoplazik tırnak",
-  "hipoplazik",
-  "arka lateral tırnak",
-  "medial tırnak",
-  "bilateral hacim azalması",
-  "süt ineği",
-  "tırnak bozukluğu",
-  "makas tırnak",
-  "makas",
-  "üst üste binme",
-  "eksenel bükülme",
-  "fazla uzama",
-  "tırnak bozukluğu",
-  "ayrık tırnak",
-  "ayrık",
-  "parmaklar arası mesafe",
-  "parmaklar arası genişlik",
-  "interdigital ligament",
-  "gebelik",
-  "tırnak bozukluğu"
+  "kalıtsal"
  ],
- "cases": [],
- "quiz": [],
  "sectionKeywords": {
+  "Genel bilgiler": [
+   "tırnak bozukluğu",
+   "konjenital",
+   "edinsel",
+   "fonksiyon bozukluğu",
+   "verim kaybı",
+   "biyomekanik",
+   "mihanikiyet",
+   "ırk",
+   "mevsim",
+   "iklim",
+   "beslenme",
+   "gebelik",
+   "ayak bakımı",
+   "barınak yapısı",
+   "stres",
+   "şap",
+   "mukozal hastalık",
+   "tüberküloz",
+   "bruselloz"
+  ],
   "1. Düzenli ve Aşırı Uzamış Tırnak": [
-   "her yönde düzenli uzar",
-   "dorsal açı azalır"
+   "düzenli uzamış tırnak",
+   "aşırı uzamış tırnak",
+   "duvar uzunluğu",
+   "solea",
+   "dorsal açı",
+   "uç yukarı kıvrılma",
+   "tırnak bozukluğu"
   ],
   "2. Sivri Tırnak": [
-   "45°'den küçüktür",
-   "alçak ve basıktır"
+   "sivri tırnak",
+   "sivri",
+   "ön duvar açısı",
+   "45 derece",
+   "yan duvar",
+   "alçak duvar",
+   "basık duvar",
+   "tırnak bozukluğu"
   ],
   "3. Küt Tırnak": [
-   "55°'nin üzerindedir"
+   "küt tırnak",
+   "küt",
+   "dorsal duvar açısı",
+   "55 derece",
+   "ön kısma yük",
+   "tırnak bozukluğu"
   ],
   "4. Yayvan, Geniş ve Dolgun Tırnak": [
-   "çok alçak ve basıktır",
-   "çift taban"
+   "yayvan tırnak",
+   "yayvan",
+   "geniş tırnak",
+   "dolgun tırnak",
+   "alçak duvar",
+   "basık duvar",
+   "taban çatlağı",
+   "çift taban",
+   "iki katlı taban",
+   "tırnak bozukluğu"
   ],
   "5. Gaga (Terlik) Tırnak": [
-   "yukarı doğru kıvrılır"
+   "gaga tırnak",
+   "gaga",
+   "terlik tırnak",
+   "terlik",
+   "İran terliği",
+   "papağan gagası",
+   "yukarı kıvrılma",
+   "tırnak bozukluğu"
   ],
   "6. Tirbuşon (Spiral) Tırnak": [
-   "kavislenip kıvrılır",
+   "tirbuşon tırnak",
+   "tirbuşon",
+   "spiral tırnak",
+   "spiral",
+   "dorsal fleksiyon",
+   "lateral tırnak",
+   "medial tırnak",
    "yan duvarla basış",
-   "Kalıtsal olabilir"
+   "kalıtsal",
+   "tırnak bozukluğu"
   ],
   "7. Hipoplazik Tırnak": [
-   "dar/küçük, uzun ve sivri uçludur",
-   "yük medial tırnağa kayar"
+   "hipoplazik tırnak",
+   "hipoplazik",
+   "arka lateral tırnak",
+   "medial tırnak",
+   "bilateral hacim azalması",
+   "süt ineği",
+   "tırnak bozukluğu"
   ],
   "8. Makas Tırnak": [
-   "üst üste biner"
+   "makas tırnak",
+   "makas",
+   "üst üste binme",
+   "eksenel bükülme",
+   "fazla uzama",
+   "tırnak bozukluğu"
   ],
   "9. Ayrık Tırnak": [
-   "mesafe normalden fazladır",
-   "interdigital ligamentlerin gevşemesiyle"
+   "ayrık tırnak",
+   "ayrık",
+   "parmaklar arası mesafe",
+   "parmaklar arası genişlik",
+   "interdigital ligament",
+   "gebelik",
+   "tırnak bozukluğu"
   ]
- }
+ },
+ "cases": [],
+ "quiz": []
 });

@@ -1,5 +1,5 @@
 // Ayak Hastalıkları > Kanatlılarda Ayak Hastalıkları
-// Yeni konu eklerken bu dosyayı kopyalayıp alanları değiştirmen yeterli.
+// Otomatik yapılandırıldı; elle düzenleme yapma, yeni JS atman yeterli.
 window.__VM_REGISTER_TOPIC__({
  "id": "ayak-kanatli-genel",
  "course": "Ayak Hastalıkları",
@@ -29,6 +29,14 @@ window.__VM_REGISTER_TOPIC__({
   "damla",
   "ayak tırnak bakımı"
  ],
+ "sectionKeywords": {
+  "Kanatlılarda Ayak Hastalıkları": [
+   "kanatlılarda ayak hastalıkları",
+   "taban yastığı nekrozu",
+   "damla",
+   "ayak tırnak bakımı"
+  ]
+ },
  "cases": [],
  "quiz": []
 });

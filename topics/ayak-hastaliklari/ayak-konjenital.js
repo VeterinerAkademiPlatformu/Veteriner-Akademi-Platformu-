@@ -1,5 +1,5 @@
 // Ayak Hastalıkları > Konjenital Tırnak Anomalileri
-// Yeni konu eklerken bu dosyayı kopyalayıp alanları değiştirmen yeterli.
+// Otomatik yapılandırıldı; elle düzenleme yapma, yeni JS atman yeterli.
 window.__VM_REGISTER_TOPIC__({
  "id": "ayak-konjenital",
  "course": "Ayak Hastalıkları",
@@ -136,22 +136,43 @@ window.__VM_REGISTER_TOPIC__({
   "epitel doku",
   "hipoplazik tırnak",
   "arka lateral tırnak",
-  "medial tırnak",
-  "konjenital anomali"
+  "medial tırnak"
  ],
- "cases": [],
- "quiz": [],
  "sectionKeywords": {
   "Anomaliler": [
-   "Syndactyly",
-   "Polydactyly",
-   "Ectrodactyly"
+   "konjenital anomali",
+   "syndactyly",
+   "tek parmaklılık",
+   "polydactyly",
+   "fazla tırnak",
+   "ectrodactyly",
+   "falanks yokluğu",
+   "tırnak anomalisi",
+   "doğumsal anomali"
   ],
   "Bletür ve diğer anomaliler": [
-   "Bletür",
-   "Keratogenesis imperfecta",
-   "Hipoplazik tırnak",
-   "Sağaltım"
+   "bletür",
+   "bilek dikleşmesi",
+   "fleksiyon kontraktürü",
+   "fleksor tendon kısalığı",
+   "fleksör tendon kontraktürü",
+   "tenotomi",
+   "tenorafi",
+   "alçılı bandaj",
+   "bandaj",
+   "keratogenesis imperfecta",
+   "ince ve yumuşak tırnak kapsülü",
+   "tırnak kapsülü",
+   "korona bölgesi",
+   "epidermal anomali",
+   "yeni doğan buzağı",
+   "epitel doku",
+   "hipoplazik tırnak",
+   "arka lateral tırnak",
+   "medial tırnak",
+   "konjenital anomali"
   ]
- }
+ },
+ "cases": [],
+ "quiz": []
 });

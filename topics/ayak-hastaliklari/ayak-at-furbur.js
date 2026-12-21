@@ -1,5 +1,5 @@
 // Ayak Hastalıkları > Furbür, Laminit (At)
-// Yeni konu eklerken bu dosyayı kopyalayıp alanları değiştirmen yeterli.
+// Otomatik yapılandırıldı; elle düzenleme yapma, yeni JS atman yeterli.
 window.__VM_REGISTER_TOPIC__({
  "id": "ayak-at-furbur",
  "course": "Ayak Hastalıkları",
@@ -145,6 +145,43 @@ window.__VM_REGISTER_TOPIC__({
   "akut dönemde soğuk uygulama köprülü yapraklı nal",
   "röntgen eşliğinde taban ökçe geniş ayarlı nal"
  ],
+ "sectionKeywords": {
+  "Furbür: Nedenler ve Patogenez": [
+   "furbür laminit tırnak korium laminalar aseptik diffuz yangı",
+   "metabolizma hastalığı tane yemlerin aşırı alınması",
+   "fitoöstrejen yeşil otlar endometrit enterit",
+   "antiparaziter kortizon viral solunum yolu enfeksiyonları",
+   "patogenez histamin endotoksinler fitotoksinler prostaglandin",
+   "merkezi vazodilatasyon periferal vazokonstruksiyon perfüzyon",
+   "metionin sistein amino asitlerin azlığı"
+  ],
+  "Klinik Görünüm": [
+   "akut arpalama 12-18 saat ishal kas titremesi toksemi",
+   "iştah azalır göz konjunktivaları hiperemik",
+   "tırnaklarda sıcaklık ağrı arterlerde nabız artışı",
+   "ayaklarını öne uzatır ökçeleri ile basar",
+   "3 gün sonra ayak kemiğinin rotasyonu",
+   "10 gün sonra tabanda protruzyon bombeleşme"
+  ],
+  "Kronik Furbür ve Tanı": [
+   "kronik furbür tırnak deformasyonları",
+   "taban bombeleşir delinerek ayak kemiği görülebilir",
+   "dorsal duvar çukurlaşma sümbük ucu kıvrılma",
+   "furbürlü tırnak daha hızlı büyür tabanı öne uzar",
+   "tanı akut klinik kronik röntgen bulguları"
+  ],
+  "Sağaltım": [
+   "genel sağaltım parenteral antibiyotik uterus lavajı",
+   "antihistaminik Histavet non steroid antiinflamatuvar Fynadine",
+   "kortizon kullanımından kaçınılmalıdır kan basıncı",
+   "toksinleri elimine etmek kan alınabilir",
+   "sürgüt oral parafin likit damar içi MgSO4",
+   "10-15 gr methionin keratin kalitesi",
+   "lokal sağaltım sıcak su antiseptik ayak banyosu",
+   "akut dönemde soğuk uygulama köprülü yapraklı nal",
+   "röntgen eşliğinde taban ökçe geniş ayarlı nal"
+  ]
+ },
  "cases": [],
  "quiz": []
 });

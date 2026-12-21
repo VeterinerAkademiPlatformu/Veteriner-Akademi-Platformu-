@@ -1,5 +1,5 @@
 // Ayak Hastalıkları > Laminitis (Koyun)
-// Yeni konu eklerken bu dosyayı kopyalayıp alanları değiştirmen yeterli.
+// Otomatik yapılandırıldı; elle düzenleme yapma, yeni JS atman yeterli.
 window.__VM_REGISTER_TOPIC__({
  "id": "ayak-laminitis-koyun",
  "course": "Ayak Hastalıkları",
@@ -66,6 +66,31 @@ window.__VM_REGISTER_TOPIC__({
   "başlangıç koyun başına 50 gr tane yem",
   "üç hafta yavaş artırma normal miktar"
  ],
+ "sectionKeywords": {
+  "Tanım, Neden ve Oluşum": [
+   "laminitis koyun",
+   "pododermatitis aseptica diffusa",
+   "tırnak laminaları aseptik diffuz yangı",
+   "neden tane yem hızla artma",
+   "koyunlar besiye girdikten sonra",
+   "yulaf daha az laminit",
+   "oluşum aşırı tane yem",
+   "karbonhidrat sindirilememesi fermantasyon",
+   "laktik asit endotoksinler dolaşım",
+   "ayakta yangı"
+  ],
+  "Klinik Görünüm ve Sağaltım": [
+   "klinik görünüm hareket isteksizliği yatma isteği",
+   "tırnak hızlı büyüme",
+   "tırnak ön duvarında çizgiler",
+   "kronikleşme tırnaklar uzar düz şekil",
+   "sağaltım sığırdaki gibi ekonomik değil tavsiye edilmez",
+   "tane yem dereceli artırma",
+   "ambarlardan uzak tutma",
+   "başlangıç koyun başına 50 gr tane yem",
+   "üç hafta yavaş artırma normal miktar"
+  ]
+ },
  "cases": [],
  "quiz": []
 });

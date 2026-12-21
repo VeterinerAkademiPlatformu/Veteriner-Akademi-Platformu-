@@ -1,5 +1,5 @@
 // Ayak Hastalıkları > Küçük Ruminant Ayak Hastalıkları
-// Yeni konu eklerken bu dosyayı kopyalayıp alanları değiştirmen yeterli.
+// Otomatik yapılandırıldı; elle düzenleme yapma, yeni JS atman yeterli.
 window.__VM_REGISTER_TOPIC__({
  "id": "ayak-kucuk-ruminant-genel",
  "course": "Ayak Hastalıkları",
@@ -62,6 +62,29 @@ window.__VM_REGISTER_TOPIC__({
   "ayak tırnak bakımı yapılmaması",
   "boynuz tırnak yapımı düzensizlikleri"
  ],
+ "sectionKeywords": {
+  "Koyunlarda En Çok Görülen Ayak Hastalıkları": [
+   "küçük ruminant ayak hastalıkları",
+   "koyunlarda en çok görülen",
+   "piyeten foot-rot",
+   "sinüzitis interdigitalis",
+   "interdigital dermatitis",
+   "interdigital flegmon",
+   "pododermatitis purulenta",
+   "ayak apseleri",
+   "boynuz tırnağın ayrılmaları",
+   "tırnak deformasyonları"
+  ],
+  "Oluşumunda Etkili Nedenler": [
+   "oluşum nedenleri",
+   "fazla sayıda hayvan bir arada",
+   "enfeksiyöz hastalıklar",
+   "beslenme düzensizlikleri yetersizlikleri",
+   "çevresel genetik faktörler",
+   "ayak tırnak bakımı yapılmaması",
+   "boynuz tırnak yapımı düzensizlikleri"
+  ]
+ },
  "cases": [],
  "quiz": []
 });

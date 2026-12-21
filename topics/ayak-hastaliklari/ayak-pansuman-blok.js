@@ -1,5 +1,5 @@
 // Ayak Hastalıkları > Ayağa Pansuman ve Ortopedik Blok Uygulaması
-// Yeni konu eklerken bu dosyayı kopyalayıp alanları değiştirmen yeterli.
+// Otomatik yapılandırıldı; elle düzenleme yapma, yeni JS atman yeterli.
 window.__VM_REGISTER_TOPIC__({
  "id": "ayak-pansuman-blok",
  "course": "Ayak Hastalıkları",
@@ -202,6 +202,70 @@ window.__VM_REGISTER_TOPIC__({
   "blok 2 ay yerinde tutulmalı",
   "çivilerle tutturulan plastik blok nal"
  ],
+ "sectionKeywords": {
+  "Pansuman Malzemeleri ve İşlevi": [
+   "pansuman malzemeleri",
+   "pamuk gazlı bez pet sargı bezi",
+   "steril yapışkan plastik örtü flaster çuval takoz",
+   "pansuman işlevi",
+   "dış etkiler mikroorganizma koruma",
+   "sekresyon absorbe etme",
+   "basınç sağlama",
+   "ilaç uygulama",
+   "iyileşme süreci kısaltma",
+   "sağlam tırnak altına takoz",
+   "lezyonlu tırnak yükseltme",
+   "nal protez",
+   "basınçlı pansuman"
+  ],
+  "Pansuman Uygulaması": [
+   "pansuman uygulaması",
+   "gazlı bez tampon lezyonlu bölge",
+   "tırnaklar arası mahmuz altı bol pamuk",
+   "mahmuz seviyesi incik ortası",
+   "sargı bezi tırnaktan sarma",
+   "yardımcı uç tutturma",
+   "mahmuzlara fazla basınç uygulanmamalı",
+   "düğümleyerek bağlama",
+   "flaster tutturma",
+   "ıslanmaması katran",
+   "koruyucu çuval poşet"
+  ],
+  "Sığır Ayakkabıları": [
+   "sığır ayakkabıları botları",
+   "işlevsel geniş kullanım",
+   "ilaç etkinliği artırma koruyucu",
+   "temizlenip dezenfekte tekrar kullanım",
+   "uygulanması kolay iyileşmeyi hızlandırır",
+   "ayağın hava alması",
+   "poliüretan uzun ömürlü dayanıklı",
+   "sert zemin kullanım",
+   "kir enfeksiyon koruma",
+   "taban düz sol yükseltilmiş sağ yükseltilmiş",
+   "medium 110 mm large 125 mm"
+  ],
+  "Sığır Ayak Botları": [
+   "sığır ayak botları",
+   "kronik ayak hastalıkları",
+   "akut olgu ayak antiseptiği kısa süreli",
+   "her iki tırnakta lezyon",
+   "sağaltım süresince bot ayakta kalır",
+   "ikincil enfeksiyon önüne geçme"
+  ],
+  "Ortopedik Blok Uygulaması": [
+   "ortopedik blok uygulaması",
+   "taban ökçe hastalığı sağlam tırnak takoz",
+   "hasta tırnak yere değmez ağrı ortadan kalkar",
+   "blok kalınlığı 1.5-2 cm taban boyutu",
+   "oluklu yapışmayı artırır",
+   "soğuk akrilik poli metil metakrilat",
+   "kuvvetli tutkal",
+   "taban yontulup temizlenerek kurulanır",
+   "akrilik tüm tabana blok yerleştirme",
+   "blok 2 ay yerinde tutulmalı",
+   "çivilerle tutturulan plastik blok nal"
+  ]
+ },
  "cases": [],
  "quiz": []
 });

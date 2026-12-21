@@ -1,5 +1,5 @@
 // Ayak Hastalıkları > Konformasyon ve Atın Hareketi (At)
-// Yeni konu eklerken bu dosyayı kopyalayıp alanları değiştirmen yeterli.
+// Otomatik yapılandırıldı; elle düzenleme yapma, yeni JS atman yeterli.
 window.__VM_REGISTER_TOPIC__({
  "id": "ayak-at-konformasyon",
  "course": "Ayak Hastalıkları",
@@ -166,6 +166,43 @@ window.__VM_REGISTER_TOPIC__({
   "canter left lead",
   "gallop right lead"
  ],
+ "sectionKeywords": {
+  "Konformasyon": [
+   "konformasyon vücudun yapısal uyumu",
+   "uzuvların uyum ahenk içinde olması",
+   "işlevsel bozukluk oluşur",
+   "yarış atları için önemli",
+   "bacakların konformasyonu gövde ile ideal uyum",
+   "bacaklar ne uzun ne kısa ne çelimsiz",
+   "eklem açıları orantılı",
+   "bacağın gövdeye katıldığı bölge"
+  ],
+  "Atın Hareketi: Yürüyüş ve Rahvan": [
+   "atın hareketi natural gaits",
+   "yürüyüş şekilleri rahvan tırıs dörtnal kenter",
+   "step kısa adım stride uzun adım",
+   "yürüyüş lateraldir",
+   "adım arka sol ön sol arka sağ ön sağ",
+   "yerle temas eden ayak sayısı ikiden fazla olamaz",
+   "rahvan pace en rahat yürüyüş",
+   "arka ayağın adım izi 3-4 cm önüne",
+   "iki vuruşlu yürüyüş",
+   "çamur kar ortamı uygun değil"
+  ],
+  "Tırıs, Dörtnal ve Kenter": [
+   "tırıs trot iki darbeli",
+   "arka sol ön sağ arka sağ ön sol aynı anda",
+   "dörtnal galop başını ileri gerdiği",
+   "adımlarını en uzun şekilde attığı 4 vuruşlu",
+   "kenter 3 darbeli yürüyüş"
+  ],
+  "Yürüyüş Hareketlerinde Adım Sıraları": [
+   "şekil 19 adım sıraları",
+   "walk trot pace",
+   "canter left lead",
+   "gallop right lead"
+  ]
+ },
  "cases": [],
  "quiz": []
 });

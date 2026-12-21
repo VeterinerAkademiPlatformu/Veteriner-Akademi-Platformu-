@@ -1,5 +1,5 @@
 // Ayak Hastalıkları > Tüylüce (Sinüzitis İnterdigitalis)
-// Yeni konu eklerken bu dosyayı kopyalayıp alanları değiştirmen yeterli.
+// Otomatik yapılandırıldı; elle düzenleme yapma, yeni JS atman yeterli.
 window.__VM_REGISTER_TOPIC__({
  "id": "ayak-tuyluce",
  "course": "Ayak Hastalıkları",
@@ -89,6 +89,34 @@ window.__VM_REGISTER_TOPIC__({
   "antibiyotikli pomat toz kuru pansuman",
   "parenteral antibiyotik"
  ],
+ "sectionKeywords": {
+  "Tanım, Neden ve Klinik Görünüm": [
+   "tüylüce sinüzitis interdigitalis",
+   "sinus biflex yangısı",
+   "kese keçilerde bulunmaz",
+   "neden ot ekin sapları irkiltici travma",
+   "yaz ayları sıcak bölgeler",
+   "sıcak ağrılı mor şişkinlik",
+   "tırnaklar arası mesafe artar",
+   "şiddetli ağrı topallık yatma isteği",
+   "basınç yağlı pis kokulu madde sızar",
+   "eski olgu nekroz podoarthritis tırnak düşmesi",
+   "şekil 1 sinus interdigitalis medial",
+   "şekil 2 sinus deliği dorsal yüz"
+  ],
+  "Ayırıcı Tanı ve Sağaltım": [
+   "ayırıcı tanı piyetenle karışır",
+   "sinus deliği mor renkli",
+   "tırnakta ayrılma yok",
+   "tırnak yan duvarı sağlam",
+   "korium irinleşmemesi",
+   "sağaltım temiz altlık yürütülmemeli",
+   "ayak tırnak bakımı",
+   "sıcak antiseptik yaş kompres",
+   "antibiyotikli pomat toz kuru pansuman",
+   "parenteral antibiyotik"
+  ]
+ },
  "cases": [],
  "quiz": []
 });

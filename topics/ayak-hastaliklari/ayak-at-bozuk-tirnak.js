@@ -1,5 +1,5 @@
 // Ayak Hastalıkları > Bozuk Tırnak Şekilleri (At)
-// Yeni konu eklerken bu dosyayı kopyalayıp alanları değiştirmen yeterli.
+// Otomatik yapılandırıldı; elle düzenleme yapma, yeni JS atman yeterli.
 window.__VM_REGISTER_TOPIC__({
  "id": "ayak-at-bozuk-tirnak",
  "course": "Ayak Hastalıkları",
@@ -101,6 +101,47 @@ window.__VM_REGISTER_TOPIC__({
   "hızla aşınır aynı hızla büyümez",
   "canlı dokularda lezyonlar"
  ],
+ "sectionKeywords": {
+  "Düz Taban, Dolgun ve Dar Tırnak": [
+   "bozuk tırnak şekilleri",
+   "düz taban tırnak içbükeylik yok",
+   "yumuşak ökçeler üzerine basar",
+   "dolgun tırnak taban dolgun kalın",
+   "dar tırnak katır tırnak",
+   "taban çok çukur çatal dar uzun",
+   "yan çatal olukları derin paries dik kasnak ince",
+   "dar tırnağın düzeltilmesi",
+   "paries fazla kesilmeli",
+   "çatal ökçe destekleri tabandan alınmamalı",
+   "nal dış kenarı toprak geniş mıh delikleri zayıf"
+  ],
+  "Geniş Tırnak": [
+   "geniş tırnak düzgün tırnaktan büyük",
+   "margo solearis yuvarlak paries yanlara yayılmış",
+   "solea çukurluğu az cuneus geniş",
+   "sağlam yapılı değil hastalıklara yatkın",
+   "geniş tırnağın düzeltilmesi",
+   "taban fazla yontulmamalı ökçeden alınmaz",
+   "çataldan biraz daha çok alınmalı",
+   "paries alt kenarı törpü",
+   "nal daha geniş olmalı",
+   "nal dış kenarı toprak dar",
+   "ökçe mıh delikleri geriye çekmeli"
+  ],
+  "Gevrek, Danaburnu, Yumru ve Diğerleri": [
+   "gevrek tırnak kuru hava",
+   "capsula ungulae kırık çatlaklar",
+   "tırnağa yumuşatıcılar sürülmeli",
+   "danaburnu tırnak aşırı törpüleme hatalı nallama",
+   "yumru tırnak ayak ekseni 60 dereceden fazla",
+   "flexor tendolarda kısalma",
+   "tırnak duvarında halkalar büyüme halkaları",
+   "kronik arpalama distal phalanx eksostozları",
+   "tırnak duvarı tabanı ince kalıtsal kusur",
+   "hızla aşınır aynı hızla büyümez",
+   "canlı dokularda lezyonlar"
+  ]
+ },
  "cases": [],
  "quiz": []
 });

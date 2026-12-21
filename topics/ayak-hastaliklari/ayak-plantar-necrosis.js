@@ -1,5 +1,5 @@
 // Ayak Hastalıkları > Plantar Necrosis (Taban Yastığı Nekrozu)
-// Yeni konu eklerken bu dosyayı kopyalayıp alanları değiştirmen yeterli.
+// Otomatik yapılandırıldı; elle düzenleme yapma, yeni JS atman yeterli.
 window.__VM_REGISTER_TOPIC__({
  "id": "ayak-plantar-necrosis",
  "course": "Ayak Hastalıkları",
@@ -103,6 +103,43 @@ window.__VM_REGISTER_TOPIC__({
   "yemine suyuna antibiyotik",
   "şekil 112 taban yastığı nekrozu şematik görünüm"
  ],
+ "sectionKeywords": {
+  "Tanım ve Neden": [
+   "plantar necrosis taban yastığı nekrozu",
+   "plantar yüzey esnek yastık şişkinlik yangı nekroz",
+   "ağır broyler ırklar hindiler dövüş horozları",
+   "neden kusurlu kümes tünekler",
+   "tanım plantar yüz yastıkçık nekrotik yangı",
+   "kümes tünek uygun olmaması",
+   "taban dokularında yetersizlikler"
+  ],
+  "Klinik Görünüm ve Semptomlar": [
+   "klinik görünüm",
+   "ayak tabanı yabancı cisim boz siyah nekroz adacığı",
+   "kist peynir kıvamında irin ocağı",
+   "ayak ağrılı topallık",
+   "semptomlar tabanın ortasında şişlik",
+   "yabancı cisim algısı",
+   "boz siyahımsı leke",
+   "peynirimsi irin odağı",
+   "şiddetli ağrı güçlükle yürür",
+   "altlıklar yapışarak nekroz faaliyeti artırır",
+   "hiçbir hastalıkla karışmaz tanı klinik bulgular",
+   "tedavi ile iyileşir prognozu iyi"
+  ],
+  "Sağaltım": [
+   "sağaltım",
+   "yeni olgular antiseptikli yaş kompres",
+   "eskimiş olgular asepsi kavun dilimi ensizyon",
+   "lezyonlar kürete edilir",
+   "deri dikilir ayak pansumana alınır",
+   "antiseptikli antibiyotikli toz",
+   "basit ayrı dikişle kapatma",
+   "iyodoform sülfonamid tozları pansuman",
+   "yemine suyuna antibiyotik",
+   "şekil 112 taban yastığı nekrozu şematik görünüm"
+  ]
+ },
  "cases": [],
  "quiz": []
 });

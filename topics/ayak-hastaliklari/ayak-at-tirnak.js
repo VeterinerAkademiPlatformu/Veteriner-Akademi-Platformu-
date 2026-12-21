@@ -1,5 +1,5 @@
 // Ayak Hastalıkları > At Tırnağı (Hoof)
-// Yeni konu eklerken bu dosyayı kopyalayıp alanları değiştirmen yeterli.
+// Otomatik yapılandırıldı; elle düzenleme yapma, yeni JS atman yeterli.
 window.__VM_REGISTER_TOPIC__({
  "id": "ayak-at-tirnak",
  "course": "Ayak Hastalıkları",
@@ -162,6 +162,63 @@ window.__VM_REGISTER_TOPIC__({
   "corium cuneale taban yastığını örter",
   "cuneus corneus oluşturur"
  ],
+ "sectionKeywords": {
+  "Tırnağın Ana Kısımları": [
+   "tırnak hoof 3 ana kısım",
+   "kasnak wall yüzde 25 su",
+   "sümbük toe terbi quarter ökçe heel",
+   "kasnak ayda 0,5 cm büyür",
+   "soğuk kuru mevsim büyüme azalır",
+   "taban solea yüzde 33 su",
+   "yer ile temas taban ezikleri",
+   "ağırlık taşımaz",
+   "çatal frog yüzde 50 su",
+   "en yumuşak fonksiyonel kısım",
+   "ağırlık taşıyan kasnak ökçe dayakları çatal"
+  ],
+  "Capsula Ungulae (Boynuz Tırnak)": [
+   "capsula ungulae boynuz tırnak",
+   "kan damarları sinirler bulunmaz",
+   "canlı tırnağın ayakkabısı",
+   "karbon azot oksijen hidrojen kükürt",
+   "pigmentasyona göre renk",
+   "en sert paries solea ungulae",
+   "kuruyunca sertleşir çatlar",
+   "capsula ungulae kısımları",
+   "at tırnak tabanının anatomisi",
+   "apex cunei cornei çatal ucu",
+   "sulcus lateralis cunei cornei",
+   "Ruthe"
+  ],
+  "Capsula Ungulae Kısımlarının Yapısı": [
+   "paries ungulae tırnak duvarı kasnak",
+   "str superficiale medium profundum üç katman",
+   "cylindri cornei",
+   "lamella cornea lamella papillaris",
+   "linea alba beyaz çizgi 4-5 mm",
+   "sarımsı beyaz esnek",
+   "solea ungulae taban hafif içbükey",
+   "en çukur yeri çatal ucu",
+   "nalın mıhı beyaz çizgi üzerinden çakılır",
+   "pila ungulae ökçe desteği çıkıntılar",
+   "cuneus corneus çatal apex basis",
+   "sulcus cunealis centralis",
+   "sulcus paracornualis lateralis",
+   "torus ungulae yumuşak ökçeler",
+   "corium limitans pulvinus subcutaneus"
+  ],
+  "Corium Ungulae (Canlı Tırnak)": [
+   "corium ungulae canlı tırnak beş kısım",
+   "corium limitans 5 mm çepeçevre sarar",
+   "corium coronarium halka 2-3 cm",
+   "corium parietale lamella papillaris",
+   "facies parietalis örter",
+   "corium soleare margo solearis",
+   "facies solearis örter",
+   "corium cuneale taban yastığını örter",
+   "cuneus corneus oluşturur"
+  ]
+ },
  "cases": [],
  "quiz": []
 });

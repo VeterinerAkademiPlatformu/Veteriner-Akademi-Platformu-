@@ -1,5 +1,5 @@
 // Ayak Hastalıkları > Ayak Banyoları
-// Yeni konu eklerken bu dosyayı kopyalayıp alanları değiştirmen yeterli.
+// Otomatik yapılandırıldı; elle düzenleme yapma, yeni JS atman yeterli.
 window.__VM_REGISTER_TOPIC__({
  "id": "ayak-banyolari",
  "course": "Ayak Hastalıkları",
@@ -121,7 +121,6 @@ window.__VM_REGISTER_TOPIC__({
   "süt kalitesi",
   "kış ayları",
   "banyo tipleri",
-  "ayak banyosu",
   "yürüme havuzu",
   "sabit banyo",
   "portable banyo",
@@ -131,21 +130,51 @@ window.__VM_REGISTER_TOPIC__({
   "fiberglas",
   "solüsyon derinliği"
  ],
- "cases": [],
- "quiz": [],
  "sectionKeywords": {
+  "Uygulama amaçları ve zamanları": [
+   "ayak banyosu",
+   "interdigital deri hastalığı",
+   "bakteri yıkımlanması",
+   "solea ungulae",
+   "taban erozyonu",
+   "yabancı cisim penetrasyonu",
+   "interdigital dermatitis",
+   "ökçe erozyonu",
+   "ayak temizliği",
+   "sürü sağlığı",
+   "mera dönemi",
+   "ahır dönemi",
+   "yeni hayvan",
+   "enfeksiyon riski"
+  ],
   "Sıklık ve kullanılan antiseptikler": [
-   "%5ten fazla ayak hastalığı riski varsa",
-   "enfeksiyöz ayak hastalığı problemi varsa",
-   "hayvanlar barınakta hareketsiz kalıyorsa",
-   "koruyucu amaçla",
-   "mera şartlarında",
-   "kış aylarında"
+   "ayak banyosu sıklığı",
+   "günlük banyo",
+   "koruyucu banyo",
+   "antiseptik",
+   "formalin",
+   "bakır sülfat",
+   "çinko sülfat",
+   "kreolin",
+   "potasyum permanganat",
+   "rivanol",
+   "iodin",
+   "süt kalitesi",
+   "kış ayları"
   ],
   "Banyo tipleri": [
-   "İki tip ayak banyosu: içinde durulan ve yürünerek içinden geçilen",
-   "içinde durulan",
-   "yürünerek içinden geçilen"
+   "banyo tipleri",
+   "ayak banyosu",
+   "yürüme havuzu",
+   "sabit banyo",
+   "portable banyo",
+   "barınak giriş çıkışı",
+   "plastik",
+   "kauçuk",
+   "fiberglas",
+   "solüsyon derinliği"
   ]
- }
+ },
+ "cases": [],
+ "quiz": []
 });

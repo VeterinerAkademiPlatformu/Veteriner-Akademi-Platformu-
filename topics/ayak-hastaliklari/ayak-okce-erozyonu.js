@@ -1,5 +1,5 @@
 // Ayak Hastalıkları > Ökçe Erozyonu (Ökçe Çürüğü)
-// Yeni konu eklerken bu dosyayı kopyalayıp alanları değiştirmen yeterli.
+// Otomatik yapılandırıldı; elle düzenleme yapma, yeni JS atman yeterli.
 window.__VM_REGISTER_TOPIC__({
  "id": "ayak-okce-erozyonu",
  "course": "Ayak Hastalıkları",
@@ -187,7 +187,6 @@ window.__VM_REGISTER_TOPIC__({
   "beyaz çizgi hastalığı",
   "ayırıcı tanı",
   "interdigital dermatitis",
-  "ökçe kornusu",
   "yarık",
   "siyah erozyon",
   "sağaltım",
@@ -195,21 +194,88 @@ window.__VM_REGISTER_TOPIC__({
   "altlık temizliği",
   "zemin temizliği",
   "drenaj",
-  "düzenli tırnak bakımı",
-  "ayak banyosu",
-  "bakır sülfat",
-  "çinko sülfat",
-  "erozyonlu kornu",
-  "nekrotik kornu",
-  "yontma",
-  "antiseptikli lokal uygulama",
-  "antibiyotikli lokal uygulama",
-  "pansuman",
-  "ortopedik blok",
-  "yük azaltma",
-  "hazırlayıcı faktörler",
-  "nüks"
+  "düzenli tırnak bakımı"
  ],
+ "sectionKeywords": {
+  "Tanım": [
+   "ökçe erozyonu",
+   "ökçe çürüğü",
+   "boynuz tırnak",
+   "düzensiz aşınma",
+   "derin yarık",
+   "taban lezyonu",
+   "dört ayak",
+   "arka lateral tırnak"
+  ],
+  "Etiyoloji": [
+   "etiyoloji",
+   "hazırlayıcı faktörler",
+   "bozuk tırnak yapısı",
+   "temiz bakımlı düz olmayan ortam",
+   "uzun süreli hareketsizlik",
+   "hareketsizlik",
+   "yağışlı mevsim",
+   "nemli ortam",
+   "idrar",
+   "gaita bulaşığı",
+   "çamur",
+   "yetişkin",
+   "genç",
+   "yapıcı nedenler",
+   "lokal irritasyon",
+   "bakteriyel enfeksiyon",
+   "Dichelobacter nodosus",
+   "Fusobacterium necrophorum"
+  ],
+  "Klinik Görünüm": [
+   "klinik görünüm",
+   "ökçe koriumu",
+   "mikrovaskularizasyon eksikliği",
+   "mikrovaskülarizasyon eksikliği",
+   "kornu üreme yıkımlanma dengesi",
+   "boynuz tırnak düzleşme",
+   "derin siyah yarık",
+   "siyah parlak taş",
+   "canlı doku",
+   "topallık",
+   "aksial",
+   "abaksial",
+   "posterior",
+   "V şeklinde ökçe",
+   "küçük yuvarlak lezyon",
+   "büyük boşluk",
+   "aksial oluk",
+   "çukurluk",
+   "taşan kornu",
+   "nekrotik odak",
+   "yapışkan siyah kokulu akıntı",
+   "kript",
+   "kanal",
+   "beyaz çizgi hastalığı"
+  ],
+  "Ayırıcı Tanı": [
+   "ayırıcı tanı",
+   "interdigital dermatitis",
+   "interdigital aralık",
+   "ökçelere yayılma",
+   "ökçe eziği",
+   "ökçede lokalize lezyon"
+  ],
+  "Sağaltım": [
+   "sağaltım",
+   "masere olmuş kısım",
+   "ayrılmış kısım",
+   "kesilerek uzaklaştırma",
+   "kurutma",
+   "antibiyotik sprey",
+   "bakır sülfat",
+   "büzücü antiseptik",
+   "ayak banyosu",
+   "kuru temiz ortam",
+   "koruyucu pansuman",
+   "takoz"
+  ]
+ },
  "cases": [],
  "quiz": []
 });

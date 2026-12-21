@@ -1,5 +1,5 @@
 // Ayak Hastalıkları > Yürüyüş Bozuklukları (At)
-// Yeni konu eklerken bu dosyayı kopyalayıp alanları değiştirmen yeterli.
+// Otomatik yapılandırıldı; elle düzenleme yapma, yeni JS atman yeterli.
 window.__VM_REGISTER_TOPIC__({
  "id": "ayak-at-yuruyus",
  "course": "Ayak Hastalıkları",
@@ -101,6 +101,42 @@ window.__VM_REGISTER_TOPIC__({
   "nalın ön kısmı geniş mahmuz ön yaprağı yok",
   "mahmuzlu nal çakılmaz"
  ],
+ "sectionKeywords": {
+  "Yetiştirme": [
+   "yetiştirme arka tırnağın ön ayağa çarpması",
+   "çabuk tırıs engel atlama",
+   "yetiştirme yerleri ön iç kenarı solea ungulae çatal",
+   "yumuşak ökçeler ön ayağın üstü kol uçları",
+   "ön ayak nalı çıkabilir bükücü tendolar",
+   "kısa gövdeli arka bacaklar uzun",
+   "bükük dizli kılıç bacaklı",
+   "yetiştirme nalları bileklikler",
+   "kol uçları toprak dar ters ayar",
+   "iç kolu hafifletilir"
+  ],
+  "Topuk Çalma": [
+   "topuk çalma ileri attığı ayağı yere basan bacağına vurması",
+   "karpal eklem topuk eklemi sıyrık eksostoz",
+   "önleri kapalı it elli X bacaklı 0 bacaklılık",
+   "ökçelerin düzensiz yontulması fazla yük",
+   "tebeşir sürülür hayvan yürütülerek bölge belirlenir",
+   "dış kolu geniş ağır iç kolu hafif dar nal",
+   "iç kol toprak dar mahmuzları tok",
+   "3/4 nal carpal ekleme yakın",
+   "mıh perçinleri yuvalarına oturtulur",
+   "halka bileklikler kullanılır"
+  ],
+  "Sürçme": [
+   "sürçme tırnağın ön kısmını yere sürtmesi",
+   "adımın başlangıcında veya sonrasında",
+   "adi yürüyüşte belirgin nalın ön kısmı aşınır",
+   "zayıflık yorgunluk yaşlılık",
+   "kronik tendinitis arthritis bel salıklığı",
+   "lumbal kas romatizması inişli yollar",
+   "nalın ön kısmı geniş mahmuz ön yaprağı yok",
+   "mahmuzlu nal çakılmaz"
+  ]
+ },
  "cases": [],
  "quiz": []
 });

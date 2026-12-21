@@ -1,5 +1,5 @@
 // Ayak Hastalıkları > At Ayağının Anatomisi
-// Yeni konu eklerken bu dosyayı kopyalayıp alanları değiştirmen yeterli.
+// Otomatik yapılandırıldı; elle düzenleme yapma, yeni JS atman yeterli.
 window.__VM_REGISTER_TOPIC__({
  "id": "ayak-at-anatomi",
  "course": "Ayak Hastalıkları",
@@ -136,6 +136,52 @@ window.__VM_REGISTER_TOPIC__({
   "taban yastığı yayılarak kıkırdakları yanlara iter",
   "ökçe açılma eski konumuna döner"
  ],
+ "sectionKeywords": {
+  "Ayağın Kemikleri": [
+   "at ayağının kemikleri proksimal distal",
+   "os sesamoideum phalangis proximalis iki adet",
+   "I phalanx proximalis prima bukağılık kemiği",
+   "II phalanx media secunda taç kemiği",
+   "os sesamoideum phalangis distalis naviculare kayıkçık kemiği",
+   "III phalanx distalis tertia ayak kemiği",
+   "dorsal volar plantar palmar medial lateral"
+  ],
+  "Ayağın Eklemleri": [
+   "ayağın eklemleri üç eklem",
+   "articulatio metacarpo metatarso phalangea topuk eklemi",
+   "articulatio interphalangea proximalis taç eklemi",
+   "articulatio interphalangea distalis ayak eklemi"
+  ],
+  "Ayağın Hareket Organları": [
+   "ayağın hareket organları",
+   "m extensor digitorum communis her üç phalanx",
+   "proc extensorius yapışır",
+   "m extensor digitorum lateralis II phalanx",
+   "parmak eklemini germe",
+   "m flexor digitorum superficialis yüzük",
+   "üst susam kemikleri kaygan yüzey",
+   "m flexor digitorum profundus facies flexoria",
+   "bursa podotrochlearis",
+   "ligamentum intersesamoideum"
+  ],
+  "Atlarda Ayağın Anatomik Yapısı": [
+   "atlarda ayağın anatomik yapısı şekil",
+   "Popesko",
+   "pulvinus subcutaneus",
+   "corium ungulae capsula ungulae solea ungulae"
+  ],
+  "Ayağın Esnek Yapıları": [
+   "ayağın esnek yapıları",
+   "cartilago ungulae tırnak kıkırdakları",
+   "eşkenar dörtgen levha",
+   "processus palmaris lateralis medialis",
+   "yumuşak ökçeleri oluşturur",
+   "pulvinus subcutaneus taban yastığı",
+   "pulvinus cunealis pulvinus toricus",
+   "taban yastığı yayılarak kıkırdakları yanlara iter",
+   "ökçe açılma eski konumuna döner"
+  ]
+ },
  "cases": [],
  "quiz": []
 });

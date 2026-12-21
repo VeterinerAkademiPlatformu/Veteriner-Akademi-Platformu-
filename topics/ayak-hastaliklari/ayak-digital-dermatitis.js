@@ -1,5 +1,5 @@
 // Ayak Hastalıkları > Digital Dermatitis
-// Yeni konu eklerken bu dosyayı kopyalayıp alanları değiştirmen yeterli.
+// Otomatik yapılandırıldı; elle düzenleme yapma, yeni JS atman yeterli.
 window.__VM_REGISTER_TOPIC__({
  "id": "ayak-digital-dermatitis",
  "course": "Ayak Hastalıkları",
@@ -120,7 +120,6 @@ window.__VM_REGISTER_TOPIC__({
   "proliferatif form",
   "granulasyon dokusu",
   "papillomatöz lezyon",
-  "dermatitis verrucosa",
   "ökçe aşınması",
   "nekroz",
   "atrofi",
@@ -146,29 +145,61 @@ window.__VM_REGISTER_TOPIC__({
   "linkospektin",
   "cerrahi girişim"
  ],
- "cases": [],
- "quiz": [],
  "sectionKeywords": {
   "Tanım ve etiyoloji": [
-   "DIGITAL DERMATITIS",
-   "Dermatitis verrucosa",
-   "İnterdigital papillomatozis",
+   "digital dermatitis",
+   "dermatitis verrucosa",
+   "interdigital papillomatozis",
+   "sulu dermatitis",
+   "proliferatif üreme",
+   "palpasyon ağrısı",
+   "lokal irritasyon",
    "spirochaeta",
    "Borrelia burgdorferi",
-   "Treponema"
+   "Treponema",
+   "bulaşma",
+   "hareketsiz",
+   "taban kalınlaşması"
   ],
   "Klinik görünüm": [
-   "Ülseratif form",
-   "Proliferatif form",
+   "klinik görünüm",
+   "ülseratif form",
+   "hiperemik deri",
+   "eksudat",
+   "kabuklanma",
+   "çilek görünümü",
+   "proliferatif form",
+   "granulasyon dokusu",
+   "papillomatöz lezyon",
    "dermatitis verrucosa",
-   "Orta derece topallık ancak panarisyumdaki gibi flegmon yoktur",
-   "Sağaltılmazsa ökçe erozyonu gelişir kronikleşerek tırnak ucu aşınır"
+   "ökçe aşınması",
+   "nekroz",
+   "atrofi",
+   "orta derece topallık",
+   "panarisyum",
+   "flegmon",
+   "ökçe erozyonu",
+   "tırnak ucu aşınması"
   ],
   "Sağaltım": [
-   "Lezyonun küretajı lokal ve genel antibiyotik antiseptik banyo",
-   "Küretaj ve sprey Panox",
-   "Antiseptik uygulaması",
-   "Antibiyotik banyosu"
+   "sağaltım",
+   "küretaj",
+   "lokal antibiyotik",
+   "genel antibiyotik",
+   "antiseptik banyo",
+   "Panox",
+   "oksitetrasiklin sprey",
+   "bakır sülfat",
+   "çinko sülfat",
+   "çinko oksit",
+   "tentürdiyot",
+   "formalin",
+   "HCl solüsyonu",
+   "antibiyotik banyosu",
+   "linkospektin",
+   "cerrahi girişim"
   ]
- }
+ },
+ "cases": [],
+ "quiz": []
 });

@@ -1,5 +1,5 @@
 // Ayak Hastalıkları > Sığırda Normal ve Bozuk Bacak Duruşları
-// Yeni konu eklerken bu dosyayı kopyalayıp alanları değiştirmen yeterli.
+// Otomatik yapılandırıldı; elle düzenleme yapma, yeni JS atman yeterli.
 window.__VM_REGISTER_TOPIC__({
  "id": "ayak-durus",
  "course": "Ayak Hastalıkları",
@@ -187,7 +187,6 @@ window.__VM_REGISTER_TOPIC__({
   "o bacaklı",
   "fıçı bacaklı",
   "duruş",
-  "ön bacak",
   "yan bakı",
   "önleri ileri",
   "önleri geri",
@@ -200,29 +199,84 @@ window.__VM_REGISTER_TOPIC__({
   "arkadan bakı",
   "arkaları açık",
   "arkaları dar",
-  "it elli",
-  "paytak",
-  "x bacaklı",
-  "o bacaklı",
-  "duruş",
-  "arka bacak",
   "yandan bakı",
   "arkaları ileri",
   "arkaları geri",
   "düzgün duruş",
-  "duruş",
   "bozuk duruş",
-  "dikme",
   "itelli",
-  "paytak",
   "x bacaklılık",
   "o bacaklılık",
-  "topuk eklemi",
-  "tarsal eklem",
   "tırnak",
-  "önleri açık",
   "ardı açık"
  ],
+ "sectionKeywords": {
+  "Normal bacak duruşları": [
+   "normal duruş",
+   "dikme",
+   "karpal eklem",
+   "tarsal eklem",
+   "topuk eklemi",
+   "ökçe",
+   "tuber calcanei",
+   "interdigital aralık"
+  ],
+  "Önden bakıda ön bacak duruşları": [
+   "ön bacak",
+   "önden bakı",
+   "önleri açık",
+   "önleri kapalı",
+   "it elli",
+   "paytak",
+   "x bacaklı",
+   "o bacaklı",
+   "fıçı bacaklı",
+   "duruş"
+  ],
+  "Yan bakıdan ön bacak duruş bozuklukları": [
+   "ön bacak",
+   "yan bakı",
+   "önleri ileri",
+   "önleri geri",
+   "çukur dizli",
+   "bükük dizli",
+   "yatık bilekli",
+   "dik bilekli",
+   "duruş bozukluğu"
+  ],
+  "Arkadan bakıda arka bacak duruşları": [
+   "arka bacak",
+   "arkadan bakı",
+   "arkaları açık",
+   "arkaları dar",
+   "it elli",
+   "paytak",
+   "x bacaklı",
+   "o bacaklı",
+   "duruş"
+  ],
+  "Yandan bakıda arka bacak duruşları": [
+   "arka bacak",
+   "yandan bakı",
+   "arkaları ileri",
+   "arkaları geri",
+   "düzgün duruş",
+   "duruş"
+  ],
+  "Bozuk duruşların tanımları": [
+   "bozuk duruş",
+   "dikme",
+   "itelli",
+   "paytak",
+   "x bacaklılık",
+   "o bacaklılık",
+   "topuk eklemi",
+   "tarsal eklem",
+   "tırnak",
+   "önleri açık",
+   "ardı açık"
+  ]
+ },
  "cases": [
   {
    "topicId": "ayak-durus",
@@ -346,12 +400,5 @@ window.__VM_REGISTER_TOPIC__({
    "explanation": "İtelli duruşta dikme topuk eklemine kadar bacağı böler, sonra ayaklar sagital planın dışında kalır.",
    "sectionIndex": 5
   }
- ],
- "sectionKeywords": {
-  "Normal bacak duruşları": [
-   "Ön bacak önden: bilateral caput humerilerden indirilen dikme carpal eklemi iki eşit parçaya bölerek interdigital aralıktan yere değer",
-   "Yandan: scapulanın üst yarımının ortasından indirilen dikme articulatio metacarpo-phalangealise kadar iki eşit parçaya böler, topuk ekleminden sonra yumuşak ökçelerin arkasından yere değer",
-   "Arkadan: omuz ekleminin ortasından indirilen çizgi bacağı 2ye bölerek iki tırnak arasında yere değer"
-  ]
- }
+ ]
 });

@@ -1,5 +1,5 @@
 // Ayak Hastalıkları > Mıh Batması, Değmesi ve Ökçe Eziği (At)
-// Yeni konu eklerken bu dosyayı kopyalayıp alanları değiştirmen yeterli.
+// Otomatik yapılandırıldı; elle düzenleme yapma, yeni JS atman yeterli.
 window.__VM_REGISTER_TOPIC__({
  "id": "ayak-at-mih",
  "course": "Ayak Hastalıkları",
@@ -104,6 +104,39 @@ window.__VM_REGISTER_TOPIC__({
   "digital arterlerde nabız belirgindir",
   "¾ kapalı nal keçe meşin ezik bölge açıkta"
  ],
+ "sectionKeywords": {
+  "Mıh Batması": [
+   "mıh batması çivi tel cam kemik tahta sivri kesici",
+   "hemen topallık ön bölüm ökçe arka bölüm sümbük basar",
+   "ökçelerde flegmon şişlik septisemi",
+   "tanı nal sökülerek taban yontulur apse ocağı",
+   "huni şeklinde oyulduktan sonra lavaj küretaj",
+   "rivanol betadin 3-5 gün antiseptik yaş kompres",
+   "ardıç katranı gazlı bez tampon kuru pansuman",
+   "parenteral antibiyotik tetanoz serumu"
+  ],
+  "Mıh Değmesi ve Sıkması": [
+   "mıh değmesi canlı dokuya girmesi pododerma ayak kemiği",
+   "mıh sıkması beyaz çizgi üzerinden corium parietale basınç",
+   "tırnağın fazla yontulması mıhın dik çakılması eğim yanlış",
+   "vahze çivi deliğinden kan gelir",
+   "çekiçle vurulduğunda ağrı şiddetlenir koroner fistülize",
+   "koyu kanlı irin septisemi tetanoz",
+   "mıh sıkması topallık 2-3 gün sonra",
+   "tentürdiyot ardıç katranı mıh deliği genişletilir"
+  ],
+  "Ökçe Eziği (Blem)": [
+   "ökçe eziği blem tabanın ökçeler bölgesi ezilerek yangılanma",
+   "uzun kollu mahmuzlu nal ökçeye binen yük",
+   "yetiştirme topuk çalma hatalı yontma sert zemin kuru tırnak",
+   "kuru hemorajik yaş irinli üç form",
+   "kornu tabakasında kan oturmaları ökçe sertleşmiştir",
+   "yaş ökçe eziği corium soleare serözite yumuşak ıslak",
+   "irinli ökçe eziği bıcılgan küçük apsecikler",
+   "digital arterlerde nabız belirgindir",
+   "¾ kapalı nal keçe meşin ezik bölge açıkta"
+  ]
+ },
  "cases": [],
  "quiz": []
 });

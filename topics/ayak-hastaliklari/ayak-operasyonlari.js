@@ -1,5 +1,5 @@
 // Ayak Hastalıkları > Ayak Operasyonları
-// Yeni konu eklerken bu dosyayı kopyalayıp alanları değiştirmen yeterli.
+// Otomatik yapılandırıldı; elle düzenleme yapma, yeni JS atman yeterli.
 window.__VM_REGISTER_TOPIC__({
  "id": "ayak-operasyonlari",
  "course": "Ayak Hastalıkları",
@@ -151,6 +151,53 @@ window.__VM_REGISTER_TOPIC__({
   "tırnak uçları tel bağlama",
   "sağlam tırnağa ortopedik takoz"
  ],
+ "sectionKeywords": {
+  "Endikasyon": [
+   "ayak operasyonları endikasyon",
+   "profund tendo tendovajina",
+   "navikular kemik bursa",
+   "ayak eklemi septik hastalık",
+   "ayağı kurtarmak",
+   "drenaj rezeksiyon invazif cerrahi",
+   "parmak amputasyonu",
+   "eklem dezartikülasyonu",
+   "son çare kesime sevk",
+   "hayvanın yaşı değeri",
+   "invazif işlem 72 saat",
+   "amputasyon 14 gün",
+   "radyografi karar"
+  ],
+  "Septik Ayak Eklemi Drenajı": [
+   "septik ayak eklemi drenajı",
+   "pasif drenaj etkin değil",
+   "aktif drenaj",
+   "abaksial duvar orta kısmı eklem düzeyi matkap delik",
+   "ekstensor tendo çıkıntısı aksial yüzey",
+   "serum hortumu tespit",
+   "her gün drenaj lavaj"
+  ],
+  "Retroartiküler Apse Drenajı": [
+   "retroartiküler apse drenajı",
+   "abaksial duvar matkap delik",
+   "palmar plantar yön",
+   "ökçenin aksial tarafından çıkarma",
+   "tespit"
+  ],
+  "Artrodez": [
+   "artrodez",
+   "derin bükücü tendo navikular bursa kemik enfeksiyonu",
+   "rezeksiyon ankilozlaştırma",
+   "palmar plantar deri ensizyonu",
+   "profund tendo uzaklaştırma",
+   "parmak ekstensiyonu ligament kesme",
+   "eklem küretaj nekrotik doku",
+   "dril eklem yüzeyi tahrip",
+   "aksial abaksial duvar kalacak",
+   "antiseptik yıkama antibiyotik toz tampon",
+   "tırnak uçları tel bağlama",
+   "sağlam tırnağa ortopedik takoz"
+  ]
+ },
  "cases": [],
  "quiz": []
 });

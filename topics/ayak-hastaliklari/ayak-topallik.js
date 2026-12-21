@@ -1,5 +1,5 @@
 // Ayak Hastalıkları > Sığırda Topallık Muayenesi ve Puanlaması
-// Yeni konu eklerken bu dosyayı kopyalayıp alanları değiştirmen yeterli.
+// Otomatik yapılandırıldı; elle düzenleme yapma, yeni JS atman yeterli.
 window.__VM_REGISTER_TOPIC__({
  "id": "ayak-topallik",
  "course": "Ayak Hastalıkları",
@@ -150,10 +150,8 @@ window.__VM_REGISTER_TOPIC__({
   "adım",
   "kayıt arşivi",
   "veteriner hekim yorumu",
-  "topallık",
   "topallık skoru",
   "TS",
-  "TP",
   "hafif topallık",
   "orta derecede topallık",
   "ileri derecede topallık",
@@ -162,9 +160,7 @@ window.__VM_REGISTER_TOPIC__({
   "yerde yatma",
   "sürü düzeyi",
   "yaygınlık",
-  "topallık",
   "klinik ölçütler",
-  "sırt çizgisi",
   "sırt kambur",
   "kısa adım",
   "temkinli adım",
@@ -177,19 +173,77 @@ window.__VM_REGISTER_TOPIC__({
   "TS 1",
   "TS 2",
   "TS 3",
-  "TS 4",
-  "TP",
-  "topallık"
+  "TS 4"
  ],
- "cases": [],
- "quiz": [],
  "sectionKeywords": {
+  "Muayene sistematiği": [
+   "topallık muayenesi",
+   "muayene sistematiği",
+   "anamnez",
+   "palpasyon",
+   "inspeksiyon",
+   "perküsyon",
+   "sinir blokajı",
+   "intraartiküler anestezi",
+   "sinoviyal sıvı analizi",
+   "eklem kıkırdağı biyopsisi",
+   "kemik biyopsisi",
+   "radyolojik muayene",
+   "ultrasonografik muayene",
+   "MRG",
+   "EMG",
+   "CT",
+   "artroskopi",
+   "tenoskopi",
+   "topallık"
+  ],
+  "Topallık puanlamasında kurallar": [
+   "topallık puanlaması",
+   "TP",
+   "puanlama kuralları",
+   "düz zemin",
+   "sağım sonrası",
+   "aynı kişi",
+   "sırt çizgisi",
+   "adım",
+   "kayıt arşivi",
+   "veteriner hekim yorumu",
+   "topallık"
+  ],
+  "Topallık skoru": [
+   "topallık skoru",
+   "TS",
+   "TP",
+   "hafif topallık",
+   "orta derecede topallık",
+   "ileri derecede topallık",
+   "şiddetli topallık",
+   "ayağı üzerine basamama",
+   "yerde yatma",
+   "sürü düzeyi",
+   "yaygınlık",
+   "topallık"
+  ],
   "Klinik ölçütler": [
-   "Klinik tanı normal",
+   "klinik ölçütler",
+   "sırt çizgisi",
+   "sırt kambur",
+   "kısa adım",
+   "temkinli adım",
+   "isteksiz basma",
+   "ayağın üzerine basamama",
    "hafif topal",
    "orta düzeyde topal",
    "ileri topal",
-   "topal"
+   "TS 0",
+   "TS 1",
+   "TS 2",
+   "TS 3",
+   "TS 4",
+   "TP",
+   "topallık"
   ]
- }
+ },
+ "cases": [],
+ "quiz": []
 });

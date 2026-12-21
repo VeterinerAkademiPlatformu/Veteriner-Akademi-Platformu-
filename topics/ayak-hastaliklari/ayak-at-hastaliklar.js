@@ -1,5 +1,5 @@
 // Ayak Hastalıkları > Atent, Coroner Flegmon ve Podarthritis (At)
-// Yeni konu eklerken bu dosyayı kopyalayıp alanları değiştirmen yeterli.
+// Otomatik yapılandırıldı; elle düzenleme yapma, yeni JS atman yeterli.
 window.__VM_REGISTER_TOPIC__({
  "id": "ayak-at-hastaliklar",
  "course": "Ayak Hastalıkları",
@@ -145,6 +145,61 @@ window.__VM_REGISTER_TOPIC__({
   "subkondral değişimler vezikan pomat nokta dağı",
   "palmar plantar sinirlere nörektomi"
  ],
+ "sectionKeywords": {
+  "Atent": [
+   "atent korona bölgesinde yaralar",
+   "it elli paytak bacaklı bozuk duruşlar",
+   "mahmuzların keskin bırakılması engel atlayan",
+   "çifte darbeleri travmalar geri yürütülmesi",
+   "yüzeysel sıyrık flegmon topallık",
+   "corium coronarium irinli yangı nekroz",
+   "parachondral flegmon cartilago ungulae fistülü",
+   "prognoz yüzlek yaralar kontüzüyon şüpheli",
+   "açık yara sağaltımı antiseptik pansuman",
+   "nekrotik dokular kürete edilir tetanoz riski"
+  ],
+  "Coroner Flegmon": [
+   "coroner flegmon deri altı bağ dokusu yangısı",
+   "margo coronarius tırnak çatlakları mıh batmaları",
+   "ökçe eziği podotrochlitis podarthritis purulenta",
+   "incik arterlerinde pulzasyon artışı",
+   "sınırlı ağrılı yangısal şişkinlik fluktuasyon",
+   "exungulation şekillenebilir",
+   "ayırıcı tanı sirküler şişkinlik pasif hareketler",
+   "prognoz şüphelidir atent tedavisi hızla",
+   "antiseptikli yaş kompres rezolitif pomat",
+   "yarım ay şeklinde ekstirpe parenteral antibiyotik"
+  ],
+  "Podarthritis Aseptica Acuta": [
+   "podarthritis ayak eklemi yangısı",
+   "aseptica acuta akut aseptik yangı",
+   "ani burkulmalar birdenbire topallık",
+   "rotasyon belirgin ağrı korona halka şeklinde şiş",
+   "seröz serofibrinöz içerik",
+   "kronik deforme yangısına dönüşür",
+   "bol yataklıklı boks büzücü kompres",
+   "peros parenteral yangı gidericiler"
+  ],
+  "Podarthritis Purulenta": [
+   "podarthritis purulenta irinli putrifiye yangı",
+   "perfore yaralar mıh batması primer",
+   "koroner flegmon ayak kıkırdağı fistülü sekonder",
+   "punksiyonda irin saptanır",
+   "arthrocentesis röntgen eklem aralığı artmıştır",
+   "ötenazi lavaj drenaj eklem içine antibiyotik",
+   "gün aşırı antiseptikli yaş kompres",
+   "dağlayıcı pomatlarla ovuşturulur"
+  ],
+  "Podarthritis Chronica Deformans": [
+   "podarthritis chronica deformans kronik deforme",
+   "hatalı nallama düzensiz tırnak yontulması",
+   "form taç eklemi ankiloz",
+   "kronik topallık ayakta tutukluk eksostoz bletür",
+   "radyogram eklemde daralma osteofitik üremeler",
+   "subkondral değişimler vezikan pomat nokta dağı",
+   "palmar plantar sinirlere nörektomi"
+  ]
+ },
  "cases": [],
  "quiz": []
 });

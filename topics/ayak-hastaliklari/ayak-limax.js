@@ -1,5 +1,5 @@
 // Ayak Hastalıkları > İnterdigital Deri Hiperplazisi (Limax, Tylom)
-// Yeni konu eklerken bu dosyayı kopyalayıp alanları değiştirmen yeterli.
+// Otomatik yapılandırıldı; elle düzenleme yapma, yeni JS atman yeterli.
 window.__VM_REGISTER_TOPIC__({
  "id": "ayak-limax",
  "course": "Ayak Hastalıkları",
@@ -198,55 +198,94 @@ window.__VM_REGISTER_TOPIC__({
   "linea alba",
   "birleşik nal",
   "limaks nalı",
-  "elektrokoter",
-  "kriyoşirurjikal",
-  "aseptik pansuman",
-  "parenteral antibiyotik",
-  "İVREGAB",
-  "intravenöz regional antibiyoterapi",
-  "metacarpus",
-  "metatarsus",
-  "lastik ligatür",
-  "vena",
-  "anestezik solüsyon",
-  "V. digitalis palmaris communis",
-  "V. digitalis dorsalis communis",
-  "V. digitalis plantaris communis",
-  "garo"
+  "elektrokoter"
  ],
- "cases": [],
- "quiz": [],
  "sectionKeywords": {
   "Tanım": [
-   "İNTERDİGİTAL DERİ HİPERPLAZİSİ",
-   "Hyperplasia interdigitalis",
-   "İnterdigital granuloma",
-   "TYLOM",
-   "LİMAX",
+   "interdigital deri hiperplazisi",
+   "hyperplasia interdigitalis",
+   "interdigital granuloma",
+   "tylom",
+   "limax",
+   "epidermal üreme",
+   "proliferatif",
+   "hiperkeratozik",
    "bilateral",
-   "DİKKAT",
+   "arka ayak",
+   "Holştein",
+   "Hereford",
    "kalıtsal"
   ],
   "Etiyoloji": [
-   "Etiyoloji",
-   "Predispoze Faktörler",
-   "Yapıcı Faktörler"
+   "etiyoloji",
+   "predispoze faktörler",
+   "etçi sığır",
+   "dolgun tırnak",
+   "interdigital yağ dokusu",
+   "yanlış tedavi",
+   "yapıcı faktörler",
+   "vücut ağırlığı",
+   "bozuk ayak yapısı",
+   "tırnak bakımı",
+   "mekanik irritasyon",
+   "kimyasal irritasyon",
+   "mikrotravma",
+   "interdigital ligament",
+   "çamur",
+   "dışkı",
+   "interdigital necrobacillosis",
+   "digital dermatitis",
+   "interdigital dermatitis"
   ],
   "Klinik görünüm": [
-   "Klinik Görünüm",
-   "abaksial angulasyona açılanma"
+   "klinik görünüm",
+   "lateral tırnak",
+   "aksial kenar",
+   "tümöral kitle",
+   "hiperplazik kitle",
+   "hiperkeratinizasyon",
+   "topallık",
+   "ülseratif nekrotik kitle",
+   "koroner flegmon",
+   "abaksial angulasyon",
+   "palpasyon"
   ],
   "Sağaltım": [
-   "SAĞALTIM",
-   "Küçük hacimlilerde bakır sülfat ve gümüş nitrat kostik ilaçlar",
+   "sağaltım",
+   "profilaksi",
+   "ayak banyosu",
+   "bakır sülfat",
+   "gümüş nitrat",
+   "kostik ilaç",
+   "lokal antiseptik",
+   "sistemik antibiyotik",
+   "İVRA",
+   "İVREGAB",
    "N. digitalis dorsalis axialis",
+   "kavun dilimi ensizyon",
    "Paatsama yöntemi",
-   "birleşik nal limaks nalı",
+   "linea alba",
+   "birleşik nal",
+   "limaks nalı",
    "elektrokoter",
-   "kriyoşirurjikal"
+   "kriyoşirurjikal",
+   "aseptik pansuman",
+   "parenteral antibiyotik"
   ],
   "İntravenöz Regional Antibiyoterapi İVREGAB": [
-   "İntravenöz Regional Antibiyoterapi İVREGAB"
+   "İVREGAB",
+   "intravenöz regional antibiyoterapi",
+   "metacarpus",
+   "metatarsus",
+   "lastik ligatür",
+   "vena",
+   "anestezik solüsyon",
+   "V. digitalis palmaris communis",
+   "V. digitalis dorsalis communis",
+   "V. digitalis plantaris communis",
+   "garo"
   ]
- }
+ },
+ "cases": [],
+ "quiz": []
 });

@@ -1,5 +1,5 @@
 // Ayak Hastalıkları > Ayağın Yapısal Uyumu ve Bozuklukları (At)
-// Yeni konu eklerken bu dosyayı kopyalayıp alanları değiştirmen yeterli.
+// Otomatik yapılandırıldı; elle düzenleme yapma, yeni JS atman yeterli.
 window.__VM_REGISTER_TOPIC__({
  "id": "ayak-at-eksensel",
  "course": "Ayak Hastalıkları",
@@ -210,6 +210,52 @@ window.__VM_REGISTER_TOPIC__({
   "kasnağın yerle yaptığı açı 60 dereceden yüksek",
   "çatal pek yere değmez tabanın derinliği artmıştır"
  ],
+ "sectionKeywords": {
+  "Bilek ve Ayak Ekseni": [
+   "ayağın yapısal uyumu",
+   "bilek ve ayak ekseni",
+   "bileğin tam ortasından geçen hayali çizgi",
+   "falanks I II iki eşit parça",
+   "ayak ekseni tırnağı ikiye bölmeli sümbüğün ucu",
+   "açı ön bakıda 90 derece",
+   "yan bakıda ön 45-50 arka 50-55 derece",
+   "şekil 17 normal yatık dik tırnaklar"
+  ],
+  "Ayak Düzlemi": [
+   "ayak düzlemi iç dış kenar aynı düzey",
+   "tabandan bakıldığında",
+   "ökçe çatal sümbüğü ortalayan dikme",
+   "90 derecelik açı oluşturmalı"
+  ],
+  "Normal Ayak ve Adım": [
+   "normal ayak ve adım",
+   "ayak düzlemi ekseni normal",
+   "düzgün bir yay çizer",
+   "yayın yükseklik noktası karşı ayağı geçerken"
+  ],
+  "Yatık Bilek": [
+   "yatık bilek açı normalin altında",
+   "sümbük ayağın bükülmesini geciktirir",
+   "ayak birden yükselir",
+   "tepe noktası karşıt ayağa ulaşmadan",
+   "uzun iniş periyodu",
+   "susam kemikleri bükücü tendolara aşırı yük"
+  ],
+  "Dik Bilek": [
+   "dik bilek açı normalin üzerinde",
+   "adım havada yavaş yükselir",
+   "karşıt ayağın hizasını geçtikten sonra tepe noktası",
+   "ani bir şekilde aşağı iner"
+  ],
+  "Dar Ayak ve Ökçe ile Yumru Ayak": [
+   "dar ayak ve ökçe enine uzunluk kısa",
+   "ökçe de daralır",
+   "katır eşeklerde normal",
+   "yumru ayak küt yapılı ökçeleri yüksek",
+   "kasnağın yerle yaptığı açı 60 dereceden yüksek",
+   "çatal pek yere değmez tabanın derinliği artmıştır"
+  ]
+ },
  "cases": [],
  "quiz": []
 });

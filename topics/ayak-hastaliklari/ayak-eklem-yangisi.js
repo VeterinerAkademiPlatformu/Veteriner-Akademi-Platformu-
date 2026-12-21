@@ -1,5 +1,5 @@
 // Ayak Hastalıkları > Podoarthritis Purulenta ve Chronica Deformans
-// Yeni konu eklerken bu dosyayı kopyalayıp alanları değiştirmen yeterli.
+// Otomatik yapılandırıldı; elle düzenleme yapma, yeni JS atman yeterli.
 window.__VM_REGISTER_TOPIC__({
  "id": "ayak-eklem-yangisi",
  "course": "Ayak Hastalıkları",
@@ -182,7 +182,6 @@ window.__VM_REGISTER_TOPIC__({
   "eklem deformasyonu",
   "yeni kemik oluşumu",
   "osteofit",
-  "röntgen",
   "eklem aralığında daralma",
   "ankiloz",
   "kronik topallık",
@@ -190,9 +189,92 @@ window.__VM_REGISTER_TOPIC__({
   "yük azaltma",
   "tırnak düzeltmesi",
   "yangı giderici",
-  "artrodez",
-  "amputasyon"
+  "ayak eklemi"
  ],
+ "sectionKeywords": {
+  "Podoarthritis Purulenta": [
+   "podoarthritis purulenta",
+   "ayak eklemi",
+   "en yaygın enfeksiyöz purulent yangı",
+   "interdigital flegmon komplikasyonu",
+   "sekonder komplikasyon",
+   "korona ilişkili vertikal tırnak çatlağı",
+   "travma",
+   "ekleme batan yabancı cisim",
+   "perfore taban yaralanması",
+   "beyaz çizgi hastalığı",
+   "enfekte navikular bursa",
+   "derin tendo yangısı"
+  ],
+  "Klinik Görünüm": [
+   "klinik görünüm",
+   "korona bölgesi şişliği",
+   "ağrı",
+   "topallık",
+   "fistülleşme",
+   "deri kapsula geçişinde ayrılma",
+   "irin akıntısı",
+   "tendo bursa komşu dokulara yayılma",
+   "eklem boşluğunda irin birikmesi",
+   "koronada şişkinlik artışı",
+   "derin bükücü tendo nekrozu",
+   "ruptur",
+   "dorsal fleksiyon"
+  ],
+  "Radyografi ve Profilaksi": [
+   "radyografi",
+   "dorso-palmar plantar AP",
+   "interdigital L/M röntgen",
+   "kemik yapısı normal",
+   "irin",
+   "intraartiküler basınç artışı",
+   "eklem aralığı genişlemesi",
+   "eklem yüzü belirginliği kaybı",
+   "subkondral osteolizis",
+   "osteolitik değişiklik",
+   "II falanks periostal reaksiyon",
+   "eksostoz",
+   "profilaksi",
+   "ayak tırnak bakımı",
+   "ayak banyosu",
+   "zamanında tedavi"
+  ],
+  "Sağaltım": [
+   "sağaltım",
+   "eklem içi antibiyotik",
+   "parenteral antibiyotik",
+   "antiseptik pansuman",
+   "takoz",
+   "hareket kısıtlama",
+   "eklem drenajı",
+   "genel sağaltım",
+   "amputasyonu önleme",
+   "parmak amputasyonu",
+   "eklem dezartikülasyonu",
+   "son çare"
+  ],
+  "Podoarthritis Chronica Deformans": [
+   "podoarthritis chronica deformans",
+   "periost kökenli kronik deforme yangı",
+   "bozuk bacak duruşu",
+   "deforme tırnak yapısı",
+   "ligament tendo gerilmesi",
+   "mikrotravma",
+   "bozuk zemin",
+   "interdigital deri hiperplazisi",
+   "eklem enfeksiyöz yangısı",
+   "komşu doku yangısı",
+   "yürüyüşte tutukluk",
+   "pasif harekette ağrı",
+   "kronik basış topallığı",
+   "osteofitik üreme",
+   "ankiloz",
+   "vezikan pomat",
+   "koterizasyon",
+   "sinir uzamı anestezisi",
+   "boğada nörektomi"
+  ]
+ },
  "cases": [],
  "quiz": []
 });

@@ -1,5 +1,5 @@
 // Ayak Hastalıkları > Retroartiküler Apse
-// Yeni konu eklerken bu dosyayı kopyalayıp alanları değiştirmen yeterli.
+// Otomatik yapılandırıldı; elle düzenleme yapma, yeni JS atman yeterli.
 window.__VM_REGISTER_TOPIC__({
  "id": "ayak-retroartikuler-apse",
  "course": "Ayak Hastalıkları",
@@ -119,8 +119,74 @@ window.__VM_REGISTER_TOPIC__({
   "lokal antibiyotikli solüsyon",
   "poş",
   "pansuman",
-  "retroartiküler apse drenajı"
+  "retroartiküler apse drenajı",
+  "ökçe apsesi",
+  "falanks II",
+  "ayak eklemi",
+  "çevre dokular",
+  "ökçe yastığı proksimali",
+  "travma",
+  "interdigital flegmon",
+  "ayak eklemi septik yangısı",
+  "navikular bursa septik yangısı",
+  "ökçe maddi kayıplı perfore yara",
+  "zayıf boynuz tırnak yapısı",
+  "predispoze faktör",
+  "ökçe üzerinde şişlik",
+  "tüm ökçeyi içine alan şişlik",
+  "unilateral şişlik tipik",
+  "derin doku fluktuasyon belirsiz",
+  "karakteristik olmayan orta şiddette ağrı",
+  "tırnak ucuna basarak dinlendirme",
+  "medial apse adduksiyon pozisyonu",
+  "tek başına parenteral antibiyotik yetersiz",
+  "trokarla delme"
  ],
+ "sectionKeywords": {
+  "Tanım ve Nedenler": [
+   "retroartiküler apse",
+   "ökçe apsesi",
+   "falanks II",
+   "ayak eklemi",
+   "çevre dokular",
+   "ökçe yastığı proksimali",
+   "travma",
+   "interdigital flegmon",
+   "ayak eklemi septik yangısı",
+   "navikular bursa septik yangısı",
+   "ökçe maddi kayıplı perfore yara",
+   "zayıf boynuz tırnak yapısı",
+   "predispoze faktör"
+  ],
+  "Klinik Görünüm": [
+   "klinik görünüm",
+   "ökçe üzerinde şişlik",
+   "tüm ökçeyi içine alan şişlik",
+   "unilateral şişlik tipik",
+   "derin doku fluktuasyon belirsiz",
+   "karakteristik olmayan orta şiddette ağrı",
+   "tırnak ucuna basarak dinlendirme",
+   "medial apse adduksiyon pozisyonu",
+   "fistülize olma"
+  ],
+  "Tanı ve Sağaltım": [
+   "tanı",
+   "deneysel punksiyon",
+   "kesin tanı",
+   "sağaltım",
+   "tek başına parenteral antibiyotik yetersiz",
+   "trokarla delme",
+   "en fluktuan yer",
+   "bir parmak girecek şekilde",
+   "drenaj",
+   "küretaj",
+   "antiseptikli lavaj",
+   "bir hafta",
+   "lokal antibiyotikli solüsyon poş",
+   "pansuman altında koruma",
+   "retroartiküler apse drenajı"
+  ]
+ },
  "cases": [],
  "quiz": []
 });

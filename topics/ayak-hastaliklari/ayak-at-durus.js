@@ -1,5 +1,5 @@
 // Ayak Hastalıkları > Bacak Duruş Hataları (At)
-// Yeni konu eklerken bu dosyayı kopyalayıp alanları değiştirmen yeterli.
+// Otomatik yapılandırıldı; elle düzenleme yapma, yeni JS atman yeterli.
 window.__VM_REGISTER_TOPIC__({
  "id": "ayak-at-durus",
  "course": "Ayak Hastalıkları",
@@ -176,6 +176,55 @@ window.__VM_REGISTER_TOPIC__({
   "ardları geri düşey çizgi bacağın arkasından",
   "dik bilek ayak düşey çizgiye yaklaşmış"
  ],
+ "sectionKeywords": {
+  "Ön Bacakların Yapısal Durumu": [
+   "ön bacakların yapısal durumu",
+   "önden normal görünüm omuz eklemi hayali dikme",
+   "ön bacaklara düşen yük yüzde 60-65",
+   "yandan normal görünüm",
+   "skapulada tuberositas spinae hayali dikme",
+   "yumuşak ökçelere teğet"
+  ],
+  "Ön Bacak Önden Duruş Hataları": [
+   "ön bacak önden duruş hataları",
+   "önleri açık omuz eklemi düşey çizgi iç taraf",
+   "öküz dizi carpal eklemin dışından geçer",
+   "iç elli dışa dönük ayak",
+   "önleri kapalı düşey çizgi dış taraf",
+   "fıçı O bacaklı carpal eklem dışında",
+   "paytak bacak içe dönük ayak"
+  ],
+  "Ön Bacak Yandan Duruş Hataları": [
+   "ön bacak yandan duruş hataları",
+   "düzgün duruş scapula düşey çizgi dirsek topuk",
+   "önler ileri carpal eklemden geride",
+   "çukur dizli carpal eklemin önünden",
+   "yatık bilekli ayak çizginin ilerisinde",
+   "önler geri carpal eklemden itibaren önünde",
+   "bükük dizli yumuşak ökçelerin arkasından",
+   "dik bilekli topuk eklemini ayağı ikiye böler"
+  ],
+  "Arka Bacak Arkadan Duruş Hataları": [
+   "arka bacak arkadan duruş hataları",
+   "düzgün duruş tuber ischiadicum tuber calcanei",
+   "ardları açık düşey çizgi iç taraf",
+   "X bacaklı tarsal eklem çizginin içinde",
+   "iç elli ayaklar düşey çizginin dışında",
+   "ardları kapalı düşey çizgi dış taraf",
+   "fıçı O bacaklı tarsal eklem dışında",
+   "paytak bacaklı ayaklar çizginin içinde",
+   "şekil 91"
+  ],
+  "Arka Bacak Yandan Duruş Hataları": [
+   "arka bacak yandan duruş hataları",
+   "düzgün duruş tuber ischiadicum tarsal ekleme değerek",
+   "tırnağın birkaç cm arkasından geçer",
+   "ardları ileri düşey çizgi bacağın önünden",
+   "yatık bilek ayak düşey çizgiden ileri uzamış",
+   "ardları geri düşey çizgi bacağın arkasından",
+   "dik bilek ayak düşey çizgiye yaklaşmış"
+  ]
+ },
  "cases": [],
  "quiz": []
 });

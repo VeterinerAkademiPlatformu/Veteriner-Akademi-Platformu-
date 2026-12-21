@@ -1,5 +1,5 @@
 // Ayak Hastalıkları > Derin Dokuların Hastalıkları
-// Yeni konu eklerken bu dosyayı kopyalayıp alanları değiştirmen yeterli.
+// Otomatik yapılandırıldı; elle düzenleme yapma, yeni JS atman yeterli.
 window.__VM_REGISTER_TOPIC__({
  "id": "ayak-derin-doku",
  "course": "Ayak Hastalıkları",
@@ -99,8 +99,6 @@ window.__VM_REGISTER_TOPIC__({
   "bursa",
   "kemik",
   "ligament",
-  "podoarthritis aseptica acuta",
-  "ayak eklemi",
   "akut aseptik yangı",
   "travma",
   "duruş bozukluğu",
@@ -137,8 +135,57 @@ window.__VM_REGISTER_TOPIC__({
   "soğuk uygulama",
   "yangı giderici ilaç",
   "tırnak düzeltmesi",
-  "yük dağılımı"
+  "yük dağılımı",
+  "derin dokuların hastalıkları",
+  "akut aseptik periartiküler yangı",
+  "sinoviyal membran",
+  "neden",
+  "eklem çıkığı",
+  "aseptik eklem yarası",
+  "burkulma",
+  "ızgara arasına sıkışma"
  ],
+ "sectionKeywords": {
+  "Tanım ve Neden": [
+   "derin dokuların hastalıkları",
+   "podoarthritis aseptica acuta",
+   "ayak eklemi",
+   "akut aseptik periartiküler yangı",
+   "sinoviyal membran",
+   "neden",
+   "eklem çıkığı",
+   "aseptik eklem yarası",
+   "burkulma",
+   "ızgara arasına sıkışma",
+   "şiddetli çarpma",
+   "luxation",
+   "travma",
+   "kontüzyon"
+  ],
+  "Semptom": [
+   "semptom",
+   "ani şiddetli basış topallığı",
+   "tırnak ucuyla basma",
+   "fleksiyon ağrısı",
+   "ekstensiyon ağrısı",
+   "korona bölgesi şişkinliği"
+  ],
+  "Sağaltım": [
+   "sağaltım",
+   "dinlendirme",
+   "sağlam tırnak",
+   "ortopedik takoz",
+   "soğuk banyo",
+   "sıcak banyo",
+   "kompres",
+   "rezolitif pomat",
+   "lokal kortizon",
+   "genel kortizon",
+   "intraartiküler kortizon",
+   "triamsinolon",
+   "Triamcinalone"
+  ]
+ },
  "cases": [],
  "quiz": []
 });

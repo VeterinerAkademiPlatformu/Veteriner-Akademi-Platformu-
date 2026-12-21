@@ -1,5 +1,5 @@
 // Ayak Hastalıkları > Nal ve Nallama (At)
-// Yeni konu eklerken bu dosyayı kopyalayıp alanları değiştirmen yeterli.
+// Otomatik yapılandırıldı; elle düzenleme yapma, yeni JS atman yeterli.
 window.__VM_REGISTER_TOPIC__({
  "id": "ayak-at-nal",
  "course": "Ayak Hastalıkları",
@@ -260,7 +260,6 @@ window.__VM_REGISTER_TOPIC__({
   "Memphis nalı iki tam köprü",
   "kol uçları uzatılmış nal",
   "ayarlı nal çekişi artırmak",
-  "mahmuzlu nal ökçelerin yükseltilmesi",
   "nalın sökülmesi ayağın temizlenmesi",
   "medialdeki lateraldeki perçinler açılır",
   "tokmakla vurarak nal oynatılır",
@@ -271,17 +270,96 @@ window.__VM_REGISTER_TOPIC__({
   "renet tırnak törpüsü",
   "ölü çatlamış kısımlar renet bıçak",
   "yontma ökçelerden linea alba görülünceye kadar",
-  "iç dış ökçe aynı düzeyde",
-  "ökçelerin fazla yontulması ökçe darlığı",
-  "çatalın çıkarılması ökçe darlığı",
-  "sıcak nallama uyum tam",
-  "köseleden destek",
-  "mıh delikleri linea albanın dışında",
-  "mıh değmesi canlı dokuya değmiş",
-  "vahze mıhın geri çekilmesi",
-  "ayak antiseptiği uygulanır",
-  "perçinlerin ele gelip gelmediği"
+  "iç dış ökçe aynı düzeyde"
  ],
+ "sectionKeywords": {
+  "Nal: Alaturka ve Alafranga": [
+   "nal tırnağı sert maddelerden korumak",
+   "aşınmadan korumak için çakılır",
+   "atı evcilleştiren gem üzengi nal Türkler",
+   "alaturka alafranga nallar",
+   "alaturka kapalı nal hava deliği",
+   "cirit oyunu rahvan yürüyüşler hariç",
+   "alafranga demir plakadan kesilir örs çekiç",
+   "zımba çivi delikleri",
+   "boynuzsu tabakaya çakılır"
+  ],
+  "Nalın Bölümleri ve Yüzleri": [
+   "nalın toprak yüzü tırnak yüzü",
+   "sümbük veya alın",
+   "terbi sümbük ökçe bölümleri",
+   "sıcak olarak çakılır",
+   "U harfi metal levha oluklar",
+   "mıhlar beyaz çizgiye uygulanır",
+   "kapalı nallar Türk nalı",
+   "lastikli nal şehir içinde az ses"
+  ],
+  "Nal Aksesuarları": [
+   "nal aksesuarları mahmuz pençe yaprak gaga köprü",
+   "mahmuz kol uçlarından yere doğru çıkıntı",
+   "pençe kaygan zeminlerde toprağı kavraması",
+   "yaprak dış kenardan tırnak yüzüne",
+   "yapraklı nal falanks kırığı tırnak çatlağı",
+   "gaga sümbük kısmından öne yukarı",
+   "bilek dikleşmesi dik tırnak sürçme",
+   "köprü iki kol ucunu birleştiren kapalı nal",
+   "kronik arpalama köprülü nal"
+  ],
+  "Nalların Genel Özellikleri": [
+   "nalların genel özellikleri kol terbi ökçe",
+   "oluklu nal oluksuz nal",
+   "ayar kısım tabanı koruyan",
+   "nalın genişliği beyaz çizgi paries ungulae iki katı",
+   "nalın kalınlığı ortalama 9-15 mm",
+   "oluk toprak yüzünde açılır",
+   "oluklar kol uçlarına 1-2 cm",
+   "oluk kalınlığın 2/3 derinlik",
+   "mıh delikleri 6-9 delik",
+   "mıh baş boyun gövde uç"
+  ],
+  "Mahmuzlu Nal": [
+   "mahmuzlu nal ökçelerin yükseltilmesi",
+   "çatal yere değmez tam esneme olmaz",
+   "ökçe darlığına yol açar",
+   "gerektiğinde kullanılmalıdır",
+   "kaymasını önler arka nallara yapılır",
+   "vücut ağırlığı nalın alnına biner aşınma"
+  ],
+  "Ortopedik Nallar": [
+   "ortopedik nallar sümbüğü kalkık",
+   "yapraklı nal sümbüğü pençeli",
+   "kenarı kalın nal iç kenar yüksek",
+   "köprülü nal çatal basıncı",
+   "Memphis nalı iki tam köprü",
+   "kol uçları uzatılmış nal",
+   "ayarlı nal çekişi artırmak",
+   "mahmuzlu nal ökçelerin yükseltilmesi"
+  ],
+  "Nalın Sökülmesi": [
+   "nalın sökülmesi ayağın temizlenmesi",
+   "medialdeki lateraldeki perçinler açılır",
+   "tokmakla vurarak nal oynatılır",
+   "kerpeten kol ucu tırnak arası",
+   "mıh başları ortaya çıkarılır",
+   "mıhlar kerpetenle sökülür"
+  ],
+  "Tırnağın Nal için Hazırlanması": [
+   "tırnağın nala hazırlanması uzayan kısımlar kesilir",
+   "renet tırnak törpüsü",
+   "ölü çatlamış kısımlar renet bıçak",
+   "yontma ökçelerden linea alba görülünceye kadar",
+   "iç dış ökçe aynı düzeyde",
+   "ökçelerin fazla yontulması ökçe darlığı",
+   "çatalın çıkarılması ökçe darlığı",
+   "sıcak nallama uyum tam",
+   "köseleden destek",
+   "mıh delikleri linea albanın dışında",
+   "mıh değmesi canlı dokuya değmiş",
+   "vahze mıhın geri çekilmesi",
+   "ayak antiseptiği uygulanır",
+   "perçinlerin ele gelip gelmediği"
+  ]
+ },
  "cases": [],
  "quiz": []
 });

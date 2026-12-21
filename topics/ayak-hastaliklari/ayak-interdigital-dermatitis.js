@@ -1,5 +1,5 @@
 // Ayak Hastalıkları > İnterdigital Dermatitis
-// Yeni konu eklerken bu dosyayı kopyalayıp alanları değiştirmen yeterli.
+// Otomatik yapılandırıldı; elle düzenleme yapma, yeni JS atman yeterli.
 window.__VM_REGISTER_TOPIC__({
  "id": "ayak-interdigital-dermatitis",
  "course": "Ayak Hastalıkları",
@@ -168,7 +168,6 @@ window.__VM_REGISTER_TOPIC__({
   "abaksial",
   "yarık",
   "aşırı boynuz tırnak",
-  "ökçe erozyonu",
   "sağaltım",
   "kuru zemin",
   "temiz zemin",
@@ -187,31 +186,69 @@ window.__VM_REGISTER_TOPIC__({
   "tırnak kesimi",
   "dezenfeksiyon"
  ],
- "cases": [],
- "quiz": [],
  "sectionKeywords": {
   "Tanım": [
-   "İNTERDİGİTAL DERMATİTİS",
-   "Parmaklar arası derinin yumuşak ökçe bölgesindeki derinin epidermis katının enfeksiyöz yangısı"
+   "interdigital dermatitis",
+   "parmaklar arası deri",
+   "yumuşak ökçe",
+   "epidermis",
+   "enfeksiyöz yangı",
+   "germinatif tabaka",
+   "boynuz tırnak",
+   "corium irritasyonu",
+   "ökçe erozyonu"
   ],
   "Etiyoloji": [
-   "Altlık gübre ile karışır ve tırnaklara yapışırsa uygun ortam oluşur",
-   "ETKEN Bacteroides nodosus ile birlikte Fusobacterium necrophorum"
+   "etiyoloji",
+   "multifaktöriyel",
+   "lokal irritasyon",
+   "bakteriyel enfeksiyon",
+   "nemli zemin",
+   "ıslak zemin",
+   "yağışlı iklim",
+   "süt verimi",
+   "hijyen",
+   "altlık",
+   "gübre",
+   "Bacteroides nodosus",
+   "Fusobacterium necrophorum",
+   "nekrotik yangı",
+   "epidermis penetrasyonu"
   ],
   "Semptomlar": [
-   "İnterdigital derinin eksudatif yangısı",
-   "kıllarla örtülü deriye geçiş hattı",
-   "Yumuşak ökçede defektif boynuz tırnak oluşumu",
-   "Aşırı boynuz tırnak oluşumu",
-   "Ökçe erozyonu oluşumu"
+   "semptomlar",
+   "eksudatif yangı",
+   "eksudat",
+   "karnabahar görünümü",
+   "palpasyon",
+   "kıllarla örtülü deri",
+   "defektif boynuz tırnak",
+   "aksial",
+   "abaksial",
+   "yarık",
+   "aşırı boynuz tırnak",
+   "ökçe erozyonu"
   ],
   "Sağaltım": [
-   "ahır ve mera zeminlerinin kuru ve temiz olması",
-   "ayak banyosu %5-10 bakır sülfat %3-4 formalin",
+   "sağaltım",
+   "kuru zemin",
+   "temiz zemin",
+   "ayak banyosu",
+   "bakır sülfat",
+   "formalin",
    "tırnak bakımı",
-   "rasyona çinko günlük ortalama 4 gram",
-   "Sığırlarda aşı veya parenteral antibiyotik koyunlardaki gibi başarılı olmamaktadır bu yüzden lokal tedavi yapılır",
-   "Hayvanlar kuru ve nemsiz ortamlarda bulundurulur düzenli ayak banyoları yaptırılır"
+   "çinko",
+   "aşı",
+   "parenteral antibiyotik",
+   "lokal tedavi",
+   "antiseptik banyo",
+   "lokal kompres",
+   "sprey",
+   "pomat",
+   "tırnak kesimi",
+   "dezenfeksiyon"
   ]
- }
+ },
+ "cases": [],
+ "quiz": []
 });

@@ -1,5 +1,5 @@
 // Ayak Hastalıkları > İnterdigital Dermatitis (Koyun ve Keçi)
-// Yeni konu eklerken bu dosyayı kopyalayıp alanları değiştirmen yeterli.
+// Otomatik yapılandırıldı; elle düzenleme yapma, yeni JS atman yeterli.
 window.__VM_REGISTER_TOPIC__({
  "id": "ayak-interdigital-dermatitis-koyun",
  "course": "Ayak Hastalıkları",
@@ -43,6 +43,21 @@ window.__VM_REGISTER_TOPIC__({
   "sağaltım %10 çinko sülfat banyo",
   "enfekte olmayan alanlara aktarma"
  ],
+ "sectionKeywords": {
+  "Tanım, Klinik Görünüm ve Ayırıcı Tanı": [
+   "interdigital dermatitis koyun",
+   "Bacteroides nodosus piyeten başlangıcı",
+   "kuzular genç koyunlar",
+   "aniden akut topallık sürünün bir kısmı",
+   "çamur yumakları dışkı saman kumlu toprak",
+   "parmaklar arası deri zedeleme",
+   "hafif dokunma şiddetli ağrı",
+   "deri kırmızı seröz eksudat",
+   "piyetenden kötü koku yok kornu ayrılmaması",
+   "sağaltım %10 çinko sülfat banyo",
+   "enfekte olmayan alanlara aktarma"
+  ]
+ },
  "cases": [],
  "quiz": []
 });

@@ -1,5 +1,5 @@
 // Ayak Hastalıkları > Exungulation (Tırnak Düşmesi)
-// Yeni konu eklerken bu dosyayı kopyalayıp alanları değiştirmen yeterli.
+// Otomatik yapılandırıldı; elle düzenleme yapma, yeni JS atman yeterli.
 window.__VM_REGISTER_TOPIC__({
  "id": "ayak-exungulation",
  "course": "Ayak Hastalıkları",
@@ -127,24 +127,54 @@ window.__VM_REGISTER_TOPIC__({
   "kapsula yerinde bırakılır",
   "yeni tırnak"
  ],
- "cases": [],
- "quiz": [],
  "sectionKeywords": {
   "Tanım": [
-   "EXUNGULATION",
-   "tırnak düşmesi"
+   "exungulation",
+   "tırnak düşmesi",
+   "capsula ungulae",
+   "canlı doku ayrılması",
+   "tırnak yapısı",
+   "vücut ağırlığı"
   ],
   "Nedenler": [
+   "nedenler",
+   "çit",
+   "ızgara aralığı",
+   "sıkışma",
    "direkt travma",
-   "endirekt"
+   "endirekt",
+   "laminit",
+   "interdigital flegmon",
+   "komplikasyon"
+  ],
+  "Klinik görünüm": [
+   "klinik görünüm",
+   "canlı doku yırtılması",
+   "distal falanks",
+   "falanks kırığı",
+   "ayağı yere basmama",
+   "enfeksiyon",
+   "nekroz",
+   "genel durum bozukluğu"
   ],
   "Sağaltım": [
-   "SAĞALTIM",
+   "sağaltım",
    "turnike",
+   "incik bölgesi",
+   "anestezi",
+   "basınçlı su",
+   "nekrotik doku",
+   "antiseptik",
    "antibiyotikli pomat",
+   "gazlı bez tamponu",
    "ortopedik takoz",
+   "pansuman",
+   "boynuz tırnak gelişimi",
    "3-4 ay",
-   "kapsula yerinde bırakılır"
+   "kapsula yerinde bırakılır",
+   "yeni tırnak"
   ]
- }
+ },
+ "cases": [],
+ "quiz": []
 });

@@ -1,5 +1,5 @@
 // Ayak Hastalıkları > Ayağın Muayenesi (At)
-// Yeni konu eklerken bu dosyayı kopyalayıp alanları değiştirmen yeterli.
+// Otomatik yapılandırıldı; elle düzenleme yapma, yeni JS atman yeterli.
 window.__VM_REGISTER_TOPIC__({
  "id": "ayak-at-muayene",
  "course": "Ayak Hastalıkları",
@@ -219,7 +219,6 @@ window.__VM_REGISTER_TOPIC__({
   "oblik çekim seyrek uygulanır",
   "III phalanx radyolojik muayenesi nal sökülmeli",
   "kaset ökçenin arkasına 30 derece açı",
-  "corium coronarium üzerine gönderilir",
   "ayak kaset üzerine paries ungulae dik",
   "oblik radyografi kaset zemine",
   "latero-medial tahta blok ışınlar zemine paralel",
@@ -227,10 +226,91 @@ window.__VM_REGISTER_TOPIC__({
   "endikasyon ayak kemik eklem lezyonları",
   "digital extensor flexor tendo tendovagina",
   "apse hematomlar",
-  "tüyler tıraş kaplayıcı jel prob",
-  "enine düşey düzlemlerde ekojenite",
-  "klinik radyolojik bulguları destekleyici"
+  "tüyler tıraş kaplayıcı jel prob"
  ],
+ "sectionKeywords": {
+  "Sistematik Ayak Muayenesi": [
+   "ayağın muayenesi bacakların anatomik durumları",
+   "önce bacakların üst kısmı sonra ayak",
+   "sistematik ayak muayenesi anamnez inspeksiyon palpasyon",
+   "perküsyon diyagnostik punksiyon radyolojik muayene",
+   "goniometri teneskopi artroskopi",
+   "termografi ultrasonografi"
+  ],
+  "Anamnez ve İnspeksiyon": [
+   "anamnez hayvan sahibinden bilgiler",
+   "topallığın ne zaman nasıl oluştuğu",
+   "ayak bakımı arasında ilişki",
+   "inspeksiyon yürürken durduğunda önden yandan",
+   "tabanın inspeksiyonu ayak kaldırılır",
+   "biçim değişiklikleri maddi kayıp ayrılmalar",
+   "ön yan duvarların düzgünlüğü homojen yapı",
+   "corona kızarıklık şişkinlik irin fistül"
+  ],
+  "Palpasyon": [
+   "palpasyon lokal ısı ağrı şişkinlik kızarıklık",
+   "tırnak muayene pensi ile palpe",
+   "direkt palpasyon corona tırnak sıcaklığı",
+   "başparmak ile basınç duyarlı",
+   "fleksiyon ekstensiyon rotasyon",
+   "indirekt palpasyon basınç reaksiyonlar",
+   "paries ungulae crura solea corpus solea",
+   "çatalla paries ungulae toruslar sıkılır",
+   "ağrı varsa hayvan ayağını çeker",
+   "şekil 95 tırnak muayene pensi palpasyonu"
+  ],
+  "Perküsyon ve Diyagnostik Punksiyonlar": [
+   "perküsyon çekici tırnak muayene pensinin sırtı",
+   "paries ungulae tabanın dış yarımı orta şiddette",
+   "phalanx deviasyonunda davul sesi",
+   "mıh başlarının perküsyonu",
+   "diyagnostik punksiyonlar tendovagina eklem sıvısı",
+   "laboratuvar muayenesi fiziksel kimyasal histolojik mikrobiyolojik",
+   "antibiyogram testi sağaltım"
+  ],
+  "Radyolojik Muayene: Topuk Eklemi": [
+   "radyolojik muayene direkt sert dokular",
+   "indirekt kontrast yumuşak dokular",
+   "ayak temizlenir yabancı cisimler uzaklaştırılır",
+   "radyografi hayvan ayakta iken alınır",
+   "topuk eklemi dorso-palmar kaset eklem arkasına"
+  ],
+  "Radyolojik Muayene: Susam Kemikleri": [
+   "susam kemikleri dorso-palmar medial",
+   "latero-medial süperpoze tanıda yetersiz",
+   "oblik çekime başvurulabilir",
+   "distal susam kemikleri radyografisi zor",
+   "kaset ayağın arkasına dik ışınlar zemine paralel",
+   "corium coronarium üzerine gönderilir",
+   "proksimal susam kemikleri ışınlar eğimli",
+   "gölgesinin eklem boşluğuna düşmesi önlenir"
+  ],
+  "Radyolojik Muayene: Phalanx'lar": [
+   "phalanx radyolojik muayenesi dorso-palmar latero-medial",
+   "bacak hafif öne ekstensiyon",
+   "kaset phalanxlara paralel",
+   "ayağın yükseltilmesi yaklaşık 5 cm",
+   "kaset ayağın medialine yere dik",
+   "oblik çekim seyrek uygulanır"
+  ],
+  "Radyolojik Muayene: III. Phalanx": [
+   "III phalanx radyolojik muayenesi nal sökülmeli",
+   "kaset ökçenin arkasına 30 derece açı",
+   "corium coronarium üzerine gönderilir",
+   "ayak kaset üzerine paries ungulae dik",
+   "oblik radyografi kaset zemine",
+   "latero-medial tahta blok ışınlar zemine paralel"
+  ],
+  "Ultrasonografik Muayene": [
+   "ultrasonografik muayene ayak lezyonları tanısı",
+   "endikasyon ayak kemik eklem lezyonları",
+   "digital extensor flexor tendo tendovagina",
+   "apse hematomlar",
+   "tüyler tıraş kaplayıcı jel prob",
+   "enine düşey düzlemlerde ekojenite",
+   "klinik radyolojik bulguları destekleyici"
+  ]
+ },
  "cases": [],
  "quiz": []
 });

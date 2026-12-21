@@ -1,5 +1,5 @@
 // Ayak Hastalıkları > Kanatlılarda Ayak-Tırnak Bakımı
-// Yeni konu eklerken bu dosyayı kopyalayıp alanları değiştirmen yeterli.
+// Otomatik yapılandırıldı; elle düzenleme yapma, yeni JS atman yeterli.
 window.__VM_REGISTER_TOPIC__({
  "id": "ayak-kanatli-bakim",
  "course": "Ayak Hastalıkları",
@@ -83,6 +83,38 @@ window.__VM_REGISTER_TOPIC__({
   "koyu renkli tırnaklar uç toplam uzunluğun 1/10 kadarı kesilir",
   "kanama durdurmadan kafesine bırakılmamalı"
  ],
+ "sectionKeywords": {
+  "Kanatlılarda Ayağı Etkileyen Durumlar": [
+   "kanatlılarda ayağı etkileyen durumlar",
+   "Knemidocoptes akarı bacak ayak pullanma",
+   "bakteriyel enfeksiyonlar ayaklarda apse",
+   "karaciğer hastalıkları renk değişimi lezyonlar",
+   "diyabet gut toksikoz",
+   "interfalangeal eklem luksasyonu reddi kolay"
+  ],
+  "Ayak Bakımı": [
+   "ayak bakımı",
+   "temas yüzeyi hijyenik olmalı",
+   "travmalardan uzak tutmalı",
+   "en küçük yaralar zamanında tedavi",
+   "aralıklı ayak banyosu",
+   "şekil renk değişiklikleri takip",
+   "derhal tanı tedavi başlanılmalı"
+  ],
+  "Tırnaklar ve Tırnak Kesimi": [
+   "tırnaklar yaş tayini",
+   "genç kuşlar ayaklar saydam gibi",
+   "bir yaşında düz cilalı görünüm",
+   "üç yaşına kadar köşeli",
+   "üç yaşından sonra küçük pul kabuklar donukluk artar tırnaklar uzar",
+   "mahmuzlar belirgin hale gelir",
+   "rahatsız etmeyen tırnak kesimine gerek yok",
+   "kuluçka dönemi travmalar ayda bir tırnak kesimi",
+   "kesme çapraz şekilde küçük parçalar canlı dokuya girmeden",
+   "koyu renkli tırnaklar uç toplam uzunluğun 1/10 kadarı kesilir",
+   "kanama durdurmadan kafesine bırakılmamalı"
+  ]
+ },
  "cases": [],
  "quiz": []
 });

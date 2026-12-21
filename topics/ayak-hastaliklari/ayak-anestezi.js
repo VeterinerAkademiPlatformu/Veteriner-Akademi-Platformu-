@@ -1,5 +1,5 @@
 // Ayak Hastalıkları > Ayağın Anestezisi
-// Yeni konu eklerken bu dosyayı kopyalayıp alanları değiştirmen yeterli.
+// Otomatik yapılandırıldı; elle düzenleme yapma, yeni JS atman yeterli.
 window.__VM_REGISTER_TOPIC__({
  "id": "ayak-anestezi",
  "course": "Ayak Hastalıkları",
@@ -177,6 +177,67 @@ window.__VM_REGISTER_TOPIC__({
   "garo 120 dakika cerrahi",
   "dolaşım bozukluğu"
  ],
+ "sectionKeywords": {
+  "Sedasyon ve Diğer Anestezi Yöntemleri": [
+   "ayağın anestezisi",
+   "sedasyon",
+   "Rompun",
+   "xylazine",
+   "detomidin",
+   "uterus kontraksiyonu",
+   "gebelik son ayları erken doğum",
+   "poliüri",
+   "dehidre hayvan",
+   "ürolitiazis kontrendike",
+   "çevresel infiltrasyon anestezisi",
+   "topuk eklemi üzeri incik çevresi 4 nokta",
+   "epidural anestezi",
+   "son sakrum ilk kuyruk omuru",
+   "üst epidural",
+   "genel anestezi sakıncalı riskli"
+  ],
+  "Sinir Uzamına Anestezi": [
+   "sinir uzamına anestezi",
+   "jetocain",
+   "sc lokal anestezik",
+   "medial mahmuz 1.5 cm önü 5-10 ml",
+   "lateral mahmuz 1.5 cm önü",
+   "ön orta kısım mahmuzlar düzeyi 10 ml",
+   "arka orta hat mahmuzlar düzeyi"
+  ],
+  "İVRA (İntravenöz Regional Anestezi)": [
+   "İVRA",
+   "intravenöz regional anestezi",
+   "incik üzerine garo",
+   "vena içine lokal anestezik",
+   "tıraş dezenfeksiyon",
+   "damar tespiti",
+   "kan boşaltma",
+   "15-30 ml lokal anestezik",
+   "5 dakika anestezi",
+   "ön ayak v digitalis palmaris communis II IV",
+   "arka ayak v digitalis dorsalis communis III IV",
+   "v digitalis plantaris communis IV"
+  ],
+  "İVREGAB (İntravenöz Regional Antibiyoterapi)": [
+   "İVREGAB",
+   "intravenöz regional antibiyoterapi",
+   "lokal anestezik solüsyon içinde antibiyotik",
+   "endikasyon enfeksiyöz hastalık",
+   "cerrahi girişim terapötik antibiyotik",
+   "lateral pozisyon",
+   "ayakta uygulama",
+   "tercih edilen venalar",
+   "Esmarch bandajı garo",
+   "hemostatik pens",
+   "venadan 15-20 ml kan akıtma",
+   "15-20 ml solüsyon enjeksiyonu",
+   "iğne giriş noktası parmakla bastırma",
+   "garo 30 dakika enfeksiyon",
+   "garo 120 dakika cerrahi",
+   "dolaşım bozukluğu"
+  ]
+ },
  "cases": [],
  "quiz": []
 });

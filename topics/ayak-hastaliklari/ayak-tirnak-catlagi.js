@@ -1,5 +1,5 @@
 // Ayak Hastalıkları > Tırnak Çatlağı (Fissura Ungulae)
-// Yeni konu eklerken bu dosyayı kopyalayıp alanları değiştirmen yeterli.
+// Otomatik yapılandırıldı; elle düzenleme yapma, yeni JS atman yeterli.
 window.__VM_REGISTER_TOPIC__({
  "id": "ayak-tirnak-catlagi",
  "course": "Ayak Hastalıkları",
@@ -145,20 +145,17 @@ window.__VM_REGISTER_TOPIC__({
   "inspeksiyon",
   "corona",
   "solea",
-  "yüzlek çatlak",
   "corium ungulae",
   "kanama",
   "irin akıntısı",
   "capsula ungulae",
   "kabuklanma",
   "topallık",
-  "derin çatlak",
   "ağrı",
   "apseleşme",
   "eksungulasyon",
   "sağaltım",
   "profilaksi",
-  "yüzlek çatlak",
   "törpü",
   "corium coronarium",
   "serklaj",
@@ -176,32 +173,64 @@ window.__VM_REGISTER_TOPIC__({
   "basınçlı pansuman",
   "mineral takviyesi"
  ],
- "cases": [],
- "quiz": [],
  "sectionKeywords": {
   "Tanım ve nedenler": [
-   "TANIM",
-   "vertikal",
-   "horizontal",
-   "Ön veya yan kısım çatlağı",
-   "Yüzlek",
-   "derin",
-   "Nedenler",
+   "tırnak çatlağı",
+   "fissura ungulae",
+   "paries ungulae",
+   "vertikal yarık",
+   "horizontal yarık",
+   "ön kısım çatlağı",
+   "yan kısım çatlağı",
+   "yüzlek çatlak",
+   "derin çatlak",
    "kronik laminit",
    "şap",
+   "tirbuşon tırnak",
+   "tırnak bakımı",
    "travma",
-   "tırnağın kuruması"
+   "tırnağın kuruması",
+   "sıcak kurak iklim"
   ],
   "Klinik görünüm": [
-   "Klinik görünüm"
+   "klinik görünüm",
+   "inspeksiyon",
+   "corona",
+   "solea",
+   "yüzlek çatlak",
+   "corium ungulae",
+   "kanama",
+   "irin akıntısı",
+   "capsula ungulae",
+   "kabuklanma",
+   "topallık",
+   "derin çatlak",
+   "ağrı",
+   "apseleşme",
+   "eksungulasyon"
   ],
   "Sağaltım": [
-   "SAĞALTIM",
-   "Profilaksiye önem verilmelidir",
-   "Yüzlek çatlaklarda",
-   "Transversal yarıklarda",
-   "Korona bölgesinin vertikal çatlaklarında",
-   "Margo solearis kökenli vertikal yarıklarda"
+   "sağaltım",
+   "profilaksi",
+   "yüzlek çatlak",
+   "törpü",
+   "corium coronarium",
+   "serklaj",
+   "akrilik protez",
+   "transversal yarık",
+   "ortopedik takoz",
+   "vertikal çatlak",
+   "ters üçgen ensizyon",
+   "margo solearis",
+   "transversal ensizyon",
+   "hareketsizlik",
+   "yabancı cisim",
+   "nekrotik doku",
+   "antibiyotikli pomat",
+   "basınçlı pansuman",
+   "mineral takviyesi"
   ]
- }
+ },
+ "cases": [],
+ "quiz": []
 });
