@@ -34,7 +34,8 @@
     ".vmws-save:disabled{opacity:.55}",
     "[data-popover]{width:min(330px,calc(100vw - 16px))!important}",
     ".vmr-sentence-bar .vmws-panel{flex:1 1 100%;margin-top:2px}",
-    "[data-word-btn]{-webkit-touch-callout:none}",
+    "[data-word-btn]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}",
+    "body.vmws-phrasing [data-word-btn]{touch-action:none}",
     ".vmws-sel{background:var(--accent,#e8a13a)!important;color:#2b1d05!important;border-radius:4px}",
     "#vmws-backdrop{position:fixed;inset:0;z-index:9998;background:rgba(18,30,24,.45);display:none}",
     "#vmws-sheet{position:fixed;left:0;right:0;bottom:0;z-index:9999;display:none;background:var(--surface,#fffdf7);border-top:2px solid var(--accent,#e8a13a);border-radius:24px 24px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));box-shadow:0 -18px 50px rgba(0,0,0,.35);max-height:86dvh;overflow-y:auto}",
@@ -47,10 +48,10 @@
     ".vmws-btn{flex:1;border-radius:999px;padding:13px 18px;font-weight:800;font-size:16px;cursor:pointer;font-family:inherit;border:1.5px solid var(--line,#ddd2bd);background:#fff;color:var(--primary-dark,#123c2e)}",
     ".vmws-btn-primary{flex:1.6;border:0;background:var(--primary,#1e5c46);color:#fff}",
     ".vmws-btn:disabled{opacity:.55}",
-    "#vmws-hint{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:9998;display:none;align-items:center;gap:12px;background:var(--primary-dark,#123c2e);color:#fff8ea;border:2px solid var(--accent,#e8a13a);border-radius:999px;padding:10px 10px 10px 18px;font-weight:800;box-shadow:0 10px 30px rgba(0,0,0,.4);max-width:calc(100vw - 24px)}",
+    "#vmws-hint{position:fixed;left:50%;width:max-content;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:9998;display:none;align-items:center;gap:12px;background:var(--primary-dark,#123c2e);color:#fff8ea;border:2px solid var(--accent,#e8a13a);border-radius:999px;padding:10px 10px 10px 18px;font-weight:800;box-shadow:0 10px 30px rgba(0,0,0,.4);max-width:calc(100vw - 24px)}",
     "#vmws-hint.vmws-open{display:flex}",
     "#vmws-hint button{border:0;border-radius:999px;background:var(--accent,#e8a13a);color:#2b1d05;font-weight:800;padding:7px 14px;cursor:pointer;font-family:inherit}",
-    "#vmws-toast{position:fixed;left:50%;transform:translateX(-50%) translateY(16px);bottom:calc(22px + env(safe-area-inset-bottom,0px));z-index:10001;background:var(--primary-dark,#123c2e);color:#fff8ea;border-radius:999px;padding:12px 20px;font-weight:800;box-shadow:0 12px 34px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;max-width:calc(100vw - 32px);text-align:center}",
+    "#vmws-toast{position:fixed;left:50%;width:max-content;transform:translateX(-50%) translateY(16px);bottom:calc(22px + env(safe-area-inset-bottom,0px));z-index:10001;background:var(--primary-dark,#123c2e);color:#fff8ea;border-radius:999px;padding:12px 20px;font-weight:800;box-shadow:0 12px 34px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;max-width:calc(100vw - 32px);text-align:center}",
     "#vmws-toast.vmws-open{opacity:1;transform:translateX(-50%) translateY(0)}",
     ".vmws-badge{display:inline-flex;margin:10px 14px 14px;border-radius:999px;background:var(--accent-soft,#f7e3c2);border:1.5px solid var(--accent,#e8a13a);color:#7a4d05;font-size:13px;font-weight:800;padding:5px 12px}"
   ].join("\n");
@@ -156,7 +157,7 @@
       chipBtns[pair[0]] = b;
       chips.appendChild(b);
     });
-    var msg = document.createElement("p");
+    var msg = document.createElement("div");
     msg.className = "vmws-msg";
     msg.style.display = "none";
     var saveBtn = document.createElement("button");
@@ -422,7 +423,7 @@
       bar.dataset.vmwsSentence = "";
       return;
     }
-    var p = inner.querySelector("p");
+    var p = inner.querySelector("p:not(.vmws-msg)");
     var sentence = p ? p.textContent.trim() : "";
     if (!panel) {
       panel = makePanel("Bu cümle için kendi notunu yaz…");
@@ -506,6 +507,7 @@
       phrase.words.forEach(function (w) { w.classList.remove("vmws-sel"); });
     }
     phrase = null;
+    document.body.classList.remove("vmws-phrasing");
     if (hint) hint.classList.remove("vmws-open");
   }
   function phraseText() {
@@ -514,7 +516,7 @@
     return phrase.words.slice(lo, hi + 1).map(function (w) {
       return w.textContent.trim();
     }).join(" ").replace(/\s+/g, " ")
-      .replace(/^[^^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "").trim();
+      .replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "").trim();
   }
   function ensureHint() {
     if (hint) return hint;
@@ -538,11 +540,14 @@
     if (idx < 0) return;
     phrase = { block: block, words: words, anchor: idx, current: idx,
       dragging: true, waiting: false, meta: metaOf(btn) };
+    document.body.classList.add("vmws-phrasing");
+    if (window.getSelection) window.getSelection().removeAllRanges();
     paintPhrase();
     if (navigator.vibrate) navigator.vibrate(15);
   }
   function finishPhrase() {
     if (!phrase) return;
+    document.body.classList.remove("vmws-phrasing");
     if (Math.abs(phrase.current - phrase.anchor) >= 1) {
       openSheet(phraseText(), phrase.meta);
     } else {
@@ -635,7 +640,10 @@
     }
   }, true);
   document.addEventListener("contextmenu", function (e) {
-    if (wordBtnFromEvent(e) && (phrase || downInfo)) e.preventDefault();
+    if (wordBtnFromEvent(e)) e.preventDefault();
+  }, true);
+  document.addEventListener("selectstart", function (e) {
+    if (wordBtnFromEvent(e)) e.preventDefault();
   }, true);
   document.addEventListener("touchmove", function (e) {
     if (phrase && phrase.dragging) e.preventDefault();
