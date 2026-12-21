@@ -156,7 +156,7 @@
       chipBtns[pair[0]] = b;
       chips.appendChild(b);
     });
-    var msg = document.createElement("div");
+    var msg = document.createElement("p");
     msg.className = "vmws-msg";
     msg.style.display = "none";
     var saveBtn = document.createElement("button");
@@ -422,7 +422,7 @@
       bar.dataset.vmwsSentence = "";
       return;
     }
-    var p = inner.querySelector("p:not(.vmws-msg)");
+    var p = inner.querySelector("p");
     var sentence = p ? p.textContent.trim() : "";
     if (!panel) {
       panel = makePanel("Bu cümle için kendi notunu yaz…");
@@ -514,7 +514,7 @@
     return phrase.words.slice(lo, hi + 1).map(function (w) {
       return w.textContent.trim();
     }).join(" ").replace(/\s+/g, " ")
-      .replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "").trim();
+      .replace(/^[^^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "").trim();
   }
   function ensureHint() {
     if (hint) return hint;

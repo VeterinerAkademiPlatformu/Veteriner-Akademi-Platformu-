@@ -1,0 +1,699 @@
+// Yardım katmanı: sol menüde Nasıl Kullanılır (animasyon), SSS ve
+// İletişim; ilk açılışta ana aramanın yanında tanıtım baloncuğu;
+// hoca isimlerinin gizlenmesi.
+// İletişim e-postası tanımlanırsa bildirimler tek dokunuşla
+// e-posta olarak hazırlanır; boşsa bildirim metni kopyalanır.
+(function () {
+  "use strict";
+  if (window.__VM_HELP_INFO__) return;
+  window.__VM_HELP_INFO__ = true;
+
+  var CONTACT_EMAIL = "veterinerakademiletisim@gmail.com";
+  var BUBBLE_KEY = "vm-yardim-balonu-v1";
+  var STEP_MS = 2200; // 6 sahne x 2,2 sn = 13,2 sn
+
+  // ---------- stiller ----------
+  var style = document.createElement("style");
+  style.textContent = [
+    "#vmhi-menu{margin-top:22px;border-top:1px solid var(--line,#ddd2bd);padding-top:16px}",
+    "#vmhi-menu h3{margin:0 2px 10px;font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--primary,#1e5c46)}",
+    ".vmhi-menu-btn{display:flex;width:100%;align-items:center;gap:12px;border:1.5px solid var(--line,#ddd2bd);background:#fff;border-radius:18px;padding:13px 15px;margin-bottom:9px;font:inherit;font-weight:800;color:var(--primary-dark,#123c2e);cursor:pointer;text-align:left;transition:border-color .15s,background .15s}",
+    ".vmhi-menu-btn:hover{border-color:var(--accent,#e8a13a);background:var(--cream,#fff8ea)}",
+    ".vmhi-menu-btn .vmhi-ico{font-size:19px;line-height:1}",
+    ".vmhi-menu-btn .vmhi-sub{display:block;font-size:13px;font-weight:600;color:var(--muted,#7a6a55);margin-top:2px}",
+    ".vmhi-menu-btn .vmhi-grow{flex:1;min-width:0}",
+    "#vmhi-backdrop{position:fixed;inset:0;z-index:9990;background:rgba(10,26,19,.62);display:none;overflow-y:auto;padding:14px 10px calc(18px + env(safe-area-inset-bottom,0px))}",
+    "#vmhi-backdrop.vmhi-open{display:block}",
+    "#vmhi-card{max-width:640px;margin:0 auto;background:var(--surface,#fffdf7);color:var(--ink,#2b2118);border-radius:28px;border:2px solid var(--accent,#e8a13a);box-shadow:0 30px 80px rgba(0,0,0,.45);padding:20px 18px 22px}",
+    ".vmhi-head{display:flex;align-items:center;gap:12px}",
+    ".vmhi-head h2{flex:1;margin:0;font-size:24px;color:var(--primary-dark,#123c2e)}",
+    ".vmhi-close{border:0;border-radius:999px;background:var(--surface-2,#f3e9d2);width:40px;height:40px;font-size:18px;font-weight:800;cursor:pointer;color:var(--ink,#2b2118)}",
+    ".vmhi-tabs{display:flex;gap:8px;margin:16px 0 18px;flex-wrap:wrap}",
+    ".vmhi-tab{flex:1;border-radius:999px;border:1.5px solid var(--line,#ddd2bd);background:#fff;padding:10px 8px;font:inherit;font-weight:800;font-size:14.5px;color:var(--primary-dark,#123c2e);cursor:pointer;white-space:nowrap}",
+    ".vmhi-tab-on{background:var(--primary,#1e5c46);border-color:var(--primary,#1e5c46);color:#fff}",
+    ".vmhi-pane{display:none}.vmhi-pane-on{display:block}",
+    ".vmhi-lead{margin:0 0 14px;line-height:1.6;color:var(--muted,#7a6a55);font-weight:600}",
+    // animasyon sahnesi
+    ".vmhi-stage{position:relative;height:340px;border-radius:24px;overflow:hidden;background:linear-gradient(160deg,#1e5c46,#123c2e 60%,#0a241b);border:2px solid var(--accent,#e8a13a)}",
+    ".vmhi-scene{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:22px;opacity:0;pointer-events:none;transition:opacity .35s}",
+    ".vmhi-scene-on{opacity:1}",
+    ".vmhi-phone{width:min(300px,86%);background:var(--surface,#fffdf7);border-radius:22px;padding:16px;box-shadow:0 18px 44px rgba(0,0,0,.4);text-align:left}",
+    ".vmhi-phone h4{margin:0 0 10px;font-size:17px;color:var(--primary-dark,#123c2e)}",
+    ".vmhi-search{display:flex;align-items:center;gap:8px;border:2px solid var(--accent,#e8a13a);background:var(--cream,#fff8ea);border-radius:999px;padding:10px 14px;font-weight:700}",
+    ".vmhi-typed{display:inline-block;overflow:hidden;white-space:nowrap;max-width:0}",
+    ".vmhi-scene-on .vmhi-typed{animation:vmhi-type 1.1s steps(8) .35s forwards}",
+    "@keyframes vmhi-type{to{max-width:90px}}",
+    ".vmhi-result{margin-top:12px;border:1.5px solid var(--line,#ddd2bd);border-radius:16px;padding:11px 13px;font-weight:800;color:var(--primary-dark,#123c2e);opacity:0;transform:translateY(8px)}",
+    ".vmhi-result small{display:block;font-weight:600;color:var(--muted,#7a6a55);margin-top:2px}",
+    ".vmhi-scene-on .vmhi-result{animation:vmhi-rise .45s ease 1.45s forwards}",
+    "@keyframes vmhi-rise{to{opacity:1;transform:none}}",
+    ".vmhi-line{height:11px;border-radius:999px;background:var(--surface-2,#f3e9d2);margin:9px 0}",
+    ".vmhi-line-short{width:62%}",
+    ".vmhi-note-text{font-size:16.5px;line-height:1.65;margin:0}",
+    ".vmhi-mark{background:var(--accent,#e8a13a);border-radius:5px;padding:0 4px;font-weight:800;color:#2b1d05}",
+    ".vmhi-tap{position:relative;display:inline-block}",
+    ".vmhi-tap::after{content:'';position:absolute;left:50%;top:50%;width:14px;height:14px;border-radius:999px;border:3px solid var(--primary,#1e5c46);transform:translate(-50%,-50%) scale(.4);opacity:0}",
+    ".vmhi-scene-on .vmhi-tap::after{animation:vmhi-tap 1.1s ease .5s infinite}",
+    "@keyframes vmhi-tap{0%{opacity:.95;transform:translate(-50%,-50%) scale(.4)}100%{opacity:0;transform:translate(-50%,-50%) scale(2.6)}}",
+    ".vmhi-pop{margin-top:12px;border:2px solid var(--accent,#e8a13a);border-radius:16px;padding:11px 13px;background:#fff;opacity:0;transform:translateY(10px) scale(.97)}",
+    ".vmhi-scene-on .vmhi-pop{animation:vmhi-rise .45s ease .8s forwards}",
+    ".vmhi-pop b{color:var(--primary-dark,#123c2e)}",
+    ".vmhi-field{margin-top:8px;border:1.5px solid var(--line,#ddd2bd);background:var(--cream,#fff8ea);border-radius:12px;padding:8px 11px;font-size:14.5px}",
+    ".vmhi-chips{display:flex;gap:7px;margin-top:9px;flex-wrap:wrap}",
+    ".vmhi-chip{border:1.5px solid var(--line,#ddd2bd);border-radius:999px;padding:5px 11px;font-size:13px;font-weight:800;color:var(--primary-dark,#123c2e);background:var(--cream,#fff8ea)}",
+    ".vmhi-chip-on{background:var(--accent,#e8a13a);border-color:var(--accent,#e8a13a);color:#2b1d05}",
+    ".vmhi-btn{display:inline-block;margin-top:11px;border-radius:999px;background:var(--primary,#1e5c46);color:#fff;font-weight:800;padding:9px 16px;font-size:14.5px}",
+    ".vmhi-btn-accent{background:var(--accent,#e8a13a);color:#2b1d05}",
+    ".vmhi-card-row{border:1.5px solid var(--line,#ddd2bd);border-radius:16px;padding:11px 13px;margin-top:10px;background:#fff}",
+    ".vmhi-card-row b{color:var(--primary-dark,#123c2e)}",
+    ".vmhi-card-row small{display:block;color:var(--muted,#7a6a55);font-weight:600;margin-top:2px;line-height:1.45}",
+    ".vmhi-badge{display:inline-block;margin-top:7px;border-radius:999px;background:var(--accent-soft,#f7e3c2);border:1.5px solid var(--accent,#e8a13a);color:#7a4d05;font-size:12.5px;font-weight:800;padding:3px 10px}",
+    ".vmhi-flash{perspective:700px}",
+    ".vmhi-flash-inner{position:relative;min-height:132px;transform-style:preserve-3d}",
+    ".vmhi-scene-on .vmhi-flash-inner{animation:vmhi-flip 1.5s ease 1s forwards}",
+    "@keyframes vmhi-flip{to{transform:rotateY(180deg)}}",
+    ".vmhi-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:2px solid var(--accent,#e8a13a);border-radius:18px;background:var(--cream,#fff8ea);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:14px;text-align:center}",
+    ".vmhi-face-back{transform:rotateY(180deg);background:#fff;border-color:var(--primary,#1e5c46)}",
+    ".vmhi-face .vmhi-big{font-size:21px;font-weight:800;color:var(--primary-dark,#123c2e)}",
+    ".vmhi-caption{min-height:52px;margin:14px 2px 0;font-size:16.5px;font-weight:700;line-height:1.5;color:var(--primary-dark,#123c2e);text-align:center}",
+    ".vmhi-progress{height:8px;border-radius:999px;background:var(--surface-2,#f3e9d2);overflow:hidden;margin-top:10px}",
+    ".vmhi-progress-bar{height:100%;width:0;background:var(--accent,#e8a13a);border-radius:999px}",
+    ".vmhi-controls{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:14px;flex-wrap:wrap}",
+    ".vmhi-ctl{border:0;border-radius:999px;background:var(--primary,#1e5c46);color:#fff;font:inherit;font-weight:800;padding:11px 20px;cursor:pointer}",
+    ".vmhi-ctl-ghost{background:#fff;color:var(--primary-dark,#123c2e);border:1.5px solid var(--line,#ddd2bd)}",
+    ".vmhi-dots{display:flex;gap:7px;justify-content:center;margin-top:13px}",
+    ".vmhi-dot{width:11px;height:11px;border-radius:999px;border:0;background:var(--line,#ddd2bd);cursor:pointer;padding:0}",
+    ".vmhi-dot-on{background:var(--accent,#e8a13a);transform:scale(1.25)}",
+    ".vmhi-steps{margin:18px 0 0;padding-left:22px;line-height:1.65;font-weight:600;color:var(--ink,#2b2118)}",
+    ".vmhi-steps li{margin-bottom:7px}",
+    // SSS
+    ".vmhi-faq{border:1.5px solid var(--line,#ddd2bd);border-radius:18px;background:#fff;margin-bottom:10px;overflow:hidden}",
+    ".vmhi-faq summary{cursor:pointer;font-weight:800;color:var(--primary-dark,#123c2e);padding:15px 17px;list-style:none}",
+    ".vmhi-faq summary::-webkit-details-marker{display:none}",
+    ".vmhi-faq summary::after{content:'▾';float:right;color:var(--accent,#e8a13a)}",
+    ".vmhi-faq[open] summary::after{content:'▴'}",
+    ".vmhi-faq p{margin:0;padding:0 17px 16px;line-height:1.65;color:var(--ink,#2b2118)}",
+    // iletişim
+    ".vmhi-label{display:block;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--primary-dark,#123c2e);margin:16px 2px 7px}",
+    ".vmhi-input,.vmhi-textarea{width:100%;box-sizing:border-box;border:1.5px solid var(--line,#ddd2bd);border-radius:14px;background:var(--cream,#fff8ea);color:var(--ink,#2b2118);padding:11px 13px;font:inherit;font-size:16px;outline:none}",
+    ".vmhi-textarea{min-height:104px;resize:vertical;line-height:1.5}",
+    ".vmhi-input:focus,.vmhi-textarea:focus{border-color:var(--accent,#e8a13a)}",
+    ".vmhi-kind{display:flex;gap:8px;flex-wrap:wrap}",
+    ".vmhi-kind button{border-radius:999px;border:1.5px solid var(--line,#ddd2bd);background:var(--cream,#fff8ea);padding:9px 15px;font:inherit;font-weight:800;color:var(--primary-dark,#123c2e);cursor:pointer}",
+    ".vmhi-kind button.vmhi-kind-on{background:var(--accent,#e8a13a);border-color:var(--accent,#e8a13a);color:#2b1d05}",
+    ".vmhi-legal{margin-top:18px;border:1.5px solid var(--line,#ddd2bd);background:var(--cream,#fff8ea);border-radius:18px;padding:15px 17px;line-height:1.65;font-size:14.5px}",
+    ".vmhi-legal b{color:var(--primary-dark,#123c2e)}",
+    ".vmhi-actions{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}",
+    ".vmhi-actions .vmhi-ctl{flex:1;min-width:170px}",
+    ".vmhi-msg{margin:12px 2px 0;font-weight:700;color:var(--primary,#1e5c46);line-height:1.5}",
+    // ilk açılış baloncuğu
+    "#vmhi-bubble{position:fixed;z-index:9980;width:min(320px,calc(100vw - 28px));background:#fffdf7;color:#2b2118;border:2px solid var(--accent,#e8a13a);border-radius:20px;box-shadow:0 18px 46px rgba(0,0,0,.38);padding:15px 16px 14px;animation:vmhi-bob 2.2s ease-in-out infinite}",
+    "@keyframes vmhi-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}",
+    "#vmhi-bubble::after{content:'';position:absolute;left:44px;bottom:-11px;width:18px;height:18px;background:#fffdf7;border-right:2px solid var(--accent,#e8a13a);border-bottom:2px solid var(--accent,#e8a13a);transform:rotate(45deg)}",
+    "#vmhi-bubble.vmhi-below::after{bottom:auto;top:-11px;transform:rotate(225deg)}",
+    "#vmhi-bubble p{margin:0 26px 10px 0;font-weight:800;line-height:1.45;color:#123c2e}",
+    "#vmhi-bubble .vmhi-bubble-btn{border:0;border-radius:999px;background:var(--primary,#1e5c46);color:#fff;font:inherit;font-weight:800;padding:10px 16px;cursor:pointer}",
+    "#vmhi-bubble .vmhi-bubble-x{position:absolute;top:8px;right:8px;border:0;background:transparent;font-size:17px;font-weight:800;color:#7a6a55;cursor:pointer;padding:4px 7px}",
+    "@media (prefers-reduced-motion:reduce){#vmhi-bubble{animation:none}.vmhi-scene{transition:none}}"
+  ].join("\n");
+  document.head.appendChild(style);
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+  function all(sel, root) {
+    return Array.prototype.slice.call((root || document).querySelectorAll(sel));
+  }
+
+  // ---------- hoca isimlerini gizle ----------
+  function scrubAuthors() {
+    var topics = window.__VM_TOPICS__ || [];
+    topics.forEach(function (t) {
+      if (!t) return;
+      [t.author, t.authorSub].forEach(function (name) {
+        name = String(name || "").trim();
+        if (name && typeof t.source === "string" && t.source.indexOf(name) >= 0) {
+          t.source = t.source.split(name).join("")
+            .replace(/\s*[·\-–—]\s*$/g, "").replace(/^\s*[·\-–—]\s*/g, "")
+            .replace(/\s{2,}/g, " ").trim();
+        }
+      });
+      t.author = "";
+      t.authorSub = "";
+    });
+    // Konu ve sunum kapağında başlığın altındaki yazar satırı.
+    all("article h1").forEach(function (h1) {
+      var p = h1.nextElementSibling;
+      if (p && p.tagName === "P" && !p.querySelector("[data-word-btn]") &&
+          p.textContent.trim().length < 170) {
+        p.style.display = "none";
+      }
+    });
+    // Kaynaksız kalan boş kaynak satırı.
+    var note = document.getElementById("konu-not");
+    if (note) {
+      all("p", note).forEach(function (p) {
+        if (!p.textContent.trim() && p.className.indexOf("border-t") >= 0) {
+          p.style.display = "none";
+        }
+      });
+    }
+  }
+
+  // ---------- animasyon sahneleri ----------
+  var SCENES = [
+    {
+      caption: "1. Aradığın kelimeyi ya da konuyu ana aramaya yaz.",
+      html: '<div class="vmhi-phone"><h4>Ne arıyorsun?</h4>' +
+        '<div class="vmhi-search">🔎 <span class="vmhi-typed">apoptin</span></div>' +
+        '<div class="vmhi-result">Tavuk Enfeksiyöz Anemisi<small>Kanatlı Hastalıkları · Etken bölümüne git</small></div></div>'
+    },
+    {
+      caption: "2. Konuyu aç; notu bölüm bölüm oku, sunum moduyla slayt gibi de gezebilirsin.",
+      html: '<div class="vmhi-phone"><h4>1. Etken</h4>' +
+        '<p class="vmhi-note-text">Apoptin, enfekte hücrede <span class="vmhi-mark">apoptozu</span> başlatır.</p>' +
+        '<div class="vmhi-line"></div><div class="vmhi-line vmhi-line-short"></div>' +
+        '<div class="vmhi-line"></div><span class="vmhi-btn">🎞️ Sunum modu</span></div>'
+    },
+    {
+      caption: "3. Bir kelimeye bas; kendi açıklamanı yaz ya da “Açıklama yok / Sonra yazarım”ı işaretle.",
+      html: '<div class="vmhi-phone"><p class="vmhi-note-text">' +
+        '<span class="vmhi-tap"><span class="vmhi-mark">Apoptin</span></span> hücreyi öldüren proteindir.</p>' +
+        '<div class="vmhi-pop"><b>Açıklaman</b>' +
+        '<div class="vmhi-field">hücreyi öldüren protein</div>' +
+        '<div class="vmhi-chips"><span class="vmhi-chip">Açıklama yok</span>' +
+        '<span class="vmhi-chip vmhi-chip-on">Sonra yazarım</span></div>' +
+        '<span class="vmhi-btn">Not defterine ekle</span></div></div>'
+    },
+    {
+      caption: "4. İfade için kelimeye uzun basıp sürükle; cümle için “Cümle seç”i kullan.",
+      html: '<div class="vmhi-phone"><h4>İfade seç</h4>' +
+        '<p class="vmhi-note-text"><span class="vmhi-mark">hücreyi öldüren protein</span> olarak bilinir.</p>' +
+        '<div class="vmhi-pop"><b>Seçilen ifade</b>' +
+        '<div class="vmhi-field">hücreyi öldüren protein</div>' +
+        '<span class="vmhi-btn">Not defterine ekle</span></div></div>'
+    },
+    {
+      caption: "5. Eklediklerin not defterinde birikir; açıklaması eksik olanlar rozetle işaretlenir.",
+      html: '<div class="vmhi-phone"><h4>📓 Not Defteri</h4>' +
+        '<div class="vmhi-card-row"><b>apoptin</b><small>Notum: hücreyi öldüren protein</small></div>' +
+        '<div class="vmhi-card-row"><b>kapsid</b><small>Etken bölümü</small>' +
+        '<span class="vmhi-badge">⏳ Açıklama bekliyor</span></div></div>'
+    },
+    {
+      caption: "6. Tekrar modunda kartları çevir, bildiklerini işaretle; uygulama sıradakini planlasın.",
+      html: '<div class="vmhi-phone"><h4>🔁 Tekrar Modu</h4>' +
+        '<div class="vmhi-flash"><div class="vmhi-flash-inner">' +
+        '<div class="vmhi-face"><span class="vmhi-big">apoptin</span><small>çevirmek için dokun</small></div>' +
+        '<div class="vmhi-face vmhi-face-back"><b>hücreyi öldüren protein</b>' +
+        '<span class="vmhi-btn vmhi-btn-accent">Biliyorum ✓</span></div>' +
+        '</div></div></div>'
+    }
+  ];
+
+  var FAQS = [
+    ["Bu uygulamayı kimler kullanabilir?",
+     "Sadece yönetici tarafından onaylanmış hesaplar girebilir; misafir girişi kapalıdır. Onayın bekliyorsa giriş ekranındaki “Onay durumunu yenile” düğmesini kullanman yeterli."],
+    ["Kelime, ifade ve cümle nasıl eklenir?",
+     "Kelimeye basınca açılan baloncuktan ekleyebilirsin; istersen kendi açıklamanı da yazarsın. İfade seçmek için ilk kelimeye uzun basıp son kelimeye kadar sürükle. Cümle eklemek için konu içindeki “Cümle seç” düğmesini kullan."],
+    ["“Açıklama yok” ve “Sonra yazarım” ne demek?",
+     "Açıklama yazmak istemiyorsan “Açıklama yok” işaretli kalır ve kayıt öyle eklenir. “Sonra yazarım”ı işaretlersen kart not defterinde “⏳ Açıklama bekliyor” rozeti alır; açıklamayı sonra defterden ya da kelimenin baloncuğundan tamamlayabilirsin."],
+    ["Tekrar kartları nasıl çalışır?",
+     "Not defterine eklediklerin tekrar kartına dönüşür. Tekrar modunda kartın ön yüzünü görür, çevirip cevabı kontrol edersin. “Biliyorum” dediklerin daha ileri tarihe, bilemediklerin yakına planlanır."],
+    ["Notlarım kaybolur mu? Telefon değiştirirsem ne olur?",
+     "Notların, yıldızların ve ilerlemen hesabında saklanır. Aynı Google hesabıyla giriş yaptığında başka cihazda da karşına çıkar."],
+    ["Yanlış bir bilgi görürsem ne yapayım?",
+     "İletişim bölümünden “Yanlış bilgi”yi seçip ders, konu ve bölümü yazarak bildir. Ne kadar net yazarsan düzeltmesi o kadar hızlı olur."],
+    ["Bir içeriğin telif hakkına sahip olduğumu düşünüyorsam?",
+     "İletişim bölümünden “Telif bildirimi”ni seçip hangi ders notundan söz ettiğini ve hak sahipliğini kısaca yaz. Bildirim incelenip içerik kaldırılabilir."],
+    ["Bu uygulama üniversitenin resmî uygulaması mı?",
+     "Hayır. Hatay Mustafa Kemal Üniversitesi Veteriner Fakültesi öğrencileri tarafından kodlanmıştır; resmî bir üniversite uygulaması değildir. İçerikler eğitim amaçlıdır, klinik kararların yerini tutmaz."]
+  ];
+
+  // ---------- yardım penceresi ----------
+  var backdrop = null, panes = {}, tabs = {}, titleEl = null;
+  var anim = { step: 0, playing: false, timer: null, startedAt: 0, elapsed: 0 };
+  var sceneEls = [], dotEls = [], captionEl = null, barEl = null, playBtn = null;
+  var contactEls = null;
+
+  function buildModal() {
+    if (backdrop) return;
+    backdrop = el("div");
+    backdrop.id = "vmhi-backdrop";
+    backdrop.setAttribute("role", "dialog");
+    backdrop.setAttribute("aria-modal", "true");
+    backdrop.setAttribute("aria-label", "Yardım");
+    var card = el("div");
+    card.id = "vmhi-card";
+
+    var head = el("div", "vmhi-head");
+    titleEl = el("h2", null, "Nasıl Kullanılır");
+    var close = el("button", "vmhi-close", "✕");
+    close.type = "button";
+    close.setAttribute("aria-label", "Kapat");
+    close.addEventListener("click", closeModal);
+    head.appendChild(titleEl);
+    head.appendChild(close);
+    card.appendChild(head);
+
+    var tabRow = el("div", "vmhi-tabs");
+    [["nasil", "▶ Nasıl Kullanılır"], ["sss", "❓ SSS"], ["iletisim", "✉️ İletişim"]]
+      .forEach(function (pair) {
+        var b = el("button", "vmhi-tab", pair[1]);
+        b.type = "button";
+        b.addEventListener("click", function () { showPane(pair[0]); });
+        tabs[pair[0]] = b;
+        tabRow.appendChild(b);
+      });
+    card.appendChild(tabRow);
+
+    panes.nasil = buildHowPane();
+    panes.sss = buildFaqPane();
+    panes.iletisim = buildContactPane();
+    Object.keys(panes).forEach(function (k) { card.appendChild(panes[k]); });
+
+    backdrop.appendChild(card);
+    backdrop.addEventListener("click", function (e) {
+      if (e.target === backdrop) closeModal();
+    });
+    document.body.appendChild(backdrop);
+  }
+
+  function buildHowPane() {
+    var pane = el("div", "vmhi-pane");
+    pane.appendChild(el("p", "vmhi-lead",
+      "13 saniyelik kısa animasyonla uygulamanın temel akışı:"));
+    var stage = el("div", "vmhi-stage");
+    SCENES.forEach(function (scene) {
+      var s = el("div", "vmhi-scene");
+      s.innerHTML = scene.html;
+      sceneEls.push(s);
+      stage.appendChild(s);
+    });
+    pane.appendChild(stage);
+    captionEl = el("p", "vmhi-caption");
+    pane.appendChild(captionEl);
+    var progress = el("div", "vmhi-progress");
+    barEl = el("div", "vmhi-progress-bar");
+    progress.appendChild(barEl);
+    pane.appendChild(progress);
+    var controls = el("div", "vmhi-controls");
+    playBtn = el("button", "vmhi-ctl", "⏸ Duraklat");
+    playBtn.type = "button";
+    playBtn.addEventListener("click", togglePlay);
+    var restart = el("button", "vmhi-ctl vmhi-ctl-ghost", "↻ Baştan");
+    restart.type = "button";
+    restart.addEventListener("click", function () { goStep(0, true); });
+    controls.appendChild(playBtn);
+    controls.appendChild(restart);
+    pane.appendChild(controls);
+    var dots = el("div", "vmhi-dots");
+    SCENES.forEach(function (_, i) {
+      var d = el("button", "vmhi-dot");
+      d.type = "button";
+      d.setAttribute("aria-label", (i + 1) + ". sahne");
+      d.addEventListener("click", function () { goStep(i, anim.playing); });
+      dotEls.push(d);
+      dots.appendChild(d);
+    });
+    pane.appendChild(dots);
+
+    var steps = el("ol", "vmhi-steps");
+    [
+      "Ana aramadan kelimeyi ya da konuyu bul.",
+      "Notu oku; istersen sunum modunda slayt gibi gez.",
+      "Kelimeye basıp kendi açıklamanla not defterine ekle.",
+      "İfade için uzun basıp sürükle, cümle için “Cümle seç”i kullan.",
+      "Not defterinde biriktir; “sonra yazarım” dediklerini tamamla.",
+      "Tekrar modunda kartlarla pekiştir."
+    ].forEach(function (text) { steps.appendChild(el("li", null, text)); });
+    pane.appendChild(steps);
+    return pane;
+  }
+
+  function buildFaqPane() {
+    var pane = el("div", "vmhi-pane");
+    pane.appendChild(el("p", "vmhi-lead", "Sıkça sorulan sorular:"));
+    FAQS.forEach(function (pair) {
+      var d = el("details", "vmhi-faq");
+      d.appendChild(el("summary", null, pair[0]));
+      d.appendChild(el("p", null, pair[1]));
+      pane.appendChild(d);
+    });
+    return pane;
+  }
+
+  function currentTopicText() {
+    var h1 = document.querySelector("#konu-not h1");
+    var chip = document.querySelector("#konu-not > span");
+    if (!h1) return "";
+    return [chip ? chip.textContent.trim() : "", h1.textContent.trim()]
+      .filter(Boolean).join(" · ");
+  }
+
+  function buildContactPane() {
+    var pane = el("div", "vmhi-pane");
+    var lead = el("p", "vmhi-lead");
+    lead.innerHTML = "Yanlış bir bilgi, telif hakkı olduğunu düşündüğün bir " +
+      "içerik ya da bir önerin varsa buradan bildirim hazırlayabilirsin. " +
+      "Doğrudan yazmak istersen: " +
+      '<a href="mailto:' + CONTACT_EMAIL + '" style="color:var(--primary,#1e5c46);font-weight:800">' +
+      CONTACT_EMAIL + "</a>";
+    pane.appendChild(lead);
+
+    pane.appendChild(el("span", "vmhi-label", "Bildirim türü"));
+    var kindRow = el("div", "vmhi-kind");
+    var kind = "Yanlış bilgi";
+    var kindBtns = {};
+    ["Yanlış bilgi", "Telif bildirimi", "Öneri / Diğer"].forEach(function (name) {
+      var b = el("button", name === kind ? "vmhi-kind-on" : "", name);
+      b.type = "button";
+      b.addEventListener("click", function () {
+        kind = name;
+        Object.keys(kindBtns).forEach(function (k) {
+          kindBtns[k].classList.toggle("vmhi-kind-on", k === name);
+        });
+      });
+      kindBtns[name] = b;
+      kindRow.appendChild(b);
+    });
+    pane.appendChild(kindRow);
+
+    pane.appendChild(el("span", "vmhi-label", "Ders / konu"));
+    var topic = el("input", "vmhi-input");
+    topic.type = "text";
+    topic.placeholder = "örn. Kanatlı Hastalıkları · Tavuk Enfeksiyöz Anemisi";
+    pane.appendChild(topic);
+
+    pane.appendChild(el("span", "vmhi-label", "Açıklama"));
+    var desc = el("textarea", "vmhi-textarea");
+    desc.placeholder = "Yanlışlığın ya da telif iddianın ne olduğunu, " +
+      "hangi bölümde geçtiğini kısaca yaz…";
+    pane.appendChild(desc);
+
+    pane.appendChild(el("span", "vmhi-label", "Sana dönüş için e-postan (isteğe bağlı)"));
+    var mail = el("input", "vmhi-input");
+    mail.type = "email";
+    mail.placeholder = "ornek@eposta.com";
+    pane.appendChild(mail);
+
+    var legal = el("div", "vmhi-legal");
+    legal.innerHTML = "<b>Yasal uyarı:</b> Bu uygulama Hatay Mustafa Kemal " +
+      "Üniversitesi Veteriner Fakültesi öğrencileri tarafından kodlanmıştır; " +
+      "resmî bir üniversite uygulaması değildir. İçerikler yalnızca eğitim " +
+      "amaçlıdır. Bir ders notunun telif hakkına sahip olduğunuzu " +
+      "düşünüyorsanız, içeriğin kaldırılması için lütfen " +
+      '<a href="mailto:' + CONTACT_EMAIL + '" style="color:var(--primary,#1e5c46);font-weight:800">' +
+      CONTACT_EMAIL + "</a> adresinden bizimle iletişime " +
+      "geçin; bildiriminiz incelenip gerekli işlem yapılır.";
+    pane.appendChild(legal);
+
+    var actions = el("div", "vmhi-actions");
+    var copyBtn = el("button", "vmhi-ctl vmhi-ctl-ghost", "📋 Bildirim metnini kopyala");
+    copyBtn.type = "button";
+    actions.appendChild(copyBtn);
+    var sendBtn = null;
+    if (CONTACT_EMAIL) {
+      sendBtn = el("button", "vmhi-ctl", "✉️ E-posta ile gönder");
+      sendBtn.type = "button";
+      actions.appendChild(sendBtn);
+    }
+    pane.appendChild(actions);
+    var msg = el("p", "vmhi-msg");
+    pane.appendChild(msg);
+
+    function reportText() {
+      var lines = [
+        "Veteriner Akademi bildirimi",
+        "Tür: " + kind,
+        "Ders / konu: " + (topic.value.trim() || "(belirtilmedi)"),
+        "Açıklama: " + (desc.value.trim() || "(belirtilmedi)")
+      ];
+      if (mail.value.trim()) lines.push("Dönüş e-postası: " + mail.value.trim());
+      return lines.join("\n");
+    }
+    function valid() {
+      if (desc.value.trim()) return true;
+      msg.textContent = "Önce açıklama alanına bildirimin ne olduğunu yaz.";
+      desc.focus();
+      return false;
+    }
+    copyBtn.addEventListener("click", function () {
+      if (!valid()) return;
+      var text = reportText();
+      function done() {
+        msg.textContent = CONTACT_EMAIL
+          ? "Bildirim metni kopyalandı."
+          : "Bildirim metni kopyalandı; uygulama yöneticisine iletebilirsin.";
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(function () {
+          fallbackCopy(text); done();
+        });
+      } else {
+        fallbackCopy(text); done();
+      }
+    });
+    if (sendBtn) {
+      sendBtn.addEventListener("click", function () {
+        if (!valid()) return;
+        var subject = "Veteriner Akademi · " + kind +
+          (topic.value.trim() ? " · " + topic.value.trim() : "");
+        location.href = "mailto:" + CONTACT_EMAIL +
+          "?subject=" + encodeURIComponent(subject) +
+          "&body=" + encodeURIComponent(reportText());
+      });
+    }
+    contactEls = { topic: topic, msg: msg };
+    return pane;
+  }
+
+  function fallbackCopy(text) {
+    var ta = el("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); } catch (e) {}
+    ta.remove();
+  }
+
+  var TITLES = { nasil: "Nasıl Kullanılır", sss: "Sıkça Sorulan Sorular", iletisim: "İletişim" };
+  function showPane(name) {
+    Object.keys(panes).forEach(function (k) {
+      panes[k].classList.toggle("vmhi-pane-on", k === name);
+      tabs[k].classList.toggle("vmhi-tab-on", k === name);
+    });
+    titleEl.textContent = TITLES[name];
+    if (name === "nasil") goStep(0, true);
+    else stopAnim();
+    if (name === "iletisim" && contactEls && !contactEls.topic.value) {
+      contactEls.topic.value = currentTopicText();
+    }
+  }
+  function openModal(name) {
+    buildModal();
+    backdrop.classList.add("vmhi-open");
+    backdrop.scrollTop = 0;
+    showPane(name || "nasil");
+  }
+  function closeModal() {
+    if (!backdrop) return;
+    backdrop.classList.remove("vmhi-open");
+    stopAnim();
+  }
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") closeModal();
+  });
+
+  // ---------- animasyon oynatıcı ----------
+  function renderStep() {
+    sceneEls.forEach(function (s, i) {
+      s.classList.toggle("vmhi-scene-on", i === anim.step);
+    });
+    dotEls.forEach(function (d, i) {
+      d.classList.toggle("vmhi-dot-on", i === anim.step);
+    });
+    captionEl.textContent = SCENES[anim.step].caption;
+    updateBar();
+    playBtn.textContent = anim.playing ? "⏸ Duraklat"
+      : (anim.step === SCENES.length - 1 && anim.elapsed >= STEP_MS
+        ? "↻ Tekrar izle" : "▶ Oynat");
+  }
+  function updateBar() {
+    var total = SCENES.length * STEP_MS;
+    var done = anim.step * STEP_MS + Math.min(anim.elapsed, STEP_MS);
+    barEl.style.width = Math.min(100, done / total * 100) + "%";
+  }
+  function tick() {
+    if (!anim.playing) return;
+    anim.elapsed = Date.now() - anim.startedAt;
+    if (anim.elapsed >= STEP_MS) {
+      if (anim.step >= SCENES.length - 1) {
+        anim.elapsed = STEP_MS;
+        anim.playing = false;
+        renderStep();
+        return;
+      }
+      anim.step += 1;
+      anim.elapsed = 0;
+      anim.startedAt = Date.now();
+      renderStep();
+    } else {
+      updateBar();
+    }
+    anim.timer = setTimeout(tick, 90);
+  }
+  function goStep(step, play) {
+    clearTimeout(anim.timer);
+    anim.step = step;
+    anim.elapsed = 0;
+    anim.startedAt = Date.now();
+    anim.playing = !!play &&
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    renderStep();
+    if (anim.playing) anim.timer = setTimeout(tick, 90);
+  }
+  function stopAnim() {
+    clearTimeout(anim.timer);
+    if (anim.playing) {
+      anim.elapsed = Date.now() - anim.startedAt;
+      anim.playing = false;
+      if (playBtn) renderStep();
+    }
+  }
+  function togglePlay() {
+    if (anim.playing) { stopAnim(); return; }
+    if (anim.step === SCENES.length - 1 && anim.elapsed >= STEP_MS) {
+      goStep(0, true);
+      return;
+    }
+    anim.playing = true;
+    anim.startedAt = Date.now() - anim.elapsed;
+    renderStep();
+    anim.timer = setTimeout(tick, 90);
+  }
+
+  // ---------- sol menü bölümü ----------
+  function ensureMenu() {
+    var aside = document.querySelector(".pc-menu aside");
+    if (!aside) return;
+    var section = document.getElementById("vmhi-menu");
+    if (!section) {
+      section = el("div");
+      section.id = "vmhi-menu";
+      section.appendChild(el("h3", null, "Yardım"));
+      [
+        ["▶️", "Nasıl Kullanılır", "13 saniyelik animasyon", "nasil"],
+        ["❓", "Sıkça Sorulan Sorular", "Hesap, kartlar, telif…", "sss"],
+        ["✉️", "İletişim", "Yanlış bilgi / telif bildirimi", "iletisim"]
+      ].forEach(function (item) {
+        var b = el("button", "vmhi-menu-btn");
+        b.type = "button";
+        var ico = el("span", "vmhi-ico", item[0]);
+        var grow = el("span", "vmhi-grow");
+        grow.appendChild(document.createTextNode(item[1]));
+        grow.appendChild(el("span", "vmhi-sub", item[2]));
+        b.appendChild(ico);
+        b.appendChild(grow);
+        b.appendChild(el("span", null, "›"));
+        b.addEventListener("click", function () { openModal(item[3]); });
+        section.appendChild(b);
+      });
+    }
+    var footer = document.getElementById("vm-menu-footer");
+    if (section.parentNode !== aside) {
+      if (footer && footer.parentNode === aside) aside.insertBefore(section, footer);
+      else aside.appendChild(section);
+    } else if (footer && footer.parentNode === aside &&
+        section.nextElementSibling !== footer) {
+      aside.insertBefore(section, footer);
+    }
+  }
+
+  // ---------- ilk açılış baloncuğu ----------
+  var bubble = null;
+  function bubbleSeen() {
+    try { return !!localStorage.getItem(BUBBLE_KEY); } catch (e) { return true; }
+  }
+  function markBubbleSeen() {
+    try { localStorage.setItem(BUBBLE_KEY, "1"); } catch (e) {}
+    if (bubble) { bubble.remove(); bubble = null; }
+  }
+  function ensureBubble() {
+    if (bubbleSeen()) return;
+    var input = document.querySelector('input[aria-label="Ders notunda ara"]');
+    var boot = document.getElementById("vm-boot");
+    if (!input || (boot && boot.offsetParent !== null &&
+        getComputedStyle(boot).display !== "none")) {
+      if (bubble) bubble.style.display = "none";
+      return;
+    }
+    if (!bubble) {
+      bubble = el("div");
+      bubble.id = "vmhi-bubble";
+      bubble.setAttribute("role", "note");
+      var x = el("button", "vmhi-bubble-x", "✕");
+      x.type = "button";
+      x.setAttribute("aria-label", "Baloncuğu kapat");
+      x.addEventListener("click", markBubbleSeen);
+      var p = el("p", null, "👋 İlk kez mi buradasın? Bu uygulamayı nasıl kullanabilirim diyorsan:");
+      var btn = el("button", "vmhi-bubble-btn", "▶ 13 saniyelik animasyonu izle");
+      btn.type = "button";
+      btn.addEventListener("click", function () {
+        markBubbleSeen();
+        openModal("nasil");
+      });
+      bubble.appendChild(x);
+      bubble.appendChild(p);
+      bubble.appendChild(btn);
+      document.body.appendChild(bubble);
+    }
+    var r = input.getBoundingClientRect();
+    if (r.width === 0 || r.bottom < 0 || r.top > window.innerHeight) {
+      bubble.style.display = "none";
+      return;
+    }
+    bubble.style.display = "";
+    var bw = Math.min(320, window.innerWidth - 28);
+    var left = Math.max(14, Math.min(r.left, window.innerWidth - bw - 14));
+    bubble.style.left = left + "px";
+    var bh = bubble.offsetHeight || 130;
+    if (r.top - bh - 18 > 8) {
+      bubble.classList.remove("vmhi-below");
+      bubble.style.top = (r.top - bh - 16) + "px";
+    } else {
+      bubble.classList.add("vmhi-below");
+      bubble.style.top = (r.bottom + 16) + "px";
+    }
+  }
+  window.addEventListener("scroll", ensureBubble, true);
+  window.addEventListener("resize", ensureBubble);
+
+  // ---------- gözlemci ----------
+  var scheduled = false;
+  function enhanceAll() {
+    scheduled = false;
+    try { scrubAuthors(); } catch (e) {}
+    try { ensureMenu(); } catch (e) {}
+    try { ensureBubble(); } catch (e) {}
+  }
+  function schedule() {
+    if (scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(enhanceAll);
+  }
+  new MutationObserver(schedule).observe(document.documentElement, {
+    childList: true, subtree: true
+  });
+  setInterval(enhanceAll, 900);
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", schedule);
+  } else {
+    schedule();
+  }
+})();
