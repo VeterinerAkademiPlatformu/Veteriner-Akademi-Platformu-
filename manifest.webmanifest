@@ -1,0 +1,17 @@
+{
+  "name": "Veterinerlik Çalışma",
+  "short_name": "Veterinerlik",
+  "lang": "tr",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#123c2e",
+  "theme_color": "#123c2e",
+  "icons": [
+    {
+      "src": "./assets/icons/icon.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
