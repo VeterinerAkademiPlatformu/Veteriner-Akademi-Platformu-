@@ -217,22 +217,20 @@
     setStatus("Onay durumun kontrol ediliyor…");
     return window.__VM_STORAGE__.checkAccess(user).then(function (access) {
       window.__VM_ACCESS__ = access;
-      var who = user.displayName || user.email || "Hesabın";
       if (access.approved) return startApp(access);
       setLoading(false);
       if (access.status === "setup") {
         setStatus("İlk kurulum: henüz yönetici tanımlı değil. " +
-          who + " hesabını yönetici yaparsan kullanıcı onayları ve " +
+          "Bu hesabı yönetici yaparsan kullanıcı onayları ve " +
           "konu ekleme bu hesapta olur.");
         showButtons([setupBtn, signoutBtn]);
       } else if (access.status === "rejected") {
-        setStatus("⛔ " + who + " için giriş isteği yönetici tarafından " +
-          "onaylanmadı. Yanlış hesapla girdiysen farklı hesapla dene.");
+        setStatus("⛔ Giriş isteğin yönetici tarafından onaylanmadı. " +
+          "Yanlış hesapla girdiysen farklı hesapla dene.");
         showButtons([signoutBtn]);
       } else {
-        setStatus("⏳ Onayın bekleniyor. " + who +
-          " hesabının isteği yöneticiye iletildi; onaylanınca buradan " +
-          "yenilemen yeterli.");
+        setStatus("⏳ Onayın bekleniyor. İsteğin yöneticiye iletildi; " +
+          "onaylanınca buradan yenilemen yeterli.");
         showButtons([refreshBtn, signoutBtn]);
       }
       return null;

@@ -965,3 +965,102 @@
   }, true);
 })();
 
+// Mobil düzen: menü ve okuma yazıları telefonda küçülür (PC aynı kalır);
+// ana sayfada arama üstte dengeli durur, "Sınav ekle" ana sayfadan kalkar
+// (sol menüde var), eklenmiş sınavlar altta uyarı olarak görünür.
+(function () {
+  "use strict";
+  if (window.__VM_MOBILE_LAYOUT__) return;
+  window.__VM_MOBILE_LAYOUT__ = true;
+
+  var style = document.createElement("style");
+  style.textContent = [
+    /* Sınav ekleme ana sayfada yok; sınav yoksa alan da yok. */
+    ".vmhi-exam-add{display:none !important}",
+    ".vmhi-home-exams-empty{display:none !important}",
+    ".vmhi-exam-warn{font-weight:800;color:var(--cream,#fff8ea);font-size:14px;",
+    "  margin:0 2px 8px;letter-spacing:.01em}",
+    "@media (max-width:1023px){",
+    ".pc-menu aside{padding-top:16px;padding-left:16px;padding-right:16px;font-size:14px}",
+    ".pc-menu aside button{font-size:14px}",
+    ".pc-menu aside button[class*='rounded-2xl']{padding:10px 12px}",
+    ".pc-menu aside [class*='text-[13px]']{font-size:12px}",
+    ".pc-menu aside [class*='text-sm']{font-size:13px}",
+    ".pc-menu aside button svg{width:16px;height:16px}",
+    ".vmhi-menu-btn{padding:10px 12px;gap:9px;font-size:14px;border-radius:15px}",
+    ".vmhi-menu-btn .vmhi-ico{font-size:16px}",
+    ".vmhi-menu-btn .vmhi-sub{font-size:12px}",
+    "#vmhi-menu h3{font-size:12px}",
+    ".vm-mf-btn{padding:8px 12px;font-size:14px;margin-bottom:6px;border-radius:14px}",
+    "#vm-mf-name{font-size:13px}",
+    "#vm-mf-signout{font-size:12.5px;padding:5px 12px}",
+    ".vmhi-topic-card{padding:13px 14px;border-radius:17px}",
+    ".vmhi-topic-title{font-size:14.5px}",
+    ".fs-small{--note-fs:14px}",
+    ".fs-normal{--note-fs:15px}",
+    ".fs-large{--note-fs:17px}",
+    "#konu-not{padding:16px;border-radius:22px}",
+    "#konu-not h1{font-size:24px}",
+    "#konu-not h2{font-size:19px}",
+    "#konu-not h3{font-size:16.5px}",
+    "main.vmhi-home{justify-content:flex-start !important;",
+    "  padding-top:clamp(46px,10vh,92px)}",
+    "main.vmhi-home .vmhi-home-title{font-size:30px}",
+    "main.vmhi-home .vmhi-home-search{margin-top:16px}",
+    "main.vmhi-home .vmhi-home-search input{padding-top:12px;padding-bottom:12px;",
+    "  font-size:16px}",
+    "main.vmhi-home .vmhi-home-exams{order:99;margin-top:auto;",
+    "  padding-top:24px;padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))}",
+    ".vmhi-home-exams button[aria-label*='sınav planını aç']{padding:10px 12px;",
+    "  border-radius:16px}",
+    ".vmhi-home-exams [role='status']{font-size:16px !important}",
+    "}"
+  ].join("\n");
+  document.head.appendChild(style);
+
+  function ensureHome() {
+    var h1s = document.querySelectorAll("h1");
+    var title = null;
+    for (var i = 0; i < h1s.length; i++) {
+      if (h1s[i].textContent.trim() === "Ne arıyorsun?") { title = h1s[i]; break; }
+    }
+    if (!title) return;
+    var main = title.closest("main");
+    if (!main) return;
+    main.classList.add("vmhi-home");
+    title.classList.add("vmhi-home-title");
+    var searchWrap = main.querySelector("input[aria-label='Ders notunda ara']");
+    if (searchWrap) {
+      var wrap = searchWrap.closest("div");
+      if (wrap && wrap.parentElement === main) wrap.classList.add("vmhi-home-search");
+      else if (searchWrap.parentElement &&
+               searchWrap.parentElement.parentElement === main) {
+        searchWrap.parentElement.classList.add("vmhi-home-search");
+      }
+    }
+    // Sınav alanı ana sayfanın ilk bloğu.
+    var examDiv = main.children[0];
+    if (!examDiv || examDiv.contains(title)) return;
+    var cards = examDiv.querySelectorAll("button[aria-label*='sınav planını aç']");
+    var btns = examDiv.querySelectorAll("button");
+    var hasExamUi = cards.length > 0;
+    for (var j = 0; j < btns.length; j++) {
+      if (btns[j].textContent.replace(/\s+/g, " ").trim() === "Sınav ekle") {
+        btns[j].classList.add("vmhi-exam-add");
+        hasExamUi = true;
+      }
+    }
+    if (!hasExamUi) return;
+    examDiv.classList.add("vmhi-home-exams");
+    examDiv.classList.toggle("vmhi-home-exams-empty", cards.length === 0);
+    if (cards.length && !examDiv.querySelector(".vmhi-exam-warn")) {
+      var warn = document.createElement("p");
+      warn.className = "vmhi-exam-warn";
+      warn.textContent = "⚠️ Yaklaşan sınavlar";
+      examDiv.insertBefore(warn, examDiv.firstChild);
+    }
+  }
+  setInterval(ensureHome, 500);
+  ensureHome();
+})();
+

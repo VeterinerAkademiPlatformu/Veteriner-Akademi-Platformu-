@@ -227,6 +227,14 @@
             : (request && request.status === "rejected") ? "rejected"
             : "pending"
         };
+        // Eski kurulumda bootstrap'a yazılmış yönetici adı/e-postası
+        // varsa yönetici girişinde temizle (kimse görmesin).
+        if (isAdmin && bootstrap && (bootstrap.adminName || bootstrap.adminEmail) &&
+            m.updateDoc && m.deleteField) {
+          m.updateDoc(m.doc(fb.db, "config", "bootstrap"), {
+            adminName: m.deleteField(), adminEmail: m.deleteField()
+          }).catch(function () {});
+        }
         if (approved || needsSetup || access.status === "rejected") return access;
         // Onaysız kullanıcı: onay isteğini otomatik oluştur/güncelle.
         var now = new Date().toISOString();
@@ -246,8 +254,10 @@
     var m = fb.mods;
     var now = new Date().toISOString();
     var info = userInfo(user);
+    // config/bootstrap giriş yapan herkesçe okunabildiği için buraya
+    // yöneticinin adı/e-postası yazılmaz, sadece uid durur.
     return m.setDoc(m.doc(fb.db, "config", "bootstrap"), {
-      adminUid: user.uid, adminEmail: info.email, adminName: info.name, createdAt: now
+      adminUid: user.uid, createdAt: now
     }).then(function () {
       return m.setDoc(m.doc(fb.db, "admins", user.uid),
         Object.assign({}, info, { createdAt: now }));
