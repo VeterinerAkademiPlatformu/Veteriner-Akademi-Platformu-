@@ -333,13 +333,17 @@
   var GH_BRANCH_KEY = "vm-github-branch";
 
   var ghTokenMemory = "";
+  var ghTokenRevision = 0;
+  var ghWriteVerified = false;
   function ghToken() {
     if (ghTokenMemory) return ghTokenMemory;
     try { return (localStorage.getItem(GH_TOKEN_KEY) || "").trim(); }
     catch (e) { return ""; }
   }
-  function setGhToken(token) {
+  function setGhToken(token, writeVerified) {
     ghTokenMemory = String(token || "").trim();
+    ghTokenRevision += 1;
+    ghWriteVerified = !!writeVerified;
     try {
       if (ghTokenMemory) localStorage.setItem(GH_TOKEN_KEY, ghTokenMemory);
       else localStorage.removeItem(GH_TOKEN_KEY);
@@ -353,7 +357,9 @@
       updateGhStatus();
       return Promise.resolve(ghToken());
     }
+    var revisionAtStart = ghTokenRevision;
     return storage.loadGithubToken().then(function (token) {
+      if (revisionAtStart !== ghTokenRevision) return ghToken();
       if (token) return setGhToken(token);
       var local = ghToken();
       if (local && storage.saveGithubToken) {
@@ -374,7 +380,9 @@
     var el = overlay.querySelector("#vm-gh-status");
     if (!el) return;
     if (ghToken()) {
-      el.textContent = "● bağlı";
+      el.textContent = ghWriteVerified
+        ? "● bağlı · yazma izni doğrulandı"
+        : "● bağlı · izin test edilmedi";
       el.className = "vm-gh-ok";
     } else {
       el.textContent = "● bağlı değil";
@@ -390,10 +398,10 @@
     }
     return btoa(bin);
   }
-  function ghFetch(path, options) {
+  function ghFetch(path, options, tokenOverride) {
     options = options || {};
     options.headers = Object.assign({
-      "Authorization": "Bearer " + ghToken(),
+      "Authorization": "Bearer " + (tokenOverride || ghToken()),
       "Accept": "application/vnd.github+json",
       "X-GitHub-Api-Version": "2022-11-28"
     }, options.headers || {});
@@ -405,11 +413,32 @@
           var err = new Error((data && data.message) || ("GitHub hatası: " + r.status));
           err.status = r.status;
           err.data = data;
+          try {
+            err.acceptedPermissions =
+              r.headers.get("x-accepted-github-permissions") || "";
+          } catch (e) { err.acceptedPermissions = ""; }
           throw err;
         }
         return data;
       });
     });
+  }
+  function testGithubToken(token) {
+    return ghFetch("/repos/" + GH_OWNER + "/" + GH_REPO, {}, token)
+      .then(function (repo) {
+        var branch = (repo && repo.default_branch) || "main";
+        var probePath = "/repos/" + GH_OWNER + "/" + GH_REPO +
+          "/contents/topics/.vm-token-izin-testi";
+        return ghFetch(probePath, {
+          method: "PUT",
+          body: JSON.stringify({ message: "Token izin testi", branch: branch })
+        }, token).then(function () {
+          return branch;
+        }).catch(function (err) {
+          if (err.status === 422) return branch;
+          throw err;
+        });
+      });
   }
   function ghBranch() {
     var cached = "";
@@ -543,22 +572,36 @@
         showMsg("Önce GitHub token\'ını yapıştır.", false);
         return;
       }
-      setGhToken(token);
-      try { localStorage.removeItem(GH_BRANCH_KEY); } catch (e) {}
-      input.value = "";
-      showMsg("Token Firebase\'e kaydediliyor…", true);
-      var storage = window.__VM_STORAGE__;
-      if (!storage || !storage.saveGithubToken) {
-        showMsg("✅ GitHub bu tarayıcıda bağlandı.", true);
-        return;
-      }
-      storage.saveGithubToken(token).then(function () {
-        updateGhStatus();
-        showMsg("✅ GitHub bağlandı ve token Firebase\'e kaydedildi. " +
-          "Artık Yayınla deyince konu repo\'ya otomatik commit edilir.", true);
+      showMsg("Token GitHub tarafında test ediliyor…", true);
+      testGithubToken(token).then(function (branch) {
+        setGhToken(token, true);
+        try { localStorage.setItem(GH_BRANCH_KEY, branch); } catch (e) {}
+        input.value = "";
+        showMsg("✅ Yazma izni doğrulandı. Token Firebase alanına kaydediliyor…", true);
+        var storage = window.__VM_STORAGE__;
+        if (!storage || !storage.saveGithubToken) {
+          showMsg("✅ GitHub bağlandı, yazma izni doğrulandı.", true);
+          return null;
+        }
+        return storage.saveGithubToken(token).then(function () {
+          updateGhStatus();
+          showMsg("✅ GitHub bağlandı, yazma izni doğrulandı ve token " +
+            "Firebase alanına kaydedildi. Artık Yayınla deyince konu " +
+            "repoya otomatik commit edilir.", true);
+        }).catch(function (err) {
+          showMsg("Token doğrulandı ama Firebase alanına kaydedilemedi: " +
+            esc(err.message || err), false);
+        });
       }).catch(function (err) {
-        showMsg("Token bu tarayıcıda bağlı ama Firebase\'e kaydedilemedi: " +
-          esc(err.message || err), false);
+        var detail = esc(err.message || err);
+        if (err.acceptedPermissions) {
+          detail += " · GitHub tarafının istediği izin: " +
+            esc(err.acceptedPermissions);
+        }
+        showMsg("Token bağlanmadı: " + detail + ". Token oluştururken " +
+          "Resource owner olarak " + GH_OWNER + ", Repository access " +
+          "olarak Only select repositories ve " + GH_REPO + " repo seçimi, " +
+          "ayrıca Contents: Read and write seçili olmalı.", false);
       });
     });
     overlay.querySelector("#vm-gh-clear").addEventListener("click", function () {
