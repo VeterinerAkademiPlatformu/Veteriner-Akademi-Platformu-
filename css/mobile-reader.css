@@ -16,8 +16,8 @@
   }
 
   .vmr-root {
-    height: 100dvh !important;
-    min-height: 100dvh !important;
+    height: calc(100dvh - var(--safe-area-inset-top, 0px)) !important;
+    min-height: calc(100dvh - var(--safe-area-inset-top, 0px)) !important;
     margin: 0 !important;
     padding: 6px 0 0 !important;
     box-sizing: border-box;
@@ -73,7 +73,7 @@
     overflow-y: auto !important;
     overflow-x: hidden !important;
     min-height: 0 !important;
-    padding: 2px 4px 10px;
+    padding: 2px 4px 52px;
     scrollbar-width: none;
     overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
@@ -159,7 +159,7 @@
   }
   .vmr-scroll-inner {
     margin: 0 !important;
-    padding: 6px 0 14px !important;
+    padding: 6px 0 54px !important;
   }
   .vmr-scroll-inner.vmr-fits {
     margin-top: auto !important;
@@ -190,6 +190,11 @@
     padding: 6px 10px !important;
     font-size: 12px !important;
     line-height: 1.3 !important;
+  }
+
+  .vmr-image .vmr-figure,
+  .vmr-split .vmr-figure {
+    margin-bottom: 42px;
   }
 
   .vmr-edge-btn {
@@ -303,3 +308,139 @@
     right: 12px !important;
   }
 }
+
+/* ---------- Tam ekran okuma modu ----------
+   Normal konu notunda üstte Tam ekran butonu durur. Mod açıkken
+   menü, bölüm butonları ve diğer kontroller kaybolur; ekranda
+   sadece not, çıkış baloncuğu ve varsa sayaç baloncuğu kalır. */
+[data-safe-area-sticky-top].vmr-reading-topbar {
+  justify-content: space-between !important;
+  gap: 8px;
+}
+.vmr-reading-enter {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 42px;
+  border: 1.5px solid var(--accent);
+  border-radius: 999px;
+  background: var(--cream);
+  color: #123c2e;
+  padding: 9px 15px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1;
+  box-shadow: 0 8px 24px rgba(0,0,0,.22);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.vmr-reading-enter:active { transform: scale(.96); }
+.vmr-reading-enter-row { display: none; }
+
+#vmr-reading-exit {
+  position: fixed;
+  left: 16px;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  z-index: 9999;
+  display: none;
+  align-items: center;
+  gap: 8px;
+  border: 2px solid var(--accent);
+  border-radius: 999px;
+  background: #123c2e;
+  color: #fff8ea;
+  padding: 12px 18px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1;
+  box-shadow: 0 12px 32px rgba(0,0,0,.42);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+#vmr-reading-exit:active { transform: scale(.96); }
+body.vmr-reading-fs #vmr-reading-exit { display: inline-flex; }
+body.vmr-reading-fs #vm-timer-bubble { z-index: 9998 !important; }
+
+body.vmr-reading-fs { background: var(--surface) !important; }
+body.vmr-reading-fs .pc-menu,
+body.vmr-reading-fs .pc-rail,
+body.vmr-reading-fs [data-safe-area-sticky-top],
+body.vmr-reading-fs .vmr-headings-btn,
+body.vmr-reading-fs .vmr-sentence-btn,
+body.vmr-reading-fs .vmr-back-bubble,
+body.vmr-reading-fs .vmr-sentence-bar,
+body.vmr-reading-fs .vmr-word-popover,
+body.vmr-reading-fs #vm-topic-overlay,
+body.vmr-reading-fs #vm-loading,
+body.vmr-reading-fs [role="status"][aria-live="polite"] {
+  display: none !important;
+}
+body.vmr-reading-fs .pc-main {
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: var(--surface) !important;
+}
+body.vmr-reading-fs .pc-main > main {
+  margin: 0 !important;
+  padding: 0 !important;
+}
+body.vmr-reading-fs .pc-main > main > button { display: none !important; }
+body.vmr-reading-fs #konu-not {
+  min-height: 100dvh;
+  margin: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: calc(18px + var(--safe-area-inset-top, 0px)) 18px
+    calc(104px + env(safe-area-inset-bottom, 0px)) !important;
+}
+/* Üst kontroller, sesli okuma, çalıştım kartı, içindekiler,
+   konu geçişi ve ilgili konular gider; başlık ve notlar kalır. */
+body.vmr-reading-fs #konu-not > div,
+body.vmr-reading-fs #konu-not > nav,
+body.vmr-reading-fs #konu-not > section:not([id^="konu-bolum-"]),
+body.vmr-reading-fs .vmr-section-actions {
+  display: none !important;
+}
+body.vmr-reading-fs #konu-not section[id^="konu-bolum-"] {
+  scroll-margin-top: 18px !important;
+}
+/* Kelime/cümle baloncukları açılmaz; görsel büyütme çalışır. */
+body.vmr-reading-fs #konu-not button { pointer-events: none; }
+body.vmr-reading-fs #konu-not figure > button { pointer-events: auto; }
+body.vmr-reading-fs #konu-not figcaption > span:last-child {
+  display: none !important;
+}
+
+@media (min-width: 1024px) {
+  .vmr-reading-enter-mobile { display: none !important; }
+  .vmr-reading-enter-row {
+    display: flex;
+    justify-content: flex-end;
+    margin: 0 0 14px;
+  }
+  body.vmr-reading-fs #konu-not {
+    max-width: 1040px;
+    margin: 0 auto !important;
+    padding: 36px 52px 112px !important;
+  }
+}
+@media (max-width: 767px) {
+  body.vmr-reading-fs #konu-not {
+    padding-left: 16px !important;
+    padding-right: 16px !important;
+    line-height: 1.72 !important;
+  }
+  #vmr-reading-exit {
+    left: 12px;
+    padding: 11px 15px;
+    font-size: 14px;
+  }
+  body.vmr-reading-fs #vm-timer-bubble {
+    right: 12px !important;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+}
+
