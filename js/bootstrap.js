@@ -13,6 +13,14 @@
   var signoutBtn = document.getElementById("vm-signout-btn");
   var errorEl = document.getElementById("vm-boot-error");
   var allBtns = [loginBtn, setupBtn, refreshBtn, signoutBtn];
+  // Daha önce onaylanmış kullanıcı: bekleme ekranı küçücük (index'teki
+  // satır içi kod sınıfı ekledi), konular da onay kontrolüyle aynı
+  // anda yüklenmeye başlar.
+  var returning = false;
+  try { returning = !!localStorage.getItem("vm-approved"); } catch (e) {}
+  function showFullBoot() {
+    document.documentElement.classList.remove("vm-returning");
+  }
 
   function setLoading(on) {
     if (bootEl) bootEl.classList.toggle("vm-loading", !!on);
@@ -25,6 +33,7 @@
   }
   function showError(err) {
     console.error(err);
+    showFullBoot();
     setLoading(false);
     var msg = (err && err.message) || String(err);
     if ((err && err.code === "permission-denied") || /permission/i.test(msg)) {
@@ -129,59 +138,70 @@
     window.__VM_SEED_RECORDS__ = seed;
   }
 
+  var manifestTopicsP = null;
+  function loadManifestTopics() {
+    if (manifestTopicsP) return manifestTopicsP;
+    manifestTopicsP = fetch("topics/manifest.json?v=va13").then(function (r) {
+      if (!r.ok) throw new Error("topics/manifest.json bulunamadı");
+      return r.json();
+    }).then(function (manifest) {
+      var done = 0;
+      function batch(i) {
+        if (i >= manifest.length) return Promise.resolve();
+        var slice = manifest.slice(i, i + 6);
+        return Promise.all(slice.map(loadScript)).then(function () {
+          done += slice.length;
+          if (!returning) {
+            setStatus("Konular yükleniyor… " + done + "/" + manifest.length);
+          }
+          return new Promise(function (r) { setTimeout(r, 0); });
+        }).then(function () { return batch(i + 6); });
+      }
+      return batch(0);
+    });
+    return manifestTopicsP;
+  }
+
+  function loadSharedAndLegacy() {
+    // Konu Ekle ile yayınlanan konular: yenisi dersin sonuna eklenir,
+    // aynı id'li konu varsa yerinde güncellenir (sıra bozulmaz).
+    // Eski panelden hesabına kaydettiğin konular da kaybolmasın diye
+    // ayrıca yüklenir.
+    var sharedP = window.__VM_STORAGE__.loadSharedTopics()
+      .catch(function () { return []; });
+    var legacyP = Promise.resolve([]);
+    if (window.__VM_KV__) {
+      legacyP = window.__VM_KV__.get("ozel-konular-index")
+        .then(function (index) {
+          index = Array.isArray(index) ? index : [];
+          return Promise.all(index.map(function (id) {
+            return window.__VM_KV__.get("ozel-konu-" + id)
+              .catch(function () { return null; });
+          }));
+        })
+        .then(function (list) {
+          return list.filter(function (t) {
+            return t && t.id && t.title && t.course &&
+              Array.isArray(t.sections);
+          });
+        })
+        .catch(function () { return []; });
+    }
+    return Promise.all([sharedP, legacyP]);
+  }
+
   function startApp(access) {
     window.__VM_ACCESS__ = access;
     setLoading(true);
     showButtons([]);
-    setStatus("Konular yükleniyor…");
-    return window.__VM_STORAGE__.pullLocalStorageSync()
-      .then(function () {
-        return fetch("topics/manifest.json?v=va13").then(function (r) {
-          if (!r.ok) throw new Error("topics/manifest.json bulunamadı");
-          return r.json();
-        });
-      })
-      .then(function (manifest) {
-        var done = 0;
-        function batch(i) {
-          if (i >= manifest.length) return Promise.resolve();
-          var slice = manifest.slice(i, i + 4);
-          return Promise.all(slice.map(loadScript)).then(function () {
-            done += slice.length;
-            setStatus("Konular yükleniyor… " + done + "/" + manifest.length);
-            return new Promise(function (r) { setTimeout(r, 0); });
-          }).then(function () { return batch(i + 4); });
-        }
-        return batch(0);
-      })
-      .then(function () {
-        // Konu Ekle ile yayınlanan konular: yenisi dersin sonuna eklenir,
-        // aynı id'li konu varsa yerinde güncellenir (sıra bozulmaz).
-        // Eski panelden hesabına kaydettiğin konular da kaybolmasın diye
-        // ayrıca yüklenir.
-        var sharedP = window.__VM_STORAGE__.loadSharedTopics()
-          .catch(function () { return []; });
-        var legacyP = Promise.resolve([]);
-        if (window.__VM_KV__) {
-          legacyP = window.__VM_KV__.get("ozel-konular-index")
-            .then(function (index) {
-              index = Array.isArray(index) ? index : [];
-              return Promise.all(index.map(function (id) {
-                return window.__VM_KV__.get("ozel-konu-" + id)
-                  .catch(function () { return null; });
-              }));
-            })
-            .then(function (list) {
-              return list.filter(function (t) {
-                return t && t.id && t.title && t.course &&
-                  Array.isArray(t.sections);
-              });
-            })
-            .catch(function () { return []; });
-        }
-        return Promise.all([sharedP, legacyP]);
-      })
-      .then(function (pair) {
+    setStatus(returning ? "Kaldığın yerden açılıyor…" : "Konular yükleniyor…");
+    // Hepsi aynı anda: yerel senkron, dosya konuları, paylaşılan konular.
+    // Eskiden sırayla bekleniyordu, açılış o yüzden uzuyordu.
+    var syncP = window.__VM_STORAGE__.pullLocalStorageSync()
+      .catch(function () {});
+    return Promise.all([syncP, loadManifestTopics(), loadSharedAndLegacy()])
+      .then(function (all) {
+        var pair = all[2];
         function mergeTopic(t, replaceExisting) {
           var idx = topics.findIndex(function (x) { return x.id === t.id; });
           if (idx >= 0) {
@@ -215,6 +235,7 @@
 
   function handleUser(user) {
     if (!user) {
+      showFullBoot();
       setLoading(false);
       if (errorEl) errorEl.style.display = "none";
       setStatus("Devam etmek için Google hesabınla giriş yap.");
@@ -224,11 +245,13 @@
     setLoading(true);
     showButtons([]);
     if (errorEl) errorEl.style.display = "none";
-    setStatus("Onay durumun kontrol ediliyor…");
+    setStatus(returning ? "Kaldığın yerden açılıyor…"
+                        : "Onay durumun kontrol ediliyor…");
     return window.__VM_STORAGE__.checkAccess(user).then(function (access) {
       window.__VM_ACCESS__ = access;
       var who = user.displayName || user.email || "Hesabın";
       if (access.approved) return startApp(access);
+      showFullBoot();
       setLoading(false);
       if (access.status === "setup") {
         setStatus("İlk kurulum: henüz yönetici tanımlı değil. " +
@@ -297,7 +320,9 @@
   }
 
   setLoading(true);
-  setStatus("Oturum kontrol ediliyor…");
+  setStatus(returning ? "Kaldığın yerden açılıyor…"
+                      : "Oturum kontrol ediliyor…");
+  if (returning) loadManifestTopics().catch(function () {});
   window.__VM_STORAGE__.init()
     .then(handleUser)
     .catch(showError);
