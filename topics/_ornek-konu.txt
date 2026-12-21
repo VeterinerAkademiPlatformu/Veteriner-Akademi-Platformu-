@@ -1,0 +1,28 @@
+// Şablon konu dosyası. Asistan bu biçimde JS hazırlar; dosyayı
+// deponun köküne atman yeterli, gerisi otomatik yapılandırılır.
+window.__VM_REGISTER_TOPIC__({
+  "id": "ornek-konu",
+  "course": "Örnek Ders",
+  "title": "Örnek Konu Başlığı",
+  "author": "Prof. Dr. Ad Soyad",
+  "authorSub": "Anabilim Dalı",
+  "intro": "Konunun bir cümlelik özeti.",
+  "source": "Kaynak: ... sunumu (X sayfa).",
+  "sections": [
+    [
+      "Bölüm Başlığı",
+      "Bölümün kısa özeti (sunumda büyük yazılır).",
+      "Bölümün tam metni. Cümleler sunumda tek tek slaytlara bölünür.",
+      ["anahtar", "kelimeler"]
+    ]
+  ],
+  "images": {
+    "Bölüm Başlığı": [
+      { "id": "ornek-gorsel-1", "src": "assets/images/ornek.webp", "caption": "Görsel alt yazısı" }
+    ]
+  },
+  "callouts": {},
+  "keywords": ["örnek"],
+  "cases": [],
+  "quiz": []
+});
