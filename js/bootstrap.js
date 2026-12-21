@@ -44,7 +44,7 @@
   function loadScript(src) {
     return new Promise(function (resolve, reject) {
       var s = document.createElement("script");
-      s.src = src + (src.indexOf("?") < 0 ? "?v=va8" : "");
+      s.src = src + (src.indexOf("?") < 0 ? "?v=va13" : "");
       s.async = false;
       s.onload = resolve;
       s.onerror = function () { reject(new Error(src + " yüklenemedi")); };
@@ -136,13 +136,23 @@
     setStatus("Konular yükleniyor…");
     return window.__VM_STORAGE__.pullLocalStorageSync()
       .then(function () {
-        return fetch("topics/manifest.json?v=va8").then(function (r) {
+        return fetch("topics/manifest.json?v=va13").then(function (r) {
           if (!r.ok) throw new Error("topics/manifest.json bulunamadı");
           return r.json();
         });
       })
       .then(function (manifest) {
-        return Promise.all(manifest.map(loadScript));
+        var done = 0;
+        function batch(i) {
+          if (i >= manifest.length) return Promise.resolve();
+          var slice = manifest.slice(i, i + 4);
+          return Promise.all(slice.map(loadScript)).then(function () {
+            done += slice.length;
+            setStatus("Konular yükleniyor… " + done + "/" + manifest.length);
+            return new Promise(function (r) { setTimeout(r, 0); });
+          }).then(function () { return batch(i + 4); });
+        }
+        return batch(0);
       })
       .then(function () {
         // Konu Ekle ile yayınlanan konular: yenisi dersin sonuna eklenir,
@@ -195,7 +205,7 @@
         if (!topics.length) throw new Error("Hiç konu yüklenemedi");
         buildGlobals();
         setStatus("Uygulama açılıyor…");
-        return import("./app.js?v=va8");
+        return import("./app.js?v=va13");
       })
       .then(function () {
         setLoading(false);
@@ -217,20 +227,22 @@
     setStatus("Onay durumun kontrol ediliyor…");
     return window.__VM_STORAGE__.checkAccess(user).then(function (access) {
       window.__VM_ACCESS__ = access;
+      var who = user.displayName || user.email || "Hesabın";
       if (access.approved) return startApp(access);
       setLoading(false);
       if (access.status === "setup") {
         setStatus("İlk kurulum: henüz yönetici tanımlı değil. " +
-          "Bu hesabı yönetici yaparsan kullanıcı onayları ve " +
+          who + " hesabını yönetici yaparsan kullanıcı onayları ve " +
           "konu ekleme bu hesapta olur.");
         showButtons([setupBtn, signoutBtn]);
       } else if (access.status === "rejected") {
-        setStatus("⛔ Giriş isteğin yönetici tarafından onaylanmadı. " +
-          "Yanlış hesapla girdiysen farklı hesapla dene.");
+        setStatus("⛔ " + who + " için giriş isteği yönetici tarafından " +
+          "onaylanmadı. Yanlış hesapla girdiysen farklı hesapla dene.");
         showButtons([signoutBtn]);
       } else {
-        setStatus("⏳ Onayın bekleniyor. İsteğin yöneticiye iletildi; " +
-          "onaylanınca buradan yenilemen yeterli.");
+        setStatus("⏳ Onayın bekleniyor. " + who +
+          " hesabının isteği yöneticiye iletildi; onaylanınca buradan " +
+          "yenilemen yeterli.");
         showButtons([refreshBtn, signoutBtn]);
       }
       return null;
