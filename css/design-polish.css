@@ -1,0 +1,188 @@
+/* Veteriner Akademi - tasarım uyumu
+   Sonradan eklenen ekranlar (Dersler / Çalışma / Araçlar listeleri,
+   yardım, görev kartları, kelime kutusu) sitenin kendi diline
+   çevrilir: koyu yeşil başlık bandı, Fraunces başlıklar, krem
+   kartlar, amber vurgu. Gece kipinde değişkenler kendiliğinden uyar. */
+
+/* ---------- Menü sayfaları: Dersler / Sunum / Çalışma / Araçlar ---------- */
+#vmhi-course{
+  background:
+    radial-gradient(560px 300px at 85% -60px, var(--accent-soft,#f7e3c2) 0%, transparent 62%),
+    linear-gradient(165deg,var(--cream,#fff8ea),var(--surface,#fffdf7) 58%) !important;
+}
+.vmhi-course-head{
+  background:linear-gradient(135deg,var(--primary,#1e5c46),var(--primary-dark,#123c2e) 72%) !important;
+  border-bottom:3px solid var(--accent,#e8a13a) !important;
+  box-shadow:0 10px 26px rgba(18,60,46,.28);
+  padding-top:calc(14px + env(safe-area-inset-top,0px)) !important;
+  padding-bottom:14px !important;
+  gap:12px !important;
+}
+.vmhi-course-close{
+  background:var(--accent,#e8a13a) !important;
+  color:#2b1d05 !important;
+  width:38px !important;height:38px !important;
+  box-shadow:0 4px 12px rgba(0,0,0,.25);
+}
+.vmhi-course-titles h2{
+  font-family:Fraunces,Georgia,serif !important;
+  font-weight:700 !important;
+  color:#fff8ea !important;
+  letter-spacing:.01em;
+}
+.vmhi-course-titles p{color:var(--accent-soft,#f7e3c2) !important;font-size:12.5px !important}
+.vmhi-course-search{
+  background:#fff8ea !important;
+  border:1.5px solid var(--accent,#e8a13a) !important;
+  color:#2b2118 !important;
+  padding:8px 14px !important;
+  box-shadow:inset 0 1px 4px rgba(43,33,24,.08);
+}
+.vmhi-course-search::placeholder{color:#9a8a72}
+.vmhi-course-grid{gap:10px !important;padding-top:16px !important}
+.vmhi-row-card{
+  position:relative;overflow:hidden;
+  background:linear-gradient(180deg,var(--surface,#fffdf7),var(--cream,#fff8ea)) !important;
+  border:1.5px solid var(--line,#ddd2bd) !important;
+  border-radius:18px !important;
+  padding:12px 14px 12px 17px !important;
+  gap:12px !important;
+  box-shadow:0 4px 14px rgba(43,33,24,.07) !important;
+}
+.vmhi-row-card::before{
+  content:"";position:absolute;left:0;top:0;bottom:0;width:4px;
+  background:linear-gradient(180deg,var(--accent,#e8a13a),var(--primary,#1e5c46));
+}
+.vmhi-row-card:hover{border-color:var(--accent,#e8a13a) !important}
+.vmhi-row-ico{
+  width:40px !important;height:40px !important;border-radius:13px !important;
+  background:var(--surface-2,#f3e9d2) !important;
+  border:1px solid var(--line,#ddd2bd);
+  font-size:18px !important;
+}
+.vmhi-row-num{
+  background:linear-gradient(145deg,var(--primary,#1e5c46),var(--primary-dark,#123c2e)) !important;
+  color:#fff8ea !important;border:0 !important;
+  font-family:Fraunces,Georgia,serif;font-size:16px !important;
+}
+.vmhi-row-title{
+  font-family:Fraunces,Georgia,serif !important;
+  font-size:16px !important;font-weight:700 !important;
+  color:var(--primary-dark,#123c2e) !important;
+}
+.vmhi-row-desc{font-size:12.5px !important;margin-top:2px !important}
+.vmhi-row-arrow{
+  width:26px;height:26px;border-radius:50%;
+  display:inline-flex;align-items:center;justify-content:center;
+  background:var(--accent-soft,#f7e3c2);color:var(--primary-dark,#123c2e) !important;
+  font-size:17px !important;
+}
+.vmhi-row-badge{background:var(--accent,#e8a13a) !important;color:#2b1d05 !important}
+.vmhi-row-all{background:var(--accent-soft,#f7e3c2) !important}
+.vmhi-course-empty{
+  border:1.5px dashed var(--line,#ddd2bd);border-radius:18px;
+  background:var(--surface,#fffdf7);
+}
+
+/* ---------- Yardım / bilgi penceresi ---------- */
+#vmhi-card{border-radius:24px !important;padding:18px 16px 20px !important}
+.vmhi-head h2{font-family:Fraunces,Georgia,serif !important;font-size:22px !important}
+.vmhi-menu-btn{
+  background:linear-gradient(180deg,var(--surface,#fffdf7),var(--cream,#fff8ea)) !important;
+  border-radius:16px !important;padding:12px 14px !important;
+  box-shadow:0 3px 10px rgba(43,33,24,.06);
+}
+.vmhi-menu-btn .vmhi-ico{
+  width:38px;height:38px;border-radius:12px;flex-shrink:0;
+  display:inline-flex;align-items:center;justify-content:center;
+  background:var(--surface-2,#f3e9d2);border:1px solid var(--line,#ddd2bd);
+}
+.vmhi-tab{padding:8px 8px !important;font-size:13.5px !important}
+
+/* ---------- Araç / çalışma ekranlarındaki kart ve düğmeler ---------- */
+.vm-card,.vm-enh-card{
+  background:linear-gradient(180deg,var(--surface,#fffdf7),var(--cream,#fff8ea)) !important;
+  border:1.5px solid var(--line,#ddd2bd) !important;
+  border-radius:20px !important;
+  box-shadow:0 6px 20px rgba(43,33,24,.08) !important;
+}
+.vm-card h3,.vm-enh-card h3{
+  font-family:Fraunces,Georgia,serif !important;
+  color:var(--primary-dark,#123c2e) !important;
+}
+.vm-btn,.vm-btn2,.vm-enh-btn{
+  border:1.5px solid var(--line,#ddd2bd) !important;
+  background:var(--cream,#fff8ea) !important;
+  color:var(--primary-dark,#123c2e) !important;
+  font-weight:800 !important;
+  box-shadow:0 2px 8px rgba(43,33,24,.07);
+}
+.vm-btn-primary,.vm-enh-btn-primary{
+  background:linear-gradient(145deg,var(--accent,#e8a13a),#d98f26) !important;
+  border-color:var(--accent,#e8a13a) !important;color:#2b1d05 !important;
+}
+.vm-enh-chip,.vm-chip{
+  border:1.5px solid var(--line,#ddd2bd) !important;
+  background:var(--cream,#fff8ea) !important;
+  color:var(--primary-dark,#123c2e) !important;font-weight:800 !important;
+}
+.vm-enh-chip-on,.vm-chip-on{
+  background:var(--accent,#e8a13a) !important;
+  border-color:var(--accent,#e8a13a) !important;color:#2b1d05 !important;
+}
+.vm-input,.vm-select,.vm-enh-input{
+  border:1.5px solid var(--line,#ddd2bd) !important;
+  background:var(--cream,#fff8ea) !important;
+  border-radius:14px !important;
+}
+.vm-input:focus,.vm-select:focus,.vm-enh-input:focus{
+  border-color:var(--accent,#e8a13a) !important;
+  box-shadow:0 0 0 3px var(--accent-soft,#f7e3c2);
+  outline:none;
+}
+
+/* ---------- Kelime kutusu ve ifade ipucu: küçük ve ölçülü ---------- */
+[data-word-btn]{
+  -webkit-touch-callout:none !important;
+  -webkit-user-select:none !important;
+  user-select:none !important;
+}
+#vmws-hint{
+  width:max-content !important;
+  max-width:calc(100vw - 20px) !important;
+  gap:9px !important;
+  padding:7px 7px 7px 14px !important;
+  font-size:13.5px !important;line-height:1.3 !important;
+  border-width:1.5px !important;
+}
+#vmws-hint span{white-space:nowrap}
+#vmws-hint button{padding:5px 11px !important;font-size:13px !important}
+#vmws-toast{
+  width:max-content !important;max-width:calc(100vw - 32px) !important;
+  padding:9px 16px !important;font-size:13.5px !important;
+}
+#vmws-sheet{
+  border-radius:20px 20px 0 0 !important;
+  padding:14px 14px calc(14px + env(safe-area-inset-bottom,0px)) !important;
+}
+.vmws-btn{padding:11px 16px !important;font-size:15px !important}
+.vmws-phrase-input{font-size:16px !important;padding:10px 12px !important}
+
+@media (max-width:767px){
+  [data-popover]{
+    width:min(296px,calc(100vw - 20px)) !important;
+    padding:12px !important;
+    border-radius:18px !important;
+    font-size:13.5px !important;line-height:1.45 !important;
+  }
+  [data-popover] button{font-size:13px !important}
+  .vmws-panel{margin-top:8px !important}
+  .vmws-label{font-size:11px !important;margin-bottom:5px !important}
+  .vmws-textarea{min-height:44px !important;padding:8px 10px !important;font-size:16px !important}
+  .vmws-chips{gap:6px !important;margin-top:7px !important}
+  .vmws-chip{padding:5px 10px !important;font-size:12.5px !important}
+  .vmws-save{margin-top:8px !important;padding:9px 14px !important;font-size:14px !important}
+  .vmws-msg{font-size:12.5px !important}
+  .vmhi-course-search{width:min(150px,38vw) !important}
+  .vmhi-course-titles h2{font-size:20px !important}
+}
