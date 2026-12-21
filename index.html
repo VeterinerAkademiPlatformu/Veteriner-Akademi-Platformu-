@@ -56,6 +56,13 @@
     border:1px solid rgba(255,150,120,.5);color:#ffd9cc;border-radius:16px;
     padding:12px 16px;line-height:1.55;text-align:left}
   .vm-boot-note{margin:22px 0 0;color:#9fc3ae;font-size:13.5px;line-height:1.55}
+  .vm-boot-features{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0 0 24px}
+  .vm-boot-features span{border:1px solid rgba(232,161,58,.45);background:rgba(255,248,234,.08);
+    border-radius:999px;padding:7px 13px;font-size:13.5px;font-weight:700;color:#f3e5c8}
+  .vm-boot-credit{margin:20px 0 0;color:#cfe3d6;font-size:13.5px;font-weight:700;line-height:1.55}
+  .vm-boot-legal{margin:12px 0 0;padding-top:14px;border-top:1px solid rgba(207,227,214,.22);
+    color:#9fc3ae;font-size:12.5px;line-height:1.6;text-align:left}
+  .vm-boot-legal strong{color:#e8d9b8}
 </style>
 </head>
 <body>
@@ -68,7 +75,13 @@
       <div id="vm-boot-spinner" aria-hidden="true"></div>
     </div>
     <h1 class="vm-boot-title">Veteriner Akademi</h1>
-    <p class="vm-boot-sub">Ders notların, tekrar kartların ve ilerlemen<br>tek yerde, hesabında güvenle saklanır.</p>
+    <p class="vm-boot-sub">Veteriner hekimliği derslerini tek yerden çalışmak için tasarlandı:
+      konuyu ara, notu oku, önemli kelime ve cümleleri kendi açıklamanla
+      not defterine kaydet, tekrar kartlarıyla pekiştir.</p>
+    <div class="vm-boot-features" aria-label="Uygulama özellikleri">
+      <span>🔎 Hızlı arama</span><span>📓 Not defteri</span>
+      <span>🔁 Tekrar kartları</span><span>🎞️ Sunum modu</span>
+    </div>
     <button id="vm-login-btn" class="vm-boot-btn" type="button">
       <svg width="22" height="22" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.7-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.7-.4-3.9z"/></svg>
       Google ile giriş yap
@@ -79,6 +92,14 @@
     <div id="vm-boot-status">Yükleniyor…</div>
     <div id="vm-boot-error"></div>
     <p class="vm-boot-note">🔒 Sadece yönetici tarafından onaylanmış hesaplar girebilir.<br>Misafir girişi kapalıdır.</p>
+    <p class="vm-boot-credit">Bu uygulama, Hatay Mustafa Kemal Üniversitesi<br>
+      Veteriner Fakültesi öğrencileri tarafından kodlanmıştır.</p>
+    <p class="vm-boot-legal"><strong>Yasal uyarı:</strong> Bu uygulama resmî bir üniversite
+      uygulaması değildir; içerikler yalnızca eğitim amaçlıdır. Bir ders notunun telif
+      hakkına sahip olduğunuzu düşünüyorsanız, içeriğin kaldırılması için lütfen
+      <a href="mailto:veterinerakademiletisim@gmail.com" style="color:#e8d9b8;font-weight:700">veterinerakademiletisim@gmail.com</a>
+      adresinden bizimle iletişime geçin. Uygulama içindeki <strong>İletişim</strong>
+      bölümünden de bildirimde bulunabilirsiniz.</p>
   </div>
 </div>
 
@@ -88,6 +109,7 @@
 <script src="js/mobile-reader.js?v=va8"></script>
 <script src="js/topic-panel.js?v=va8"></script>
 <script src="js/word-select.js?v=va9"></script>
+<script src="js/help-info.js?v=va10"></script>
 <script src="js/bootstrap.js?v=va8"></script>
 </body>
 </html>
