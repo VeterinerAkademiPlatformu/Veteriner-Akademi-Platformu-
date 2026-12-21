@@ -1,6 +1,7 @@
 // Otomatik yapılandırma: repoya eklenen konu JS dosyasını bulur,
 // ders klasörüne taşır, gömülü görselleri assets/images altına çıkarır,
-// eksik alanları doldurur ve topics/manifest.json listesini günceller.
+// eksik alanları doldurur, konu sırasını eski haline çeker ve
+// topics/manifest.json listesini günceller.
 // GitHub Actions her push'ta çalıştırır; değişiklikleri kendisi commit eder.
 import fs from "node:fs";
 import path from "node:path";
@@ -31,59 +32,6 @@ function walk(dir, out = []) {
     }
   }
   return out;
-}
-
-// Yanlış klasöre yüklenmiş görselleri yerine taşı:
-// konu dosyalarının assets/images/... diye aradığı bir dosya
-// assets/image, images, kök vb. yanlış bir yerdeyse assets/images altına al.
-function fixMisplacedImages() {
-  const targetDir = path.join(root, "assets", "images");
-  const referenced = new Set();
-  const collectRefs = (dir) => {
-    if (!fs.existsSync(dir)) return;
-    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-      const p = path.join(dir, entry.name);
-      if (entry.isDirectory()) collectRefs(p);
-      else if (/\.js$/i.test(entry.name)) {
-        const code = fs.readFileSync(p, "utf8");
-        for (const m of code.matchAll(/assets\/images\/([A-Za-z0-9._-]+)/g)) {
-          referenced.add(m[1]);
-        }
-      }
-    }
-  };
-  collectRefs(path.join(root, "topics"));
-  collectRefs(path.join(root, "js"));
-  if (!referenced.size) return;
-
-  const skipDirs = new Set([".git", ".github", "node_modules", "_site"]);
-  const visitedDirs = [];
-  let moved = 0;
-  const scan = (dir) => {
-    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-      const p = path.join(dir, entry.name);
-      if (entry.isDirectory()) {
-        if (skipDirs.has(entry.name)) continue;
-        if (rel(p) === "assets/images") continue;
-        scan(p);
-        visitedDirs.push(p);
-      } else if (referenced.has(entry.name)) {
-        const dest = path.join(targetDir, entry.name);
-        if (path.resolve(p) === path.resolve(dest)) continue;
-        fs.mkdirSync(targetDir, { recursive: true });
-        if (fs.existsSync(dest)) fs.unlinkSync(p);
-        else fs.renameSync(p, dest);
-        moved++;
-      }
-    }
-  };
-  scan(root);
-  for (const dir of visitedDirs) {
-    try {
-      if (fs.existsSync(dir) && fs.readdirSync(dir).length === 0) fs.rmdirSync(dir);
-    } catch {}
-  }
-  if (moved) console.log("Yanlış klasördeki " + moved + " görsel assets/images altına taşındı.");
 }
 
 // Konu dosyasını çalıştırıp içindeki konu nesnesini yakala.
@@ -253,8 +201,6 @@ function normalizeTopic(raw, sourceFile) {
   };
 }
 
-fixMisplacedImages();
-
 // ---------- Ana akış ----------
 let manifest = [];
 try { manifest = JSON.parse(fs.readFileSync(MANIFEST, "utf8")); } catch {}
@@ -341,7 +287,70 @@ function normalizeTopicDry(raw) {
   } catch { return null; }
 }
 
-// Manifest: olmayan dosyaları çıkar, listede olmayan konuları ekle.
+// Eski sürümlerdeki konu sırası. Manifest alfabetik karışırsa bot
+// bu sıraya geri çeker; yeni konular kendi dersinin sonuna eklenir.
+const TOPIC_ORDER = [
+  "topics/kanatli-hastaliklari-dersi/cia.js",
+  "topics/ayak-hastaliklari/ayak-anatomi.js",
+  "topics/ayak-hastaliklari/ayak-durus.js",
+  "topics/ayak-hastaliklari/ayak-muayene.js",
+  "topics/ayak-hastaliklari/ayak-nedenler.js",
+  "topics/ayak-hastaliklari/ayak-topallik.js",
+  "topics/ayak-hastaliklari/ayak-konjenital.js",
+  "topics/ayak-hastaliklari/ayak-tirnak-bozukluklari.js",
+  "topics/ayak-hastaliklari/ayak-tirnak-kesimi.js",
+  "topics/ayak-hastaliklari/ayak-banyolari.js",
+  "topics/ayak-hastaliklari/ayak-laminitis.js",
+  "topics/ayak-hastaliklari/ayak-interdigital-flegmon.js",
+  "topics/ayak-hastaliklari/ayak-interdigital-dermatitis.js",
+  "topics/ayak-hastaliklari/ayak-digital-dermatitis.js",
+  "topics/ayak-hastaliklari/ayak-limax.js",
+  "topics/ayak-hastaliklari/ayak-tirnak-catlagi.js",
+  "topics/ayak-hastaliklari/ayak-exungulation.js",
+  "topics/ayak-hastaliklari/ayak-taban-ezigi.js",
+  "topics/ayak-hastaliklari/ayak-rusterholz.js",
+  "topics/ayak-hastaliklari/ayak-beyaz-cizgi.js",
+  "topics/ayak-hastaliklari/ayak-okce-erozyonu.js",
+  "topics/ayak-hastaliklari/ayak-derin-doku.js",
+  "topics/ayak-hastaliklari/ayak-eklem-yangisi.js",
+  "topics/ayak-hastaliklari/ayak-navikular.js",
+  "topics/ayak-hastaliklari/ayak-digital-tendovaginitis.js",
+  "topics/ayak-hastaliklari/ayak-topuk-eklemi.js",
+  "topics/ayak-hastaliklari/ayak-falanks-kiriklari.js",
+  "topics/ayak-hastaliklari/ayak-retroartikuler-apse.js",
+  "topics/ayak-hastaliklari/ayak-anestezi.js",
+  "topics/ayak-hastaliklari/ayak-operasyonlari.js",
+  "topics/ayak-hastaliklari/ayak-parmak-amputasyonu.js",
+  "topics/ayak-hastaliklari/ayak-total-rezeksiyon.js",
+  "topics/ayak-hastaliklari/ayak-pansuman-blok.js",
+  "topics/ayak-hastaliklari/ayak-kucuk-ruminant-genel.js",
+  "topics/ayak-hastaliklari/ayak-piyeten.js",
+  "topics/ayak-hastaliklari/ayak-interdigital-dermatitis-koyun.js",
+  "topics/ayak-hastaliklari/ayak-tuyluce.js",
+  "topics/ayak-hastaliklari/ayak-laminitis-koyun.js",
+  "topics/ayak-hastaliklari/ayak-kanatli-genel.js",
+  "topics/ayak-hastaliklari/ayak-plantar-necrosis.js",
+  "topics/ayak-hastaliklari/ayak-damla-nekrozis.js",
+  "topics/ayak-hastaliklari/ayak-kanatli-bakim.js",
+  "topics/ayak-hastaliklari/ayak-at-anatomi.js",
+  "topics/ayak-hastaliklari/ayak-at-tirnak.js",
+  "topics/ayak-hastaliklari/ayak-at-biyomekanik.js",
+  "topics/ayak-hastaliklari/ayak-at-bozuk-tirnak.js",
+  "topics/ayak-hastaliklari/ayak-at-konformasyon.js",
+  "topics/ayak-hastaliklari/ayak-at-durus.js",
+  "topics/ayak-hastaliklari/ayak-at-eksensel.js",
+  "topics/ayak-hastaliklari/ayak-at-nal.js",
+  "topics/ayak-hastaliklari/ayak-at-muayene.js",
+  "topics/ayak-hastaliklari/ayak-at-yuruyus.js",
+  "topics/ayak-hastaliklari/ayak-at-hastaliklar.js",
+  "topics/ayak-hastaliklari/ayak-at-kirik.js",
+  "topics/ayak-hastaliklari/ayak-at-furbur.js",
+  "topics/ayak-hastaliklari/ayak-at-mih.js",
+  "topics/ayak-hastaliklari/ayak-at-catal.js",
+];
+
+// Manifest: olmayan dosyaları çıkar, listede olmayan konuları ekle,
+// sonra eski konu sırasına göre diz.
 const topicFiles = walk(path.join(root, "topics"))
   .map(rel)
   .filter((f) => f.endsWith(".js"))
@@ -358,6 +367,26 @@ for (const f of topicFiles) {
   else next.push(f);
   console.log(`Manifest'e eklendi: ${f}`);
 }
+// Sıralama: bilinen konular TOPIC_ORDER sırasıyla, yeni konular
+// kendi ders klasörünün bilinen son konusundan hemen sonra.
+next = [...new Set(next)];
+const orderIndex = new Map(TOPIC_ORDER.map((f, i) => [f, i]));
+const lastKnownByFolder = {};
+TOPIC_ORDER.forEach((f, i) => {
+  lastKnownByFolder[f.split("/").slice(0, 2).join("/")] = i;
+});
+next = next
+  .map((f, i) => {
+    let key;
+    if (orderIndex.has(f)) key = orderIndex.get(f);
+    else {
+      const folder = f.split("/").slice(0, 2).join("/");
+      key = (lastKnownByFolder[folder] ?? TOPIC_ORDER.length) + 0.5 + i / 10000;
+    }
+    return { f, key };
+  })
+  .sort((a, b) => a.key - b.key)
+  .map((x) => x.f);
 const manifestContent = JSON.stringify(next, null, 1) + "\n";
 if (!fs.existsSync(MANIFEST) || fs.readFileSync(MANIFEST, "utf8") !== manifestContent) {
   fs.mkdirSync(path.dirname(MANIFEST), { recursive: true });
