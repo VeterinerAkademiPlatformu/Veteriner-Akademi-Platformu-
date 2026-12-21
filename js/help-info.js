@@ -1014,6 +1014,8 @@
     ".vmhi-home-exams button[aria-label*='sınav planını aç']{padding:10px 12px;",
     "  border-radius:16px}",
     ".vmhi-home-exams [role='status']{font-size:16px !important}",
+    "main.vmhi-searching{padding-top:10px}",
+    "main.vmhi-searching .vmhi-home-exams{display:none !important}",
     "}"
   ].join("\n");
   document.head.appendChild(style);
@@ -1059,7 +1061,29 @@
       warn.textContent = "⚠️ Yaklaşan sınavlar";
       examDiv.insertBefore(warn, examDiv.firstChild);
     }
+    // Arama yapılırken uyarı gizlenir; yoksa düzen değişince
+    // aramanın üstüne çıkar. Satır içi stil, React sınıfı
+    // yenilese de silinmez.
+    var searching = !!(searchWrap && searchWrap.value.trim());
+    main.classList.toggle("vmhi-searching", searching);
+    examDiv.style.display = searching ? "none" : "";
+    if (searchWrap && !searchWrap.dataset.vmhiSearchBound) {
+      searchWrap.dataset.vmhiSearchBound = "1";
+      searchWrap.addEventListener("input", ensureHome);
+    }
   }
+  // React ana sayfa sınıfını yenileyince eklediğimiz sınıflar silinir;
+  // değişikliği görür görmez (ekrana çizilmeden) geri koy.
+  var queued = false;
+  function queueEnsure() {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(function () { queued = false; ensureHome(); });
+  }
+  new MutationObserver(queueEnsure).observe(document.body, {
+    childList: true, subtree: true,
+    attributes: true, attributeFilter: ["class"]
+  });
   setInterval(ensureHome, 500);
   ensureHome();
 })();
