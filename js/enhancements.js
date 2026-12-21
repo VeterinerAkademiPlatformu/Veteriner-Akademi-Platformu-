@@ -1,5 +1,5 @@
 // Ek özellikler: Bugün görevleri, çalışma sayacı + baloncuk,
-// sunumda tam ekran/yatay + geri tuşu davranışı, menü yüklenme animasyonu.
+// sunumda tam ekran/dik + geri tuşu davranışı, menü yüklenme animasyonu.
 (function () {
   "use strict";
 
@@ -73,26 +73,34 @@
     }
   }, true);
 
-  // ---------- Sunum: tam ekran + yatay + geri tuşu ----------
+  // ---------- Sunum: tam ekran + dik + geri tuşu ----------
   var guardActive = false, guardNav = null, intentionalExit = false;
   function unlockOrientation() {
     try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {}
   }
+  function lockPortrait() {
+    var coarse = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+    var minSide = Math.min(
+      (window.screen && screen.width) || window.innerWidth,
+      (window.screen && screen.height) || window.innerHeight
+    );
+    if (!(window.innerWidth < 768 || (coarse && minSide <= 600))) return;
+    try {
+      var p = screen.orientation && screen.orientation.lock
+        ? screen.orientation.lock("portrait") : null;
+      if (p && p.catch) p.catch(function () {});
+    } catch (e) {}
+  }
   window.__VM_PRES_ENTER__ = function () {
     intentionalExit = false;
-    if (document.fullscreenElement) return;
+    if (document.fullscreenElement) { lockPortrait(); return; }
     var root = document.documentElement;
     var req = root.requestFullscreen
       ? root.requestFullscreen({ navigationUI: "hide" }).catch(function () {
           return root.requestFullscreen();
         })
       : Promise.reject(new Error("fullscreen yok"));
-    req.then(function () {
-      var touch = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
-      if ((touch || window.innerWidth < 900) && screen.orientation && screen.orientation.lock) {
-        screen.orientation.lock("landscape").catch(function () {});
-      }
-    }).catch(function () {});
+    req.then(function () { lockPortrait(); }).catch(function () {});
   };
   window.__VM_PRES_GUARD__ = function () {
     try {
