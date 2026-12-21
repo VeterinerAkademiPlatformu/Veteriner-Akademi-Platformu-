@@ -1416,3 +1416,53 @@
   ensureHome();
 })();
 
+
+// Gece modu düzeltmesi: gece sınıfı uygulamanın iç kutusunda durur;
+// yardım penceresi, liste sayfaları, konu ekleme ve kelime sayfası
+// gibi gövde üstünde açılan yüzeyler değişkenleri göremez, açık
+// renk kalırdı. Gece açıkken bu yüzeylere gece değişkenleri verilir,
+// sabit beyaz zeminler koyulaşır. Gündüz hiçbir kural çalışmaz.
+(function () {
+  "use strict";
+  if (window.__VM_NIGHT_FIX__) return;
+  window.__VM_NIGHT_FIX__ = true;
+
+  var style = document.createElement("style");
+  style.textContent = [
+    /* Gövde üstündeki yüzeylere gece değişkenleri. */
+    "body:has(.night-mode) :is(#vmhi-backdrop,#vmhi-bubble,#vmhi-course," +
+      ".vm-panel-overlay,#vmws-sheet){",
+    "  --bg:#0d1511;--surface:#1b241f;--surface-2:#2a352e;--ink:#f2ead8;",
+    "  --muted:#c4b69c;--line:#3d4a40;--primary:#3a9a73;",
+    "  --primary-dark:#a9dcc4;--accent:#e8a13a;--accent-soft:#4a3a1c;",
+    "  --cream:#2a352e;color-scheme:dark}",
+    /* Sabit beyaz zeminler koyulaşır. */
+    "body:has(.night-mode) :is(.vmhi-tab,.vmhi-pop,.vmhi-card-row," +
+      ".vmhi-face-back,.vmhi-ctl-ghost,.vmhi-faq,.vmws-btn){" +
+      "background:#222b25}",
+    /* Seçili sekme ve ana düğme renkleri korunur. */
+    "body:has(.night-mode) .vmhi-tab-on{" +
+      "background:var(--primary);color:#fff}",
+    "body:has(.night-mode) .vmws-btn-primary{" +
+      "background:var(--primary);color:#fff}",
+    /* Yardım baloncuğu sabit açık renkliydi. */
+    "body:has(.night-mode) #vmhi-bubble{background:#1b241f;color:#f2ead8}",
+    "body:has(.night-mode) #vmhi-bubble::after{background:#1b241f}",
+    "body:has(.night-mode) #vmhi-bubble p{color:#a9dcc4}",
+    "body:has(.night-mode) #vmhi-bubble .vmhi-bubble-x{color:#c4b69c}",
+    /* Rozet ve uyarı yazıları koyu zeminde okunur. */
+    "body:has(.night-mode) :is(.vmhi-badge,.vmws-badge){color:#f2c14e}",
+    "body:has(.night-mode) :is(.vm-tp-warn,.vm-panel-btn-danger," +
+      ".vm-panel-msg-err,.vm-gh-no){color:#f2a583}",
+    /* Uygulama içinde krem zeminli ek düğmeler. */
+    ".night-mode :is(.vm-enh-btn,.vm-enh-chip,.vm-enh-input," +
+      "#vm-mf-approvals,#vm-mf-users,.vmhi-menu-btn){background:#2a352e}",
+    ".night-mode .vmhi-menu-btn:hover{background:#33413a}",
+    ".night-mode :is(.vm-enh-btn-primary,.vm-enh-chip-on){" +
+      "background:var(--accent);color:#2b1d05}",
+    ".night-mode .vmr-reading-enter{background:#2a352e;color:#f2ead8}",
+    /* Çıkış düğmesi: açık yeşil zemin üstünde açık yazı kalmasın. */
+    ".night-mode #vm-mf-signout{background:#123c2e}"
+  ].join("\n");
+  document.head.appendChild(style);
+})();
