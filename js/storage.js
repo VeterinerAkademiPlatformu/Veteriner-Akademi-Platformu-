@@ -274,6 +274,18 @@
     });
   }
 
+  function listApprovedUsers() {
+    var m = fb.mods;
+    return m.getDocs(m.collection(fb.db, "approvedUsers")).then(function (snap) {
+      return snap.docs.map(function (d) {
+        return Object.assign({ uid: d.id }, d.data());
+      }).sort(function (a, b) {
+        return String(a.name || a.email || "").localeCompare(
+          String(b.name || b.email || ""), "tr");
+      });
+    });
+  }
+
   function approveRequest(req) {
     var m = fb.mods;
     var now = new Date().toISOString();
@@ -484,6 +496,7 @@
     checkAccess: checkAccess,
     setupAdmin: setupAdmin,
     listAccessRequests: listAccessRequests,
+    listApprovedUsers: listApprovedUsers,
     approveRequest: approveRequest,
     rejectRequest: rejectRequest,
     saveSharedTopic: saveSharedTopic,

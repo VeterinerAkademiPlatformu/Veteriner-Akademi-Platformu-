@@ -697,3 +697,260 @@
     schedule();
   }
 })();
+
+// Ders konuları ekranı: sol menüde bir derse basınca konular menünün
+// içinde aşağı doğru açılmak yerine ekrana ızgara halinde sıralanır.
+// PC'de menünün yanında, mobilde tam ekran. Konuya basınca menüdeki
+// asıl konu düğmesi tetiklenir, uygulama davranışı aynen korunur.
+(function () {
+  "use strict";
+  if (window.__VM_COURSE_GRID__) return;
+  window.__VM_COURSE_GRID__ = true;
+
+  var style = document.createElement("style");
+  style.textContent = [
+    "#vmhi-course{position:fixed;inset:0;z-index:45;display:none;overflow-y:auto;",
+    "  background:linear-gradient(165deg,var(--cream,#fff8ea),var(--surface,#fffdf7) 55%)}",
+    "#vmhi-course.vmhi-course-open{display:block}",
+    "@media (min-width:1024px){#vmhi-course{left:288px}}",
+    "@media (min-width:1280px){#vmhi-course{left:304px}}",
+    ".vmhi-course-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:12px;",
+    "  padding:calc(14px + env(safe-area-inset-top,0px)) clamp(14px,3vw,34px) 12px;",
+    "  background:color-mix(in srgb,var(--surface,#fffdf7) 88%,transparent);",
+    "  backdrop-filter:blur(10px);border-bottom:1px solid var(--line,#ddd2bd)}",
+    ".vmhi-course-close{border:0;border-radius:999px;background:var(--surface-2,#f3e9d2);",
+    "  width:42px;height:42px;font-size:18px;font-weight:800;cursor:pointer;",
+    "  color:var(--ink,#2b2118);flex-shrink:0}",
+    ".vmhi-course-titles{flex:1;min-width:0}",
+    ".vmhi-course-titles h2{margin:0;font-size:clamp(19px,2.6vw,27px);line-height:1.2;",
+    "  color:var(--primary-dark,#123c2e);overflow-wrap:anywhere}",
+    ".vmhi-course-titles p{margin:3px 0 0;font-weight:700;font-size:13.5px;",
+    "  color:var(--muted,#7a6a55)}",
+    ".vmhi-course-search{width:min(300px,42vw);box-sizing:border-box;",
+    "  border:1.5px solid var(--line,#ddd2bd);border-radius:999px;",
+    "  background:var(--cream,#fff8ea);color:var(--ink,#2b2118);",
+    "  padding:10px 16px;font:inherit;font-size:16px;outline:none}",
+    ".vmhi-course-search:focus{border-color:var(--accent,#e8a13a)}",
+    ".vmhi-course-grid{display:grid;gap:12px;",
+    "  padding:clamp(14px,3vw,30px) clamp(14px,3vw,34px) calc(30px + env(safe-area-inset-bottom,0px));",
+    "  grid-template-columns:repeat(2,minmax(0,1fr))}",
+    "@media (min-width:640px){.vmhi-course-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}",
+    "@media (min-width:1024px){.vmhi-course-grid{",
+    "  grid-template-columns:repeat(auto-fill,minmax(238px,1fr));gap:16px}}",
+    "@media (min-width:1700px){.vmhi-course-grid{",
+    "  grid-template-columns:repeat(auto-fill,minmax(272px,1fr))}}",
+    ".vmhi-topic-card{display:flex;flex-direction:column;gap:7px;text-align:left;",
+    "  border:1.5px solid var(--line,#ddd2bd);background:var(--surface,#fffdf7);",
+    "  border-radius:20px;padding:15px 16px;font:inherit;cursor:pointer;",
+    "  box-shadow:0 6px 18px rgba(43,33,24,.06);",
+    "  transition:border-color .15s,transform .12s,background .15s}",
+    ".vmhi-topic-card:hover{border-color:var(--accent,#e8a13a);",
+    "  background:var(--cream,#fff8ea)}",
+    ".vmhi-topic-card:active{transform:scale(.98)}",
+    ".vmhi-topic-num{display:inline-flex;align-items:center;justify-content:center;",
+    "  width:28px;height:28px;border-radius:999px;background:var(--primary,#1e5c46);",
+    "  color:#fff8ea;font-weight:800;font-size:13.5px}",
+    ".vmhi-topic-title{font-weight:800;line-height:1.35;color:var(--primary-dark,#123c2e);",
+    "  font-size:15.5px;overflow-wrap:anywhere}",
+    "@media (min-width:1024px){.vmhi-topic-title{font-size:16.5px}}",
+    ".vmhi-topic-intro{font-size:13px;line-height:1.5;color:var(--muted,#7a6a55);",
+    "  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}",
+    ".vmhi-topic-meta{margin-top:auto;font-size:12.5px;font-weight:800;",
+    "  color:var(--primary,#1e5c46)}",
+    ".vmhi-topic-all{grid-column:1/-1;flex-direction:row;align-items:center;gap:12px;",
+    "  border:2px solid var(--accent,#e8a13a);background:var(--accent-soft,#f7e3c2)}",
+    ".vmhi-topic-all .vmhi-topic-title{font-size:17px}",
+    ".vmhi-course-empty{grid-column:1/-1;text-align:center;font-weight:700;",
+    "  color:var(--muted,#7a6a55);padding:34px 10px}"
+  ].join("\n");
+  document.head.appendChild(style);
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+  function norm(s) {
+    return String(s || "").toLocaleLowerCase("tr").replace(/\s+/g, " ").trim();
+  }
+  function topicsOf(course) {
+    return (window.__VM_TOPICS__ || []).filter(function (t) {
+      return t && t.course === course;
+    });
+  }
+  function courseNames() {
+    var seen = {};
+    (window.__VM_TOPICS__ || []).forEach(function (t) {
+      if (t && t.course) seen[t.course] = true;
+    });
+    return Object.keys(seen);
+  }
+
+  var overlay = null, gridEl = null, titleEl = null, subEl = null, searchEl = null;
+  var state = { course: "", mode: "ders", sourceBtn: null };
+  var bypass = false;
+
+  function build() {
+    if (overlay) return;
+    overlay = el("div");
+    overlay.id = "vmhi-course";
+    overlay.setAttribute("role", "dialog");
+    overlay.setAttribute("aria-label", "Ders konuları");
+    var head = el("div", "vmhi-course-head");
+    var close = el("button", "vmhi-course-close", "✕");
+    close.type = "button";
+    close.setAttribute("aria-label", "Konuları kapat");
+    close.addEventListener("click", closeCourse);
+    var titles = el("div", "vmhi-course-titles");
+    titleEl = el("h2");
+    subEl = el("p");
+    titles.appendChild(titleEl);
+    titles.appendChild(subEl);
+    searchEl = el("input", "vmhi-course-search");
+    searchEl.type = "search";
+    searchEl.placeholder = "Konu ara…";
+    searchEl.setAttribute("aria-label", "Konu ara");
+    searchEl.addEventListener("input", function () { render(searchEl.value); });
+    head.appendChild(close);
+    head.appendChild(titles);
+    head.appendChild(searchEl);
+    gridEl = el("div", "vmhi-course-grid");
+    overlay.appendChild(head);
+    overlay.appendChild(gridEl);
+    document.body.appendChild(overlay);
+  }
+
+  function cleanIntro(topic) {
+    return String(topic.intro || "")
+      .replace(/\*\*([^*]+)\*\*/g, "$1")
+      .replace(/\s+/g, " ").trim();
+  }
+
+  function render(filter) {
+    var topics = topicsOf(state.course);
+    var q = norm(filter);
+    gridEl.innerHTML = "";
+    if (state.mode === "sunum" && !q) {
+      var all = el("button", "vmhi-topic-card vmhi-topic-all");
+      all.type = "button";
+      all.appendChild(el("span", "vmhi-topic-num", "🎞️"));
+      var allText = el("span");
+      allText.appendChild(el("span", "vmhi-topic-title", "Tüm konular"));
+      allText.appendChild(el("span", "vmhi-topic-meta",
+        "  ·  dersi baştan sunumda aç"));
+      all.appendChild(allText);
+      all.addEventListener("click", function () { openSunum(null); });
+      gridEl.appendChild(all);
+    }
+    var shown = 0;
+    topics.forEach(function (topic, i) {
+      if (q && norm(topic.title).indexOf(q) < 0) return;
+      shown++;
+      var card = el("button", "vmhi-topic-card");
+      card.type = "button";
+      card.appendChild(el("span", "vmhi-topic-num", String(i + 1)));
+      card.appendChild(el("span", "vmhi-topic-title", topic.title));
+      var intro = cleanIntro(topic);
+      if (intro) card.appendChild(el("span", "vmhi-topic-intro", intro));
+      var sections = (topic.sections || []).length;
+      card.appendChild(el("span", "vmhi-topic-meta",
+        (sections ? sections + " bölüm" : "Konuyu aç") +
+        (state.mode === "sunum" ? "  ·  sunumda aç" : "")));
+      card.addEventListener("click", function () {
+        if (state.mode === "sunum") openSunum(topic);
+        else openDers(topic);
+      });
+      gridEl.appendChild(card);
+    });
+    if (!shown) {
+      gridEl.appendChild(el("p", "vmhi-course-empty",
+        "Aramaya uyan konu yok."));
+    }
+  }
+
+  function openCourse(course, mode, sourceBtn) {
+    build();
+    state = { course: course, mode: mode, sourceBtn: sourceBtn };
+    titleEl.textContent = course;
+    var count = topicsOf(course).length;
+    subEl.textContent = count + " konu" +
+      (mode === "sunum" ? "  ·  sunum için konu seç" : "  ·  baştan itibaren");
+    searchEl.value = "";
+    render("");
+    overlay.classList.add("vmhi-course-open");
+    overlay.scrollTop = 0;
+  }
+  function closeCourse() {
+    if (overlay) overlay.classList.remove("vmhi-course-open");
+  }
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") closeCourse();
+  });
+
+  function asideButtons() {
+    var aside = document.querySelector(".pc-menu aside");
+    return aside ? Array.prototype.slice.call(aside.querySelectorAll("button")) : [];
+  }
+  function buttonTitle(btn) {
+    var spans = btn.querySelectorAll("span");
+    for (var i = 0; i < spans.length; i++) {
+      var t = spans[i].textContent.trim();
+      if (t) return t;
+    }
+    return btn.textContent.trim();
+  }
+  function clickOriginal(btn) {
+    bypass = true;
+    btn.click();
+    bypass = false;
+  }
+
+  // Dersler: konu düğmeleri akordiyon kapalıyken de DOM'da durur.
+  function openDers(topic) {
+    var btn = asideButtons().filter(function (b) {
+      return buttonTitle(b) === topic.title &&
+        b.textContent.indexOf("defa") >= 0;
+    })[0];
+    closeCourse();
+    if (btn) { clickOriginal(btn); return; }
+    // Bulunamazsa dersi menüde açıp tekrar dene.
+    if (state.sourceBtn) clickOriginal(state.sourceBtn);
+    setTimeout(function () {
+      var retry = asideButtons().filter(function (b) {
+        return buttonTitle(b) === topic.title &&
+          b.textContent.indexOf("defa") >= 0;
+      })[0];
+      if (retry) clickOriginal(retry);
+    }, 350);
+  }
+
+  // Sunum: önce ders seçilir, sonra konu düğmesi belirir.
+  function openSunum(topic) {
+    if (state.sourceBtn) clickOriginal(state.sourceBtn);
+    closeCourse();
+    setTimeout(function () {
+      var wanted = topic ? topic.title : "Tüm konular";
+      var btn = asideButtons().filter(function (b) {
+        return buttonTitle(b) === wanted &&
+          b.textContent.indexOf("defa") < 0;
+      })[0];
+      if (btn) clickOriginal(btn);
+    }, 300);
+  }
+
+  // Menüde ders düğmesine basışı yakala: akordiyon yerine ızgara aç.
+  document.addEventListener("click", function (e) {
+    if (bypass) return;
+    var btn = e.target && e.target.closest ? e.target.closest("button") : null;
+    if (!btn || !btn.closest(".pc-menu aside")) return;
+    if (btn.closest("#vmhi-menu") || btn.closest("#vm-menu-footer")) return;
+    var text = btn.textContent.replace(/\s+/g, " ").trim();
+    if (courseNames().indexOf(text) < 0) return;
+    e.preventDefault();
+    e.stopPropagation();
+    e.stopImmediatePropagation();
+    openCourse(text, btn.hasAttribute("aria-expanded") ? "ders" : "sunum", btn);
+  }, true);
+})();
+

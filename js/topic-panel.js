@@ -11,14 +11,22 @@
 
   var style = document.createElement("style");
   style.textContent = [
-    "#vm-menu-footer{position:sticky;bottom:0;z-index:6;margin-top:auto;padding:14px 0 2px;" +
-      "background:var(--surface);border-top:1px solid var(--line)}",
+    "#vm-menu-footer{position:fixed;bottom:0;right:0;width:min(88vw,360px);z-index:50;" +
+      "box-sizing:border-box;margin:0;padding:12px 20px calc(10px + env(safe-area-inset-bottom,0px));" +
+      "background:var(--surface);border-top:1px solid var(--line);" +
+      "box-shadow:0 -14px 32px rgba(0,0,0,.14)}",
+    "@media (min-width:1024px){#vm-menu-footer{right:auto;left:0;width:288px;" +
+      "padding-left:16px;padding-right:16px}}",
+    "@media (min-width:1280px){#vm-menu-footer{width:304px}}",
     ".vm-mf-btn{display:flex;width:100%;align-items:center;justify-content:center;gap:8px;" +
-      "border-radius:16px;padding:12px 14px;font-weight:800;cursor:pointer;font:inherit;" +
+      "border-radius:16px;padding:10px 14px;font-weight:800;cursor:pointer;font:inherit;" +
       "margin-bottom:8px;transition:transform .12s}",
     ".vm-mf-btn:active{transform:scale(.97)}",
     "#vm-mf-add{background:var(--accent);border:2px solid var(--accent);color:#2b1d05}",
-    "#vm-mf-approvals{background:var(--cream);border:1.5px solid var(--line);color:var(--primary-dark)}",
+    "#vm-mf-approvals,#vm-mf-users{background:var(--cream);border:1.5px solid var(--line);color:var(--primary-dark)}",
+    ".vm-user-avatar{width:38px;height:38px;border-radius:999px;object-fit:cover;flex-shrink:0}",
+    ".vm-user-initial{display:flex;align-items:center;justify-content:center;background:var(--primary);color:#fff8ea;font-weight:800;font-size:16px}",
+    "#vm-us-search{width:100%;box-sizing:border-box;border:1.5px solid var(--line);border-radius:999px;background:var(--cream);color:var(--ink);padding:11px 16px;font:inherit;font-size:16px;outline:none;margin-bottom:14px}",
     ".vm-mf-badge{background:#b43c28;color:#fff;border-radius:999px;padding:1px 9px;font-size:13px}",
     "#vm-mf-user{display:flex;align-items:center;gap:8px;padding:4px 2px 2px}",
     "#vm-mf-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" +
@@ -874,6 +882,106 @@
     refreshApprovals();
   }
 
+  // ---------- Kullanıcılar listesi ----------
+  var usersOverlay = null;
+  var usersCache = [];
+  function mountUsers() {
+    if (usersOverlay) return usersOverlay;
+    usersOverlay = document.createElement("div");
+    usersOverlay.className = "vm-panel-overlay";
+    usersOverlay.innerHTML =
+      '<div class="vm-panel-card">' +
+        '<div class="vm-panel-head"><h2>🧑‍🤝‍🧑 Kullanıcılar</h2>' +
+        '<button type="button" class="vm-panel-close" aria-label="Kapat">✕</button></div>' +
+        '<p class="vm-panel-sub" id="vm-us-sub">Onaylı kullanıcılar yükleniyor…</p>' +
+        '<input id="vm-us-search" type="search" placeholder="İsim ya da e-posta ara…" ' +
+        'aria-label="Kullanıcı ara">' +
+        '<div id="vm-us-list">Yükleniyor…</div>' +
+        '<div class="vm-panel-msg" id="vm-us-msg"></div>' +
+      '</div>';
+    document.body.appendChild(usersOverlay);
+    usersOverlay.addEventListener("click", function (e) {
+      if (e.target === usersOverlay) usersOverlay.classList.remove("vm-open");
+    });
+    usersOverlay.querySelector(".vm-panel-close").addEventListener("click", function () {
+      usersOverlay.classList.remove("vm-open");
+    });
+    usersOverlay.querySelector("#vm-us-search").addEventListener("input", function (e) {
+      renderUsers(e.target.value);
+    });
+    return usersOverlay;
+  }
+  function renderUsers(filter) {
+    var box = usersOverlay.querySelector("#vm-us-list");
+    var q = String(filter || "").toLocaleLowerCase("tr").trim();
+    var list = usersCache.filter(function (u) {
+      if (!q) return true;
+      return String(u.name || "").toLocaleLowerCase("tr").indexOf(q) >= 0 ||
+        String(u.email || "").toLocaleLowerCase("tr").indexOf(q) >= 0;
+    });
+    if (!list.length) {
+      box.innerHTML = '<div class="vm-tp-preview">' +
+        (usersCache.length ? "Aramaya uyan kullanıcı yok." : "Onaylı kullanıcı yok.") + '</div>';
+      return;
+    }
+    box.innerHTML = "";
+    list.forEach(function (u) {
+      var row = document.createElement("div");
+      row.className = "vm-panel-item";
+      var name = u.name || "(isim yok)";
+      var when = "";
+      if (u.approvedAt) {
+        var d = new Date(u.approvedAt);
+        if (!isNaN(d)) when = d.toLocaleDateString("tr-TR");
+      }
+      row.innerHTML =
+        (u.photoURL
+          ? '<img class="vm-user-avatar" alt="" referrerpolicy="no-referrer">'
+          : '<span class="vm-user-avatar vm-user-initial"></span>') +
+        '<div class="vm-panel-item-main"><b></b><small></small></div>' +
+        (when ? '<small style="color:var(--muted);font-weight:700;flex-shrink:0"></small>' : '');
+      var avatar = row.querySelector(".vm-user-avatar");
+      if (u.photoURL) avatar.src = u.photoURL;
+      else avatar.textContent = name.trim().charAt(0).toLocaleUpperCase("tr") || "?";
+      row.querySelector("b").textContent = name;
+      row.querySelector(".vm-panel-item-main small").textContent = u.email || "";
+      if (when) row.lastElementChild.textContent = when;
+      box.appendChild(row);
+    });
+  }
+  function refreshUsers() {
+    var box = usersOverlay.querySelector("#vm-us-list");
+    var sub = usersOverlay.querySelector("#vm-us-sub");
+    var msg = usersOverlay.querySelector("#vm-us-msg");
+    box.textContent = "Yükleniyor…";
+    msg.className = "vm-panel-msg";
+    msg.textContent = "";
+    if (!window.__VM_STORAGE__.listApprovedUsers) {
+      box.innerHTML = "";
+      msg.className = "vm-panel-msg vm-panel-msg-err";
+      msg.textContent = "Kullanıcı listesi bu sürümde yok; sayfayı yenileyip tekrar dene.";
+      return;
+    }
+    window.__VM_STORAGE__.listApprovedUsers().then(function (list) {
+      usersCache = list;
+      sub.textContent = list.length + " onaylı kullanıcı";
+      renderUsers(usersOverlay.querySelector("#vm-us-search").value);
+    }).catch(function (err) {
+      box.innerHTML = "";
+      sub.textContent = "Onaylı kullanıcılar";
+      msg.className = "vm-panel-msg vm-panel-msg-err";
+      msg.textContent = "Kullanıcı listesi alınamadı: " + (err.message || err) +
+        " (Firestore kurallarında approvedUsers koleksiyonunu yöneticinin " +
+        "listeleyebilmesi gerekir.)";
+    });
+  }
+  function openUsers() {
+    mountUsers();
+    usersOverlay.classList.add("vm-open");
+    usersOverlay.scrollTop = 0;
+    refreshUsers();
+  }
+
   // ---------- Sol menü altlığı ----------
   var footer = null;
   var badgeEl = null;
@@ -892,11 +1000,13 @@
       '<button type="button" class="vm-mf-btn" id="vm-mf-add">➕ Konu Ekle</button>' +
       '<button type="button" class="vm-mf-btn" id="vm-mf-approvals">👥 Kullanıcı Onayları ' +
       '<span class="vm-mf-badge" style="display:none">0</span></button>' +
+      '<button type="button" class="vm-mf-btn" id="vm-mf-users">🧑‍🤝‍🧑 Kullanıcılar</button>' +
       '<div id="vm-mf-user"><span id="vm-mf-name"></span>' +
       '<button type="button" id="vm-mf-signout">Çıkış</button></div>';
     badgeEl = footer.querySelector(".vm-mf-badge");
     footer.querySelector("#vm-mf-add").addEventListener("click", openPanel);
     footer.querySelector("#vm-mf-approvals").addEventListener("click", openApprovals);
+    footer.querySelector("#vm-mf-users").addEventListener("click", openUsers);
     footer.querySelector("#vm-mf-signout").addEventListener("click", function () {
       window.__VM_STORAGE__.signOut().then(function () { location.reload(); });
     });
@@ -918,6 +1028,10 @@
     if (nameEl.textContent !== name) nameEl.textContent = name;
     footer.querySelector("#vm-mf-add").style.display = access.isAdmin ? "flex" : "none";
     footer.querySelector("#vm-mf-approvals").style.display = access.isAdmin ? "flex" : "none";
+    footer.querySelector("#vm-mf-users").style.display = access.isAdmin ? "flex" : "none";
+    // Sabit altlık menünün son öğelerini kapatmasın diye alt boşluğu ayarla.
+    var pad = (footer.offsetHeight + 18) + "px";
+    if (aside.style.paddingBottom !== pad) aside.style.paddingBottom = pad;
     if (access.isAdmin && Date.now() - lastBadgeCheck > 20000) {
       lastBadgeCheck = Date.now();
       window.__VM_STORAGE__.listAccessRequests()
@@ -931,12 +1045,14 @@
     if (e.key !== "Escape") return;
     closePanel();
     if (approvalsOverlay) approvalsOverlay.classList.remove("vm-open");
+    if (usersOverlay) usersOverlay.classList.remove("vm-open");
   });
 
   window.__VM_TOPIC_PANEL__ = {
     open: openPanel,
     close: closePanel,
     openApprovals: openApprovals,
+    openUsers: openUsers,
     _parse: parseTopicCode,
     _normalize: normalizeTopic
   };
