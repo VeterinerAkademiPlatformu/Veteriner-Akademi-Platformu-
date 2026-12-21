@@ -9,6 +9,13 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Veteriner Akademi">
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js" crossorigin>
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js" crossorigin>
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js" crossorigin>
+<link rel="modulepreload" href="js/app.js?v=va13">
+<script>try{if(localStorage.getItem("vm-approved"))document.documentElement.classList.add("vm-returning")}catch(e){}</script>
 <link rel="manifest" href="manifest.webmanifest?v=va8">
 <link rel="icon" href="assets/icon.svg?v=va8" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/icon.svg?v=va8">
@@ -140,6 +147,17 @@
     .vm-boot-credit{margin-top:8px;font-size:12px}
     .vm-boot-legal{margin-top:9px;padding-top:10px;font-size:11px;line-height:1.45}
   }
+  /* Dönen onaylı kullanıcı: tanıtım kartı değil, küçücük bekleme */
+  html.vm-returning .vm-boot-card{display:block;width:min(340px,100%);
+    text-align:center;padding:26px 22px 22px}
+  html.vm-returning .vm-boot-sub,
+  html.vm-returning .vm-boot-features,
+  html.vm-returning .vm-boot-note,
+  html.vm-returning .vm-boot-credit,
+  html.vm-returning .vm-boot-legal{display:none}
+  html.vm-returning .vm-boot-logo-wrap{width:72px;height:72px;margin:0 auto 12px}
+  html.vm-returning .vm-boot-title{font-size:27px;white-space:normal}
+  html.vm-returning #vm-boot-status{margin-top:8px}
 </style>
 </head>
 <body>
@@ -185,7 +203,7 @@
 </div>
 
 <script src="js/firebase-config.js?v=va8"></script>
-<script src="js/storage.js?v=va12"></script>
+<script src="js/storage.js?v=va22"></script>
 <script src="js/enhancements.js?v=va15"></script>
 <script src="js/mobile-reader.js?v=va8"></script>
 <script src="js/topic-panel.js?v=va12"></script>
@@ -194,6 +212,6 @@
 <script src="js/perf-optimize.js?v=va13"></script>
 <script src="js/improvements.js?v=va14"></script>
 <script src="js/typography.js?v=va15"></script>
-<script src="js/bootstrap.js?v=va13"></script>
+<script src="js/bootstrap.js?v=va22"></script>
 </body>
 </html>
