@@ -64,14 +64,7 @@
     clearTimeout(loadingTimer);
     loadingTimer = setTimeout(function () { loadingEl.classList.remove("vm-show"); }, ms || 650);
   }
-  document.addEventListener("click", function (e) {
-    var btn = e.target && e.target.closest ? e.target.closest("button") : null;
-    if (!btn) return;
-    if (btn.closest("[data-pres-slide-area]")) return;
-    if (btn.closest("aside") || btn.closest("[data-nav-scroll]") || btn.closest("nav")) {
-      showLoading(650);
-    }
-  }, true);
+  // Menüde her basışta "Yükleniyor" göstermek abartıydı, kaldırıldı.
 
   // ---------- Sunum: tam ekran + dik + geri tuşu ----------
   var guardActive = false, guardNav = null, intentionalExit = false;

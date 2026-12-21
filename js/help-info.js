@@ -628,6 +628,12 @@
     if (bubbleSeen()) return;
     var input = document.querySelector('input[aria-label="Ders notunda ara"]');
     var boot = document.getElementById("vm-boot");
+    // Menü ya da liste sayfası açıkken baloncuk üstlerine binmesin.
+    if (document.querySelector('[aria-label="Ders menüsü"][aria-modal="true"]') ||
+        document.querySelector("#vmhi-course.vmhi-course-open")) {
+      if (bubble) bubble.style.display = "none";
+      return;
+    }
     if (!input || (boot && boot.offsetParent !== null &&
         getComputedStyle(boot).display !== "none")) {
       if (bubble) bubble.style.display = "none";
@@ -685,7 +691,7 @@
   function schedule() {
     if (scheduled) return;
     scheduled = true;
-    requestAnimationFrame(enhanceAll);
+    setTimeout(enhanceAll, 200);
   }
   new MutationObserver(schedule).observe(document.documentElement, {
     childList: true, subtree: true
@@ -698,70 +704,99 @@
   }
 })();
 
-// Ders konuları ekranı: sol menüde bir derse basınca konular menünün
-// içinde aşağı doğru açılmak yerine ekrana ızgara halinde sıralanır.
-// PC'de menünün yanında, mobilde tam ekran. Konuya basınca menüdeki
-// asıl konu düğmesi tetiklenir, uygulama davranışı aynen korunur.
+// Menü sayfaları: sol menüde Dersler, Sunum, Çalışma ve Araçlar
+// başlıklarına basınca alt menü açılmak yerine sayfada liste açılır.
+// Telefonda tek sıra, PC'de iki sütun; her satırda başlık, altında
+// kısa açıklama ve sağda ok olur. Satıra basınca menüdeki asıl
+// düğme tetiklenir, uygulama davranışı aynen korunur.
 (function () {
   "use strict";
   if (window.__VM_COURSE_GRID__) return;
   window.__VM_COURSE_GRID__ = true;
 
+  var DESCS = {
+    "İlerleme Haritası": ["🗺️", "Konu konu ne kadar çalıştığını gör"],
+    "Boşluk Doldurma": ["✏️", "Kritik kelimeleri boş bırakılmış metinle tekrar et"],
+    "İki Konuyu Karşılaştır": ["⚖️", "İki konuyu yan yana koy, farkları gör"],
+    "Vaka Modu": ["🩺", "Vakayı oku, tanıyı adım adım bul"],
+    "Quiz Modu": ["❓", "Konu sorularıyla kendini test et"],
+    "Ayırıcı Tanı": ["🔍", "Belirtiden olası hastalıklara git"],
+    "Konu Özeti": ["📄", "Konunun kritik maddelerini tek sayfada gör"],
+    "Görselden Tanıma Kartları": ["🖼️", "Fotoğrafa bak, ne olduğunu söyle"],
+    "Şemada Kendini Test Et": ["🧩", "Şema üzerindeki etiketleri tahmin et"],
+    "Yanlışlarım": ["❌", "Yanlış yaptığın soruları tekrar çöz"],
+    "Yıldızlılar": ["⭐", "Yıldızladığın cümle ve kelimeler"],
+    "Sınav Geri Sayımı ve Plan": ["📅", "Sınav tarihleri ve çalışma planın"],
+    "Çalışma Sayacı": ["⏱️", "25 dakikalık odak sayacı"],
+    "Özet Çıktısı (Yazdır / PDF)": ["🖨️", "Yazdır ya da PDF olarak kaydet"],
+    "Uygulama Gibi Kullan": ["📱", "Ana ekrana ekleyip uygulama gibi aç"],
+    "Görsel Galerisi": ["🖼️", "Bütün konu görselleri bir arada"],
+    "Kısaltmalar Sözlüğü": ["🔤", "Kısaltmaların açılımı"],
+    "En Çok Geçen Terimler": ["📊", "Notlarda en sık geçen kelimeler"],
+    "Doz Hesaplayıcı": ["💊", "Ağırlığa göre ilaç dozu hesapla"],
+    "Normal Değerler": ["🧪", "Türlere göre laboratuvar değerleri"],
+    "İçerik Kontrolü": ["✅", "Konulardaki eksik ve hataları denetle"]
+  };
+
   var style = document.createElement("style");
   style.textContent = [
+    /* Alt menü yok artık: başlık okları hep sağı gösterir. */
+    ".pc-menu aside button[aria-expanded] > svg:last-child{",
+    "  transform:rotate(-90deg) !important}",
     "#vmhi-course{position:fixed;inset:0;z-index:45;display:none;overflow-y:auto;",
     "  background:linear-gradient(165deg,var(--cream,#fff8ea),var(--surface,#fffdf7) 55%)}",
     "#vmhi-course.vmhi-course-open{display:block}",
+    "body:has(#vmhi-course.vmhi-course-open) #vmhi-bubble{display:none !important}",
     "@media (min-width:1024px){#vmhi-course{left:288px}}",
     "@media (min-width:1280px){#vmhi-course{left:304px}}",
-    ".vmhi-course-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:12px;",
-    "  padding:calc(14px + env(safe-area-inset-top,0px)) clamp(14px,3vw,34px) 12px;",
+    ".vmhi-course-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;",
+    "  padding:calc(12px + env(safe-area-inset-top,0px)) clamp(14px,3vw,34px) 10px;",
     "  background:color-mix(in srgb,var(--surface,#fffdf7) 88%,transparent);",
     "  backdrop-filter:blur(10px);border-bottom:1px solid var(--line,#ddd2bd)}",
     ".vmhi-course-close{border:0;border-radius:999px;background:var(--surface-2,#f3e9d2);",
-    "  width:42px;height:42px;font-size:18px;font-weight:800;cursor:pointer;",
+    "  width:38px;height:38px;font-size:17px;font-weight:800;cursor:pointer;",
     "  color:var(--ink,#2b2118);flex-shrink:0}",
     ".vmhi-course-titles{flex:1;min-width:0}",
-    ".vmhi-course-titles h2{margin:0;font-size:clamp(19px,2.6vw,27px);line-height:1.2;",
+    ".vmhi-course-titles h2{margin:0;font-size:clamp(18px,2.4vw,24px);line-height:1.2;",
     "  color:var(--primary-dark,#123c2e);overflow-wrap:anywhere}",
-    ".vmhi-course-titles p{margin:3px 0 0;font-weight:700;font-size:13.5px;",
+    ".vmhi-course-titles p{margin:2px 0 0;font-weight:700;font-size:12.5px;",
     "  color:var(--muted,#7a6a55)}",
-    ".vmhi-course-search{width:min(300px,42vw);box-sizing:border-box;",
+    ".vmhi-course-search{width:min(260px,40vw);box-sizing:border-box;",
     "  border:1.5px solid var(--line,#ddd2bd);border-radius:999px;",
     "  background:var(--cream,#fff8ea);color:var(--ink,#2b2118);",
-    "  padding:10px 16px;font:inherit;font-size:16px;outline:none}",
+    "  padding:8px 14px;font:inherit;font-size:16px;outline:none}",
     ".vmhi-course-search:focus{border-color:var(--accent,#e8a13a)}",
-    ".vmhi-course-grid{display:grid;gap:12px;",
-    "  padding:clamp(14px,3vw,30px) clamp(14px,3vw,34px) calc(30px + env(safe-area-inset-bottom,0px));",
-    "  grid-template-columns:repeat(2,minmax(0,1fr))}",
-    "@media (min-width:640px){.vmhi-course-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}",
+    /* Liste: telefonda tek sıra, PC'de iki sütun. */
+    ".vmhi-course-grid{display:grid;gap:9px;max-width:980px;margin:0 auto;",
+    "  padding:14px clamp(14px,3vw,34px) calc(26px + env(safe-area-inset-bottom,0px));",
+    "  grid-template-columns:minmax(0,1fr)}",
     "@media (min-width:1024px){.vmhi-course-grid{",
-    "  grid-template-columns:repeat(auto-fill,minmax(238px,1fr));gap:16px}}",
-    "@media (min-width:1700px){.vmhi-course-grid{",
-    "  grid-template-columns:repeat(auto-fill,minmax(272px,1fr))}}",
-    ".vmhi-topic-card{display:flex;flex-direction:column;gap:7px;text-align:left;",
-    "  border:1.5px solid var(--line,#ddd2bd);background:var(--surface,#fffdf7);",
-    "  border-radius:20px;padding:15px 16px;font:inherit;cursor:pointer;",
-    "  box-shadow:0 6px 18px rgba(43,33,24,.06);",
+    "  grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding-top:20px}}",
+    ".vmhi-row-card{display:flex;align-items:center;gap:11px;width:100%;",
+    "  box-sizing:border-box;text-align:left;border:1.5px solid var(--line,#ddd2bd);",
+    "  background:var(--surface,#fffdf7);border-radius:16px;padding:11px 13px;",
+    "  font:inherit;cursor:pointer;box-shadow:0 3px 10px rgba(43,33,24,.05);",
     "  transition:border-color .15s,transform .12s,background .15s}",
-    ".vmhi-topic-card:hover{border-color:var(--accent,#e8a13a);",
-    "  background:var(--cream,#fff8ea)}",
-    ".vmhi-topic-card:active{transform:scale(.98)}",
-    ".vmhi-topic-num{display:inline-flex;align-items:center;justify-content:center;",
-    "  width:28px;height:28px;border-radius:999px;background:var(--primary,#1e5c46);",
-    "  color:#fff8ea;font-weight:800;font-size:13.5px}",
-    ".vmhi-topic-title{font-weight:800;line-height:1.35;color:var(--primary-dark,#123c2e);",
-    "  font-size:15.5px;overflow-wrap:anywhere}",
-    "@media (min-width:1024px){.vmhi-topic-title{font-size:16.5px}}",
-    ".vmhi-topic-intro{font-size:13px;line-height:1.5;color:var(--muted,#7a6a55);",
-    "  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}",
-    ".vmhi-topic-meta{margin-top:auto;font-size:12.5px;font-weight:800;",
-    "  color:var(--primary,#1e5c46)}",
-    ".vmhi-topic-all{grid-column:1/-1;flex-direction:row;align-items:center;gap:12px;",
-    "  border:2px solid var(--accent,#e8a13a);background:var(--accent-soft,#f7e3c2)}",
-    ".vmhi-topic-all .vmhi-topic-title{font-size:17px}",
+    ".vmhi-row-card:hover{border-color:var(--accent,#e8a13a);background:var(--cream,#fff8ea)}",
+    ".vmhi-row-card:active{transform:scale(.985)}",
+    ".vmhi-row-ico{display:inline-flex;align-items:center;justify-content:center;",
+    "  width:34px;height:34px;border-radius:11px;flex-shrink:0;font-size:16px;",
+    "  background:var(--surface-2,#f3e9d2);color:var(--primary-dark,#123c2e);font-weight:800}",
+    ".vmhi-row-num{background:var(--primary,#1e5c46);color:#fff8ea;font-size:13.5px}",
+    ".vmhi-row-text{flex:1;min-width:0}",
+    ".vmhi-row-title{display:block;font-weight:800;line-height:1.3;",
+    "  color:var(--primary-dark,#123c2e);font-size:14.5px;overflow-wrap:anywhere}",
+    "@media (min-width:1024px){.vmhi-row-title{font-size:15.5px}}",
+    ".vmhi-row-desc{display:block;margin-top:1px;font-size:12.5px;line-height:1.45;",
+    "  color:var(--muted,#7a6a55);display:-webkit-box;-webkit-line-clamp:2;",
+    "  -webkit-box-orient:vertical;overflow:hidden}",
+    ".vmhi-row-badge{flex-shrink:0;border-radius:999px;background:var(--primary,#1e5c46);",
+    "  color:#fff;font-size:12px;font-weight:800;padding:2px 9px}",
+    ".vmhi-row-arrow{flex-shrink:0;font-size:19px;font-weight:800;",
+    "  color:var(--muted,#7a6a55);line-height:1}",
+    ".vmhi-row-all{border:2px solid var(--accent,#e8a13a);background:var(--accent-soft,#f7e3c2)}",
     ".vmhi-course-empty{grid-column:1/-1;text-align:center;font-weight:700;",
-    "  color:var(--muted,#7a6a55);padding:34px 10px}"
+    "  color:var(--muted,#7a6a55);padding:30px 10px}"
   ].join("\n");
   document.head.appendChild(style);
 
@@ -780,15 +815,21 @@
     });
   }
   function courseNames() {
-    var seen = {};
+    var seen = [], map = {};
     (window.__VM_TOPICS__ || []).forEach(function (t) {
-      if (t && t.course) seen[t.course] = true;
+      if (t && t.course && !map[t.course]) { map[t.course] = true; seen.push(t.course); }
     });
-    return Object.keys(seen);
+    return seen;
+  }
+  function cleanIntro(topic) {
+    return String(topic.intro || "")
+      .replace(/\*\*([^*]+)\*\*/g, "$1")
+      .replace(/\s+/g, " ").trim();
   }
 
-  var overlay = null, gridEl = null, titleEl = null, subEl = null, searchEl = null;
-  var state = { course: "", mode: "ders", sourceBtn: null };
+  var overlay = null, gridEl = null, titleEl = null, subEl = null,
+      searchEl = null, backBtn = null;
+  var state = { page: "", section: "", course: "", mode: "ders", headerBtn: null };
   var bypass = false;
 
   function build() {
@@ -796,12 +837,15 @@
     overlay = el("div");
     overlay.id = "vmhi-course";
     overlay.setAttribute("role", "dialog");
-    overlay.setAttribute("aria-label", "Ders konuları");
+    overlay.setAttribute("aria-label", "Menü sayfası");
     var head = el("div", "vmhi-course-head");
-    var close = el("button", "vmhi-course-close", "✕");
-    close.type = "button";
-    close.setAttribute("aria-label", "Konuları kapat");
-    close.addEventListener("click", closeCourse);
+    backBtn = el("button", "vmhi-course-close", "✕");
+    backBtn.type = "button";
+    backBtn.setAttribute("aria-label", "Kapat");
+    backBtn.addEventListener("click", function () {
+      if (state.page === "topics") openCourses(state.mode, state.headerBtn);
+      else closeCourse();
+    });
     var titles = el("div", "vmhi-course-titles");
     titleEl = el("h2");
     subEl = el("p");
@@ -809,10 +853,10 @@
     titles.appendChild(subEl);
     searchEl = el("input", "vmhi-course-search");
     searchEl.type = "search";
-    searchEl.placeholder = "Konu ara…";
-    searchEl.setAttribute("aria-label", "Konu ara");
+    searchEl.placeholder = "Ara…";
+    searchEl.setAttribute("aria-label", "Listede ara");
     searchEl.addEventListener("input", function () { render(searchEl.value); });
-    head.appendChild(close);
+    head.appendChild(backBtn);
     head.appendChild(titles);
     head.appendChild(searchEl);
     gridEl = el("div", "vmhi-course-grid");
@@ -820,62 +864,11 @@
     overlay.appendChild(gridEl);
     document.body.appendChild(overlay);
   }
-
-  function cleanIntro(topic) {
-    return String(topic.intro || "")
-      .replace(/\*\*([^*]+)\*\*/g, "$1")
-      .replace(/\s+/g, " ").trim();
-  }
-
-  function render(filter) {
-    var topics = topicsOf(state.course);
-    var q = norm(filter);
-    gridEl.innerHTML = "";
-    if (state.mode === "sunum" && !q) {
-      var all = el("button", "vmhi-topic-card vmhi-topic-all");
-      all.type = "button";
-      all.appendChild(el("span", "vmhi-topic-num", "🎞️"));
-      var allText = el("span");
-      allText.appendChild(el("span", "vmhi-topic-title", "Tüm konular"));
-      allText.appendChild(el("span", "vmhi-topic-meta",
-        "  ·  dersi baştan sunumda aç"));
-      all.appendChild(allText);
-      all.addEventListener("click", function () { openSunum(null); });
-      gridEl.appendChild(all);
-    }
-    var shown = 0;
-    topics.forEach(function (topic, i) {
-      if (q && norm(topic.title).indexOf(q) < 0) return;
-      shown++;
-      var card = el("button", "vmhi-topic-card");
-      card.type = "button";
-      card.appendChild(el("span", "vmhi-topic-num", String(i + 1)));
-      card.appendChild(el("span", "vmhi-topic-title", topic.title));
-      var intro = cleanIntro(topic);
-      if (intro) card.appendChild(el("span", "vmhi-topic-intro", intro));
-      var sections = (topic.sections || []).length;
-      card.appendChild(el("span", "vmhi-topic-meta",
-        (sections ? sections + " bölüm" : "Konuyu aç") +
-        (state.mode === "sunum" ? "  ·  sunumda aç" : "")));
-      card.addEventListener("click", function () {
-        if (state.mode === "sunum") openSunum(topic);
-        else openDers(topic);
-      });
-      gridEl.appendChild(card);
-    });
-    if (!shown) {
-      gridEl.appendChild(el("p", "vmhi-course-empty",
-        "Aramaya uyan konu yok."));
-    }
-  }
-
-  function openCourse(course, mode, sourceBtn) {
+  function showPage() {
     build();
-    state = { course: course, mode: mode, sourceBtn: sourceBtn };
-    titleEl.textContent = course;
-    var count = topicsOf(course).length;
-    subEl.textContent = count + " konu" +
-      (mode === "sunum" ? "  ·  sunum için konu seç" : "  ·  baştan itibaren");
+    backBtn.textContent = state.page === "topics" ? "←" : "✕";
+    backBtn.setAttribute("aria-label",
+      state.page === "topics" ? "Derslere dön" : "Kapat");
     searchEl.value = "";
     render("");
     overlay.classList.add("vmhi-course-open");
@@ -888,12 +881,143 @@
     if (e.key === "Escape") closeCourse();
   });
 
+  function rowCard(item) {
+    var card = el("button", "vmhi-row-card" + (item.all ? " vmhi-row-all" : ""));
+    card.type = "button";
+    card.appendChild(el("span",
+      "vmhi-row-ico" + (item.num ? " vmhi-row-num" : ""), item.icon));
+    var text = el("span", "vmhi-row-text");
+    text.appendChild(el("span", "vmhi-row-title", item.title));
+    if (item.desc) text.appendChild(el("span", "vmhi-row-desc", item.desc));
+    card.appendChild(text);
+    if (item.badge) card.appendChild(el("span", "vmhi-row-badge", item.badge));
+    card.appendChild(el("span", "vmhi-row-arrow", "›"));
+    card.addEventListener("click", item.onClick);
+    return card;
+  }
+  function renderList(items, filter) {
+    var q = norm(filter);
+    gridEl.innerHTML = "";
+    var shown = 0;
+    items.forEach(function (item) {
+      if (q && norm(item.title + " " + (item.desc || "")).indexOf(q) < 0) return;
+      shown++;
+      gridEl.appendChild(rowCard(item));
+    });
+    if (!shown) {
+      gridEl.appendChild(el("p", "vmhi-course-empty", "Aramaya uyan bir şey yok."));
+    }
+  }
+  function render(filter) {
+    if (state.page === "courses") renderCourses(filter);
+    else if (state.page === "topics") renderTopics(filter);
+    else if (state.page === "section") renderSection(filter);
+  }
+
+  // ---------- dersler / sunum: önce ders listesi ----------
+  function openCourses(mode, headerBtn) {
+    build();
+    state = { page: "courses", section: "", course: "",
+              mode: mode, headerBtn: headerBtn };
+    titleEl.textContent = mode === "sunum" ? "Sunum" : "Dersler";
+    subEl.textContent = mode === "sunum"
+      ? "Önce ders, sonra konu seç" : "Ders seç, konuları gör";
+    showPage();
+  }
+  function renderCourses(filter) {
+    var items = courseNames().map(function (course, i) {
+      var topics = topicsOf(course);
+      var first = topics.slice(0, 3).map(function (t) { return t.title; }).join(" · ");
+      return {
+        icon: String(i + 1), num: true, title: course,
+        desc: topics.length + " konu" + (first ? " · " + first : ""),
+        onClick: function () { openTopics(course); }
+      };
+    });
+    renderList(items, filter);
+  }
+  function openTopics(course) {
+    build();
+    state.page = "topics";
+    state.course = course;
+    titleEl.textContent = course;
+    subEl.textContent = topicsOf(course).length + " konu" +
+      (state.mode === "sunum" ? "  ·  sunum için konu seç" : "  ·  baştan itibaren");
+    showPage();
+  }
+  function renderTopics(filter) {
+    var items = [];
+    if (state.mode === "sunum" && !norm(filter)) {
+      items.push({
+        icon: "🎞️", title: "Tüm konular", all: true,
+        desc: "Dersi baştan sunumda aç",
+        onClick: function () { openSunum(null); }
+      });
+    }
+    topicsOf(state.course).forEach(function (topic, i) {
+      var sections = (topic.sections || []).length;
+      var desc = cleanIntro(topic);
+      items.push({
+        icon: String(i + 1), num: true, title: topic.title,
+        desc: (desc ? desc + " " : "") +
+          "(" + (sections ? sections + " bölüm" : "konuyu aç") +
+          (state.mode === "sunum" ? ", sunumda aç" : "") + ")",
+        onClick: function () {
+          if (state.mode === "sunum") openSunum(topic);
+          else openDers(topic);
+        }
+      });
+    });
+    renderList(items, filter);
+  }
+
+  // ---------- çalışma / araçlar: bölüm listesi ----------
+  function sectionItems(headerBtn) {
+    var box = headerBtn.parentElement;
+    if (!box) return [];
+    var btns = box.querySelectorAll("button");
+    var items = [];
+    for (var i = 0; i < btns.length; i++) {
+      if (btns[i] === headerBtn) continue;
+      var spans = btns[i].querySelectorAll("span");
+      var label = spans.length ? spans[0].textContent.trim()
+        : btns[i].textContent.replace(/\s+/g, " ").trim();
+      var badge = "";
+      if (spans.length > 1 && /^\d+$/.test(spans[1].textContent.trim())) {
+        badge = spans[1].textContent.trim();
+      }
+      if (label) items.push({ label: label, badge: badge, btn: btns[i] });
+    }
+    return items;
+  }
+  function openSection(section, headerBtn) {
+    build();
+    state = { page: "section", section: section, course: "",
+              mode: "ders", headerBtn: headerBtn };
+    titleEl.textContent = section;
+    subEl.textContent = section === "Çalışma"
+      ? "Çalışma araçları" : "Yardımcı araçlar";
+    showPage();
+  }
+  function renderSection(filter) {
+    var items = sectionItems(state.headerBtn).map(function (it) {
+      var info = DESCS[it.label] || ["•", ""];
+      return {
+        icon: info[0], title: it.label, desc: info[1], badge: it.badge,
+        onClick: function () {
+          closeCourse();
+          clickOriginal(it.btn);
+        }
+      };
+    });
+    renderList(items, filter);
+  }
+
+  // ---------- asıl düğmeleri tetikleme ----------
   function asideButtons() {
     var aside = document.querySelector(".pc-menu aside");
     return aside ? Array.prototype.slice.call(aside.querySelectorAll("button")) : [];
   }
-  // Konu düğmesinde başlık, "x defa" rozetiyle aynı dış span'ın içinde;
-  // başlığı düğmedeki herhangi bir span'ın tam metni olarak ara.
   function buttonHasTitle(btn, title) {
     var spans = btn.querySelectorAll("span");
     for (var i = 0; i < spans.length; i++) {
@@ -901,13 +1025,18 @@
     }
     return btn.textContent.replace(/\s+/g, " ").trim().indexOf(title) === 0;
   }
-  function findTopicButton(title, requireDefa) {
-    // Aynı başlıklı konu başka derste de olabilir; önce dersin kendi
-    // kutusunun içinde ara, bulamazsan bütün menüye bak.
-    var scopes = [];
-    if (state.sourceBtn && state.sourceBtn.parentElement) {
-      scopes.push(state.sourceBtn.parentElement);
+  function findCourseButton(course, ders) {
+    var btns = asideButtons();
+    for (var i = 0; i < btns.length; i++) {
+      if (btns[i].textContent.replace(/\s+/g, " ").trim() !== course) continue;
+      if (ders === btns[i].hasAttribute("aria-expanded")) return btns[i];
     }
+    return null;
+  }
+  function findTopicButton(title, requireDefa) {
+    var scopes = [];
+    var courseBtn = findCourseButton(state.course, true);
+    if (courseBtn && courseBtn.parentElement) scopes.push(courseBtn.parentElement);
     var aside = document.querySelector(".pc-menu aside");
     if (aside) scopes.push(aside);
     for (var s = 0; s < scopes.length; s++) {
@@ -925,45 +1054,95 @@
     btn.click();
     bypass = false;
   }
-
-  // Dersler: konu düğmeleri akordiyon kapalıyken de DOM'da durur.
   function openDers(topic) {
     var btn = findTopicButton(topic.title, true);
     closeCourse();
     if (btn) { clickOriginal(btn); return; }
-    // Bulunamazsa dersi menüde açıp tekrar dene.
-    if (state.sourceBtn) clickOriginal(state.sourceBtn);
+    var courseBtn = findCourseButton(state.course, true);
+    if (courseBtn) clickOriginal(courseBtn);
     setTimeout(function () {
       var retry = findTopicButton(topic.title, true);
       if (retry) clickOriginal(retry);
     }, 350);
   }
-
-  // Sunum: önce ders seçilir, sonra konu düğmesi belirir.
+  function sunumSelectedCourse() {
+    var aside = document.querySelector(".pc-menu aside");
+    if (!aside) return "";
+    var ps = aside.querySelectorAll("p");
+    for (var i = 0; i < ps.length; i++) {
+      var t = ps[i].textContent.replace(/\s+/g, " ").trim();
+      if (t.indexOf("2. Konu seç") === 0) {
+        return t.replace(/^2\. Konu seç\s*·\s*/, "");
+      }
+    }
+    return "";
+  }
   function openSunum(topic) {
-    if (state.sourceBtn) clickOriginal(state.sourceBtn);
     closeCourse();
-    setTimeout(function () {
-      var wanted = topic ? topic.title : "Tüm konular";
+    var wanted = topic ? topic.title : "Tüm konular";
+    function pressTopic() {
       var btn = findTopicButton(wanted, false);
       if (btn) clickOriginal(btn);
-    }, 300);
+    }
+    function pressCourseThenTopic() {
+      var courseBtn = findCourseButton(state.course, false);
+      if (courseBtn) clickOriginal(courseBtn);
+      setTimeout(pressTopic, 300);
+    }
+    var selected = sunumSelectedCourse();
+    if (selected === state.course) { pressTopic(); return; }
+    if (selected) {
+      // Başka ders seçili: önce ders listesine dön.
+      var btns = asideButtons();
+      for (var i = 0; i < btns.length; i++) {
+        if (btns[i].textContent.replace(/\s+/g, " ").trim() === "Derslere dön") {
+          clickOriginal(btns[i]);
+          break;
+        }
+      }
+      setTimeout(pressCourseThenTopic, 200);
+      return;
+    }
+    // Sunum bölümünü aç, dersi seç, konu düğmesi belirince bas.
+    if (state.headerBtn &&
+        state.headerBtn.getAttribute("aria-expanded") !== "true") {
+      clickOriginal(state.headerBtn);
+    }
+    setTimeout(pressCourseThenTopic, 120);
   }
 
-  // Menüde ders düğmesine basışı yakala: akordiyon yerine ızgara aç.
+  // Menü başlığına basışı yakala: alt menü yerine sayfa aç.
   document.addEventListener("click", function (e) {
     if (bypass) return;
     var btn = e.target && e.target.closest ? e.target.closest("button") : null;
     if (!btn || !btn.closest(".pc-menu aside")) return;
     if (btn.closest("#vmhi-menu") || btn.closest("#vm-menu-footer")) return;
     var text = btn.textContent.replace(/\s+/g, " ").trim();
-    if (courseNames().indexOf(text) < 0) return;
-    e.preventDefault();
-    e.stopPropagation();
-    e.stopImmediatePropagation();
-    openCourse(text, btn.hasAttribute("aria-expanded") ? "ders" : "sunum", btn);
+    function stop() {
+      e.preventDefault();
+      e.stopPropagation();
+      e.stopImmediatePropagation();
+    }
+    if (text === "Dersler") { stop(); openCourses("ders", btn); return; }
+    if (text === "Çalışma" || text === "Araçlar") {
+      stop(); openSection(text, btn); return;
+    }
+    if (btn.hasAttribute("aria-expanded") && text.indexOf("Sunum") === 0) {
+      stop(); openCourses("sunum", btn); return;
+    }
+    // Alt menü bir şekilde açıksa ders düğmesi de sayfaya gitsin.
+    if (courseNames().indexOf(text) >= 0) {
+      stop();
+      state.headerBtn = null;
+      openTopics(text);
+      state.mode = btn.hasAttribute("aria-expanded") ? "ders" : "sunum";
+      titleEl.textContent = text;
+      subEl.textContent = topicsOf(text).length + " konu";
+      render("");
+    }
   }, true);
 })();
+
 
 // Mobil düzen: menü ve okuma yazıları telefonda küçülür (PC aynı kalır);
 // ana sayfada arama üstte dengeli durur, "Sınav ekle" ana sayfadan kalkar
@@ -1080,9 +1259,15 @@
     queued = true;
     requestAnimationFrame(function () { queued = false; ensureHome(); });
   }
-  new MutationObserver(queueEnsure).observe(document.body, {
-    childList: true, subtree: true,
-    attributes: true, attributeFilter: ["class"]
+  new MutationObserver(function (records) {
+    for (var i = 0; i < records.length; i++) {
+      if (records[i].target && records[i].target.tagName === "MAIN") {
+        queueEnsure();
+        return;
+      }
+    }
+  }).observe(document.body, {
+    attributes: true, subtree: true, attributeFilter: ["class"]
   });
   setInterval(ensureHome, 500);
   ensureHome();
