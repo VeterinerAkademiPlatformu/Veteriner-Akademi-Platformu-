@@ -1,0 +1,67 @@
+name: Otomatik yapılandır ve yayınla
+
+# Repoya bir şey eklendiğinde (örn. yeni konu JS dosyası):
+# 1. scripts/auto-configure.mjs konuyu ders klasörüne taşır,
+#    gömülü görselleri çıkarır, manifest'i günceller.
+# 2. Değişiklikler otomatik commit edilip push'lanır.
+# 3. Site GitHub Pages'de yayınlanır.
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Depoyu al
+        uses: actions/checkout@v4
+
+      - name: Node kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Konuları otomatik yapılandır
+        run: node scripts/auto-configure.mjs
+
+      - name: Değişiklikleri otomatik commit et
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Commit edilecek değişiklik yok."
+          else
+            git commit -m "Otomatik: konu, görseller ve manifest yapılandırıldı"
+            git push
+          fi
+
+      - name: Yayın klasörünü hazırla
+        run: |
+          mkdir -p _site
+          rsync -a --exclude .git --exclude .github --exclude scripts --exclude _site ./ _site/
+
+      - name: Pages yapılandır
+        uses: actions/configure-pages@v5
+
+      - name: Siteyi yükle
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Yayınla
+        id: deployment
+        uses: actions/deploy-pages@v4
