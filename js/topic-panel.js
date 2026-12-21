@@ -3,7 +3,8 @@
 // Konu Ekle: hazır JS dosyası seçilir; ders, konu, bölümler, görseller,
 // özetler, quiz ve vakalar otomatik işlenip yayınlanır. Yayınla denince
 // konu JS'i GitHub repo'suna otomatik commit edilir; bot görselleri ve
-// manifest'i düzenler. Konu ayrıca anında görünmesi için Firestore'a da
+// manifest'i düzenler. GitHub token Firebase'de yöneticinin özel alanında
+// saklanır. Konu ayrıca anında görünmesi için Firestore'a da
 // kaydedilir ve onaylı bütün kullanıcılara görünür.
 (function () {
   "use strict";
@@ -331,9 +332,42 @@
   var GH_TOKEN_KEY = "vm-github-token";
   var GH_BRANCH_KEY = "vm-github-branch";
 
+  var ghTokenMemory = "";
   function ghToken() {
+    if (ghTokenMemory) return ghTokenMemory;
     try { return (localStorage.getItem(GH_TOKEN_KEY) || "").trim(); }
     catch (e) { return ""; }
+  }
+  function setGhToken(token) {
+    ghTokenMemory = String(token || "").trim();
+    try {
+      if (ghTokenMemory) localStorage.setItem(GH_TOKEN_KEY, ghTokenMemory);
+      else localStorage.removeItem(GH_TOKEN_KEY);
+    } catch (e) {}
+    updateGhStatus();
+    return ghTokenMemory;
+  }
+  function syncGithubToken() {
+    var storage = window.__VM_STORAGE__;
+    if (!storage || !storage.loadGithubToken) {
+      updateGhStatus();
+      return Promise.resolve(ghToken());
+    }
+    return storage.loadGithubToken().then(function (token) {
+      if (token) return setGhToken(token);
+      var local = ghToken();
+      if (local && storage.saveGithubToken) {
+        return storage.saveGithubToken(local).then(function () {
+          updateGhStatus();
+          return local;
+        });
+      }
+      updateGhStatus();
+      return "";
+    }).catch(function () {
+      updateGhStatus();
+      return ghToken();
+    });
   }
   function updateGhStatus() {
     if (!overlay) return;
@@ -447,7 +481,8 @@
         'bot görselleri çıkarıp manifest\'i ve sırayı düzenler. Yeni dersse otomatik açılır.</p>' +
         '<div class="vm-gh-box">' +
           '<div><b>🐙 GitHub otomatik commit</b> <span id="vm-gh-status"></span></div>' +
-          '<p>Token sadece bu tarayıcıda saklanır, siteye veya repo\'ya yazılmaz.</p>' +
+          '<p>Token Firebase\'de sadece senin hesabının okuyabildiği özel alanda saklanır; ' +
+          'başka cihazda giriş yapınca otomatik gelir. Repo\'ya yazılmaz.</p>' +
           '<div class="vm-gh-row">' +
             '<input id="vm-gh-token" type="password" autocomplete="off" ' +
             'placeholder="GitHub token (github_pat_...)">' +
@@ -508,21 +543,38 @@
         showMsg("Önce GitHub token\'ını yapıştır.", false);
         return;
       }
-      try {
-        localStorage.setItem(GH_TOKEN_KEY, token);
-        localStorage.removeItem(GH_BRANCH_KEY);
-      } catch (e) {}
+      setGhToken(token);
+      try { localStorage.removeItem(GH_BRANCH_KEY); } catch (e) {}
       input.value = "";
-      updateGhStatus();
-      showMsg("✅ GitHub bağlandı. Artık Yayınla deyince konu repo\'ya otomatik commit edilir.", true);
+      showMsg("Token Firebase\'e kaydediliyor…", true);
+      var storage = window.__VM_STORAGE__;
+      if (!storage || !storage.saveGithubToken) {
+        showMsg("✅ GitHub bu tarayıcıda bağlandı.", true);
+        return;
+      }
+      storage.saveGithubToken(token).then(function () {
+        updateGhStatus();
+        showMsg("✅ GitHub bağlandı ve token Firebase\'e kaydedildi. " +
+          "Artık Yayınla deyince konu repo\'ya otomatik commit edilir.", true);
+      }).catch(function (err) {
+        showMsg("Token bu tarayıcıda bağlı ama Firebase\'e kaydedilemedi: " +
+          esc(err.message || err), false);
+      });
     });
     overlay.querySelector("#vm-gh-clear").addEventListener("click", function () {
-      try {
-        localStorage.removeItem(GH_TOKEN_KEY);
-        localStorage.removeItem(GH_BRANCH_KEY);
-      } catch (e) {}
-      updateGhStatus();
-      showMsg("GitHub bağlantısı bu tarayıcıdan silindi.", true);
+      setGhToken("");
+      try { localStorage.removeItem(GH_BRANCH_KEY); } catch (e) {}
+      var storage = window.__VM_STORAGE__;
+      if (!storage || !storage.deleteGithubToken) {
+        showMsg("GitHub bağlantısı bu tarayıcıdan silindi.", true);
+        return;
+      }
+      storage.deleteGithubToken().then(function () {
+        showMsg("GitHub token Firebase\'den ve bu tarayıcıdan silindi.", true);
+      }).catch(function (err) {
+        showMsg("Token bu tarayıcıdan silindi ama Firebase\'den silinemedi: " +
+          esc(err.message || err), false);
+      });
     });
     updateGhStatus();
     return overlay;
@@ -602,10 +654,17 @@
   function publish() {
     if (!parsedTopics.length) return;
     if (!ghToken()) {
-      showMsg("🐙 Önce yukarıdan GitHub token\'ını bağla. " +
-        "Token olmadan konu repo\'ya otomatik commit edilemez.", false);
-      var tokenInput = overlay.querySelector("#vm-gh-token");
-      if (tokenInput) tokenInput.focus();
+      showMsg("🐙 GitHub token Firebase\'den alınıyor…", true);
+      syncGithubToken().then(function (token) {
+        if (token) {
+          publish();
+        } else {
+          showMsg("🐙 Önce yukarıdan GitHub token\'ını bağla. " +
+            "Token olmadan konu repo\'ya otomatik commit edilemez.", false);
+          var tokenInput = overlay.querySelector("#vm-gh-token");
+          if (tokenInput) tokenInput.focus();
+        }
+      });
       return;
     }
     var btn = overlay.querySelector("#vm-tp-publish");
@@ -695,6 +754,7 @@
     mountOverlay();
     overlay.classList.add("vm-open");
     overlay.scrollTop = 0;
+    syncGithubToken();
     loadMine();
   }
   function closePanel() {

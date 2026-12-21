@@ -450,6 +450,31 @@
     });
   }
 
+  // GitHub token: sadece giriş yapan yöneticinin kendi özel alanında saklanır.
+  // Firestore kuralları users/{uid}/... alanını yalnızca o kullanıcıya açar.
+  function githubTokenRef() {
+    var m = fb.mods;
+    return m.doc(fb.db, "users", fb.user.uid, "private", "githubToken");
+  }
+  function saveGithubToken(token) {
+    var m = fb.mods;
+    return m.setDoc(githubTokenRef(), {
+      token: String(token || "").trim(),
+      updatedAt: new Date().toISOString()
+    }).then(function () { return true; });
+  }
+  function loadGithubToken() {
+    var m = fb.mods;
+    return m.getDoc(githubTokenRef()).then(function (snap) {
+      if (!snap.exists()) return "";
+      return String((snap.data() || {}).token || "").trim();
+    });
+  }
+  function deleteGithubToken() {
+    var m = fb.mods;
+    return m.deleteDoc(githubTokenRef()).then(function () { return true; });
+  }
+
   window.__VM_STORAGE__ = {
     localMode: false,
     init: init,
@@ -465,6 +490,9 @@
     loadSharedTopics: loadSharedTopics,
     listSharedTopics: listSharedTopics,
     deleteSharedTopic: deleteSharedTopic,
+    saveGithubToken: saveGithubToken,
+    loadGithubToken: loadGithubToken,
+    deleteGithubToken: deleteGithubToken,
     user: function () { return fb ? fb.user : null; }
   };
   window.__VM_KV__ = {
