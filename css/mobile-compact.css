@@ -187,22 +187,9 @@
     line-height: 1.4 !important;
   }
 
-  /* İçindekiler: satırlar sıkışır, tek bakışta daha çok başlık */
-  #konu-not nav[aria-label="İçindekiler"] {
-    margin-top: 12px !important;
-    padding: 11px 12px !important;
-  }
-  #konu-not nav[aria-label="İçindekiler"] h2 { font-size: 16px !important; }
-  #konu-not nav[aria-label="İçindekiler"] ol {
-    margin-top: 6px !important;
-    row-gap: 0 !important;
-  }
-  #konu-not nav[aria-label="İçindekiler"] button {
-    padding: 5px 7px !important;
-    font-size: 13.5px !important;
-    line-height: 1.35 !important;
-    min-height: 32px;
-  }
+  /* İçindekiler telefonda yok: başlıklara sol alttaki
+     simgeden ulaşılıyor, sayfa kalabalık yapmıyor. */
+  #konu-not nav[aria-label="İçindekiler"] { display: none !important; }
 
   /* ---------- Menü çekmecesi ---------- */
   .pc-menu aside { padding: 12px !important; }
@@ -245,4 +232,89 @@
     font-size: 12.5px !important;
   }
   .vmr-topbar, .vmr-bottombar { gap: 5px !important; }
+
+  /* ---------- Bölüm butonları: sadece simge, tek sıra ---------- */
+  #konu-not section[id^="konu-bolum-"] > div:first-of-type {
+    flex-wrap: nowrap !important;
+    gap: 8px !important;
+    margin-top: 8px !important;
+  }
+  #konu-not section[id^="konu-bolum-"] > div:first-of-type > button,
+  #konu-not section[id^="konu-bolum-"] > div:first-of-type > span {
+    width: 38px !important;
+    height: 38px !important;
+    min-height: 38px !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 0 !important;
+    line-height: 1 !important;
+    flex: 0 0 auto;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #konu-not section[id^="konu-bolum-"] > div:first-of-type svg {
+    width: 18px !important;
+    height: 18px !important;
+  }
+  /* 📌 Burada kaldım / burada kaldın işareti */
+  #konu-not section[id^="konu-bolum-"] > div:first-of-type > button[aria-label*="Burada kaldım"]::before,
+  #konu-not section[id^="konu-bolum-"] > div:first-of-type > span::before {
+    content: "📌";
+    font-size: 16px;
+    line-height: 1;
+  }
+  /* İşareti kaldır */
+  #konu-not section[id^="konu-bolum-"] > div:first-of-type > button[class*="text-[#9a3b1e]"]::before {
+    content: "✕";
+    font-size: 15px;
+    font-weight: 800;
+    line-height: 1;
+  }
+  /* Okudum: işaretlenince dolu tik, değilken soluk tik */
+  #konu-not section[id^="konu-bolum-"] > div:first-of-type > button:last-child::before {
+    content: "✓";
+    font-size: 18px;
+    font-weight: 900;
+    line-height: 1;
+    opacity: .4;
+  }
+  #konu-not section[id^="konu-bolum-"] > div:first-of-type > button:last-child[aria-pressed="true"]::before {
+    opacity: 1;
+  }
+
+  /* ---------- Sol alt: Başlıklar simgesi + yukarı ok yan yana ---------- */
+  .vmr-headings-btn {
+    left: 12px !important;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px)) !important;
+    width: 42px !important;
+    height: 42px !important;
+    min-height: 42px !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    font-size: 0 !important;
+    justify-content: center !important;
+  }
+  .vmr-headings-btn svg {
+    width: 19px !important;
+    height: 19px !important;
+  }
+  #vm-top-btn {
+    left: 12px !important;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px)) !important;
+    width: 42px !important;
+    height: 42px !important;
+    font-size: 18px !important;
+    border-width: 1.5px !important;
+  }
+  /* Başlıklar simgesi varken yukarı ok onun sağına geçer, üst üste binmez */
+  body:has(.vmr-headings-btn) #vm-top-btn {
+    left: 62px !important;
+  }
+  /* Cümle seçme çubuğu açıkken ikisi de çubuğun üstüne çıkar */
+  body.vmr-selecting .vmr-headings-btn {
+    bottom: calc(112px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  body.vmr-selecting #vm-top-btn { display: none !important; }
 }
