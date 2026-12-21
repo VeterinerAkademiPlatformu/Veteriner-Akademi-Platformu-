@@ -33,6 +33,59 @@ function walk(dir, out = []) {
   return out;
 }
 
+// Yanlış klasöre yüklenmiş görselleri yerine taşı:
+// konu dosyalarının assets/images/... diye aradığı bir dosya
+// assets/image, images, kök vb. yanlış bir yerdeyse assets/images altına al.
+function fixMisplacedImages() {
+  const targetDir = path.join(root, "assets", "images");
+  const referenced = new Set();
+  const collectRefs = (dir) => {
+    if (!fs.existsSync(dir)) return;
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const p = path.join(dir, entry.name);
+      if (entry.isDirectory()) collectRefs(p);
+      else if (/\.js$/i.test(entry.name)) {
+        const code = fs.readFileSync(p, "utf8");
+        for (const m of code.matchAll(/assets\/images\/([A-Za-z0-9._-]+)/g)) {
+          referenced.add(m[1]);
+        }
+      }
+    }
+  };
+  collectRefs(path.join(root, "topics"));
+  collectRefs(path.join(root, "js"));
+  if (!referenced.size) return;
+
+  const skipDirs = new Set([".git", ".github", "node_modules", "_site"]);
+  const visitedDirs = [];
+  let moved = 0;
+  const scan = (dir) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const p = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        if (skipDirs.has(entry.name)) continue;
+        if (rel(p) === "assets/images") continue;
+        scan(p);
+        visitedDirs.push(p);
+      } else if (referenced.has(entry.name)) {
+        const dest = path.join(targetDir, entry.name);
+        if (path.resolve(p) === path.resolve(dest)) continue;
+        fs.mkdirSync(targetDir, { recursive: true });
+        if (fs.existsSync(dest)) fs.unlinkSync(p);
+        else fs.renameSync(p, dest);
+        moved++;
+      }
+    }
+  };
+  scan(root);
+  for (const dir of visitedDirs) {
+    try {
+      if (fs.existsSync(dir) && fs.readdirSync(dir).length === 0) fs.rmdirSync(dir);
+    } catch {}
+  }
+  if (moved) console.log("Yanlış klasördeki " + moved + " görsel assets/images altına taşındı.");
+}
+
 // Konu dosyasını çalıştırıp içindeki konu nesnesini yakala.
 // Desteklenen biçimler:
 //   window.__VM_REGISTER_TOPIC__({ ... })
@@ -199,6 +252,8 @@ function normalizeTopic(raw, sourceFile) {
     quiz: Array.isArray(raw.quiz) ? raw.quiz : []
   };
 }
+
+fixMisplacedImages();
 
 // ---------- Ana akış ----------
 let manifest = [];
