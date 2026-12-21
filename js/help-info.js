@@ -892,13 +892,33 @@
     var aside = document.querySelector(".pc-menu aside");
     return aside ? Array.prototype.slice.call(aside.querySelectorAll("button")) : [];
   }
-  function buttonTitle(btn) {
+  // Konu düğmesinde başlık, "x defa" rozetiyle aynı dış span'ın içinde;
+  // başlığı düğmedeki herhangi bir span'ın tam metni olarak ara.
+  function buttonHasTitle(btn, title) {
     var spans = btn.querySelectorAll("span");
     for (var i = 0; i < spans.length; i++) {
-      var t = spans[i].textContent.trim();
-      if (t) return t;
+      if (spans[i].textContent.trim() === title) return true;
     }
-    return btn.textContent.trim();
+    return btn.textContent.replace(/\s+/g, " ").trim().indexOf(title) === 0;
+  }
+  function findTopicButton(title, requireDefa) {
+    // Aynı başlıklı konu başka derste de olabilir; önce dersin kendi
+    // kutusunun içinde ara, bulamazsan bütün menüye bak.
+    var scopes = [];
+    if (state.sourceBtn && state.sourceBtn.parentElement) {
+      scopes.push(state.sourceBtn.parentElement);
+    }
+    var aside = document.querySelector(".pc-menu aside");
+    if (aside) scopes.push(aside);
+    for (var s = 0; s < scopes.length; s++) {
+      var btns = scopes[s].querySelectorAll("button");
+      for (var i = 0; i < btns.length; i++) {
+        var hasDefa = btns[i].textContent.indexOf("defa") >= 0;
+        if (requireDefa !== hasDefa) continue;
+        if (buttonHasTitle(btns[i], title)) return btns[i];
+      }
+    }
+    return null;
   }
   function clickOriginal(btn) {
     bypass = true;
@@ -908,19 +928,13 @@
 
   // Dersler: konu düğmeleri akordiyon kapalıyken de DOM'da durur.
   function openDers(topic) {
-    var btn = asideButtons().filter(function (b) {
-      return buttonTitle(b) === topic.title &&
-        b.textContent.indexOf("defa") >= 0;
-    })[0];
+    var btn = findTopicButton(topic.title, true);
     closeCourse();
     if (btn) { clickOriginal(btn); return; }
     // Bulunamazsa dersi menüde açıp tekrar dene.
     if (state.sourceBtn) clickOriginal(state.sourceBtn);
     setTimeout(function () {
-      var retry = asideButtons().filter(function (b) {
-        return buttonTitle(b) === topic.title &&
-          b.textContent.indexOf("defa") >= 0;
-      })[0];
+      var retry = findTopicButton(topic.title, true);
       if (retry) clickOriginal(retry);
     }, 350);
   }
@@ -931,10 +945,7 @@
     closeCourse();
     setTimeout(function () {
       var wanted = topic ? topic.title : "Tüm konular";
-      var btn = asideButtons().filter(function (b) {
-        return buttonTitle(b) === wanted &&
-          b.textContent.indexOf("defa") < 0;
-      })[0];
+      var btn = findTopicButton(wanted, false);
       if (btn) clickOriginal(btn);
     }, 300);
   }
