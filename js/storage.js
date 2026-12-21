@@ -147,9 +147,20 @@
       var appMod = mods[0], authMod = mods[1], fsMod = mods[2];
       var app = appMod.initializeApp(cfg);
       var auth = authMod.getAuth(app);
-      var db = fsMod.getFirestore(app);
-      if (fsMod.enableIndexedDbPersistence) {
-        fsMod.enableIndexedDbPersistence(db).catch(function () {});
+      var db = null;
+      // Kalıcı önbellek şart: görseller ve konular cihazda dursun,
+      // her açılışta Firestore'dan yüzlerce belge istenmesin.
+      try {
+        db = fsMod.initializeFirestore(app, {
+          localCache: fsMod.persistentLocalCache({
+            tabManager: fsMod.persistentMultipleTabManager()
+          })
+        });
+      } catch (e) {
+        db = fsMod.getFirestore(app);
+        if (fsMod.enableIndexedDbPersistence) {
+          fsMod.enableIndexedDbPersistence(db).catch(function () {});
+        }
       }
       fb = {
         auth: auth, db: db, user: null,
@@ -185,6 +196,7 @@
   }
 
   function signOut() {
+    try { localStorage.removeItem("vm-approved"); } catch (e) {}
     if (!fb) return Promise.resolve();
     return fb.mods.signOut(fb.auth);
   }
@@ -203,19 +215,28 @@
     function safeGet(ref) {
       return m.getDoc(ref).catch(function () { return null; });
     }
+    // Dört belge de aynı anda istenir; sırayla beklemek açılışı uzatır.
     // config/bootstrap okunamıyorsa kurallar güncellenmemiş demektir;
     // hatayı yukarı fırlat ki ekranda anlaşılır mesaj gösterilsin.
-    return m.getDoc(m.doc(fb.db, "config", "bootstrap")).then(function (bootSnap) {
-      return Promise.all([
-        safeGet(m.doc(fb.db, "admins", user.uid)),
-        safeGet(m.doc(fb.db, "approvedUsers", user.uid)),
-        safeGet(m.doc(fb.db, "accessRequests", user.uid))
-      ]).then(function (snaps) {
+    return Promise.all([
+      m.getDoc(m.doc(fb.db, "config", "bootstrap")),
+      safeGet(m.doc(fb.db, "admins", user.uid)),
+      safeGet(m.doc(fb.db, "approvedUsers", user.uid)),
+      safeGet(m.doc(fb.db, "accessRequests", user.uid))
+    ]).then(function (all) {
+      var bootSnap = all[0];
+      var snaps = [all[1], all[2], all[3]];
+      return Promise.resolve().then(function () {
         var bootstrap = bootSnap.exists() ? bootSnap.data() : null;
         var needsSetup = !bootstrap;
         var isAdmin = !!((bootstrap && bootstrap.adminUid === user.uid) ||
           (snaps[0] && snaps[0].exists()));
         var approved = isAdmin || !!(snaps[1] && snaps[1].exists());
+        // Bir sonraki açılışta bekleme ekranı küçücük olsun diye işaretle.
+        try {
+          if (approved) localStorage.setItem("vm-approved", user.uid);
+          else localStorage.removeItem("vm-approved");
+        } catch (e) {}
         var request = snaps[2] && snaps[2].exists() ? snaps[2].data() : null;
         var access = {
           user: user,
@@ -400,6 +421,66 @@
     }).then(function () { return clone; });
   }
 
+  // Görsel gelmezse logo koyma; ne olduğu belli bir yer tutucu koy.
+  var MISSING_IMG = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(
+    "<svg xmlns='http://www.w3.org/2000/svg' width='640' height='420'>" +
+    "<!--vm-missing--><rect width='640' height='420' fill='#f3ead2'/>" +
+    "<text x='320' y='200' font-family='sans-serif' font-size='30' " +
+    "font-weight='700' fill='#123c2e' text-anchor='middle'>Görsel yüklenemedi</text>" +
+    "<text x='320' y='245' font-family='sans-serif' font-size='22' " +
+    "fill='#5b6b60' text-anchor='middle'>Bağlantı gelince kendiliğinden gelecek</text></svg>");
+
+  function fetchImageDoc(id, tries) {
+    var m = fb.mods;
+    return m.getDoc(m.doc(fb.db, "sharedTopicImages", id))
+      .then(function (snap) {
+        return snap.exists() ? (snap.data().dataUrl || null) : null;
+      })
+      .catch(function () {
+        if (tries > 0) {
+          return new Promise(function (r) { setTimeout(r, 900); })
+            .then(function () { return fetchImageDoc(id, tries - 1); });
+        }
+        return null;
+      });
+  }
+
+  // Eksik görselleri arka planda tekrar iste; gelince ekrandakileri de düzelt.
+  function retryMissingImages(missing) {
+    // missing: [{id, im}]  im: konu içindeki görsel nesnesi
+    if (!missing.length) return;
+    var rounds = 0;
+    function round() {
+      rounds++;
+      var still = [];
+      var chain = Promise.resolve();
+      missing.forEach(function (item) {
+        chain = chain.then(function () {
+          return fetchImageDoc(item.id, 0).then(function (dataUrl) {
+            if (!dataUrl) { still.push(item); return; }
+            item.im.src = dataUrl;
+            var caption = item.im.caption || item.im.id || "";
+            document.querySelectorAll("img").forEach(function (img) {
+              var lazy = img.getAttribute("data-vm-src") || "";
+              if ((img.src && img.src.indexOf("vm-missing") >= 0) ||
+                  lazy.indexOf("vm-missing") >= 0) {
+                if (!caption || img.alt === caption) {
+                  img.removeAttribute("data-vm-src");
+                  img.src = dataUrl;
+                }
+              }
+            });
+          });
+        });
+      });
+      chain.then(function () {
+        missing = still;
+        if (missing.length && rounds < 6) setTimeout(round, 15000);
+      });
+    }
+    setTimeout(round, 4000);
+  }
+
   function loadSharedTopics() {
     var m = fb.mods;
     return m.getDocs(m.collection(fb.db, "sharedTopics")).then(function (snap) {
@@ -408,7 +489,7 @@
           return String(a.createdAt || "").localeCompare(String(b.createdAt || ""));
         });
       var topics = [];
-      var imageIds = [];
+      var wanted = {}; // id -> [görsel nesneleri]
       docs.forEach(function (data) {
         var topic = null;
         try { topic = JSON.parse(data.topicJson || "null"); } catch (e) {}
@@ -418,30 +499,58 @@
           (topic.images[heading] || []).forEach(function (im) {
             if (im && typeof im.src === "string" &&
                 im.src.indexOf("firestore-image:") === 0) {
-              imageIds.push(im.src.slice("firestore-image:".length));
+              var id = im.src.slice("firestore-image:".length);
+              (wanted[id] = wanted[id] || []).push(im);
             }
           });
         });
       });
-      if (!imageIds.length) return topics;
-      return Promise.all(imageIds.map(function (id) {
-        return m.getDoc(m.doc(fb.db, "sharedTopicImages", id))
-          .then(function (s) { return [id, s.exists() ? s.data().dataUrl : null]; })
-          .catch(function () { return [id, null]; });
-      })).then(function (pairs) {
-        var byId = {};
-        pairs.forEach(function (p) { byId[p[0]] = p[1]; });
-        topics.forEach(function (topic) {
-          Object.keys(topic.images || {}).forEach(function (heading) {
-            (topic.images[heading] || []).forEach(function (im) {
-              if (im && typeof im.src === "string" &&
-                  im.src.indexOf("firestore-image:") === 0) {
-                im.src = byId[im.src.slice("firestore-image:".length)] || "assets/icon.svg";
+      var ids = Object.keys(wanted);
+      if (!ids.length) return topics;
+
+      // 1) Önce cihaz önbelleği: daha önce gelmiş görsel tekrar istenmez.
+      var fromCache = Promise.resolve({});
+      if (m.getDocsFromCache) {
+        fromCache = m.getDocsFromCache(m.collection(fb.db, "sharedTopicImages"))
+          .then(function (csnap) {
+            var byId = {};
+            csnap.docs.forEach(function (d) {
+              var v = (d.data() || {}).dataUrl;
+              if (v) byId[d.id] = v;
+            });
+            return byId;
+          })
+          .catch(function () { return {}; });
+      }
+      return fromCache.then(function (byId) {
+        // 2) Önbellekte olmayanlar sunucudan; hepsi birden değil,
+        //    altışarlı gruplar hâlinde ve bir kez tekrar denemeyle.
+        var missingIds = ids.filter(function (id) { return !byId[id]; });
+        var i = 0;
+        function nextBatch() {
+          if (i >= missingIds.length) return Promise.resolve();
+          var slice = missingIds.slice(i, i + 6);
+          i += slice.length;
+          return Promise.all(slice.map(function (id) {
+            return fetchImageDoc(id, 1).then(function (dataUrl) {
+              if (dataUrl) byId[id] = dataUrl;
+            });
+          })).then(nextBatch);
+        }
+        return nextBatch().then(function () {
+          var missing = [];
+          ids.forEach(function (id) {
+            wanted[id].forEach(function (im) {
+              if (byId[id]) im.src = byId[id];
+              else {
+                im.src = MISSING_IMG;
+                missing.push({ id: id, im: im });
               }
             });
           });
+          retryMissingImages(missing);
+          return topics;
         });
-        return topics;
       });
     });
   }
