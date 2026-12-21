@@ -1471,3 +1471,222 @@
   ].join("\n");
   document.head.appendChild(style);
 })();
+
+
+// Yenileyince kaldığın sayfada kal: bulunulan sayfa sekme
+// oturumunda saklanır; yenilemede uygulama açılınca o sayfa
+// arka planda geri açılır, giriş/ana sayfa görünmez. Sekme
+// kapatılınca kayıt silinir, site ana sayfadan açılır.
+(function () {
+  "use strict";
+  if (window.__VM_RESTORE_PAGE__) return;
+  window.__VM_RESTORE_PAGE__ = true;
+
+  var KEY = "vm-last-page";
+  var saved = null;
+  try { saved = JSON.parse(sessionStorage.getItem(KEY) || "null"); }
+  catch (e) { saved = null; }
+  var restoring = !!(saved && saved.kind && saved.kind !== "home");
+  var restoreDeadline = Date.now() + 9000;
+  var cover = null;
+
+  function clean(s) {
+    return String(s || "").replace(/\s+/g, " ").trim();
+  }
+  function save(entry) {
+    try {
+      if (!entry || entry.kind === "home") sessionStorage.removeItem(KEY);
+      else sessionStorage.setItem(KEY, JSON.stringify(entry));
+    } catch (e) {}
+  }
+  function topicByTitle(title) {
+    var topics = window.__VM_TOPICS__ || [];
+    for (var i = 0; i < topics.length; i++) {
+      if (topics[i] && topics[i].title === title) return topics[i];
+    }
+    return null;
+  }
+
+  function showCover() {
+    if (cover || !document.body) return;
+    cover = document.createElement("div");
+    cover.id = "vmhi-restore-cover";
+    cover.style.cssText = "position:fixed;inset:0;z-index:9995;" +
+      "background:#123c2e;color:#fff8ea;display:flex;" +
+      "align-items:center;justify-content:center;font-weight:800;" +
+      "font-size:17px;font-family:inherit";
+    cover.textContent = "Kaldığın yer açılıyor…";
+    document.body.appendChild(cover);
+  }
+  function hideCover() {
+    if (cover && cover.parentNode) cover.parentNode.removeChild(cover);
+    cover = null;
+  }
+  if (restoring) showCover();
+
+  function detect() {
+    var list = document.querySelector("#vmhi-course.vmhi-course-open");
+    if (list) {
+      var titleEl = list.querySelector(".vmhi-course-titles h2");
+      var subEl = list.querySelector(".vmhi-course-titles p");
+      var title = titleEl ? clean(titleEl.textContent) : "";
+      if (!title) return null;
+      return { kind: "list", title: title,
+        mode: subEl && subEl.textContent.indexOf("sunum") >= 0
+          ? "sunum" : "ders" };
+    }
+    var main = document.querySelector("main");
+    if (!main) return null;
+    if (document.querySelector("[data-pres-slide-area]")) {
+      var spans = main.querySelectorAll("span, h1, h2");
+      for (var i = 0; i < spans.length; i++) {
+        var topic = topicByTitle(clean(spans[i].textContent));
+        if (topic) {
+          return { kind: "sunum", title: topic.title, course: topic.course };
+        }
+      }
+      return null;
+    }
+    var note = main.querySelector("#konu-not");
+    if (note) {
+      var h1 = note.querySelector("h1");
+      var title2 = h1 ? clean(h1.textContent) : "";
+      if (!title2) return null;
+      var found = topicByTitle(title2);
+      return { kind: "topic", title: title2,
+        course: found ? found.course : "",
+        y: Math.round(window.scrollY || 0) };
+    }
+    var head = main.querySelector("h1");
+    var headText = head ? clean(head.textContent) : "";
+    if (!headText || headText === "Ne arıyorsun?") return { kind: "home" };
+    return { kind: "screen", title: headText };
+  }
+
+  function asideButton(label) {
+    var aside = document.querySelector(".pc-menu aside");
+    if (!aside) return null;
+    var btns = aside.querySelectorAll("button");
+    var starts = null;
+    for (var i = 0; i < btns.length; i++) {
+      var text = clean(btns[i].textContent);
+      if (text === label) return btns[i];
+      var spans = btns[i].querySelectorAll("span");
+      if (spans.length && clean(spans[0].textContent) === label) {
+        return btns[i];
+      }
+      if (!starts && text.indexOf(label) === 0) starts = btns[i];
+    }
+    return starts;
+  }
+  function rowButton(title) {
+    var rows = document.querySelectorAll("#vmhi-course .vmhi-row-card");
+    for (var i = 0; i < rows.length; i++) {
+      var el = rows[i].querySelector(".vmhi-row-title");
+      if (el && clean(el.textContent) === title) return rows[i];
+    }
+    return null;
+  }
+  function waitFor(fn, timeout) {
+    return new Promise(function (resolve) {
+      var started = Date.now();
+      (function poll() {
+        var value = null;
+        try { value = fn(); } catch (e) {}
+        if (value) { resolve(value); return; }
+        if (Date.now() - started > timeout) { resolve(null); return; }
+        setTimeout(poll, 150);
+      })();
+    });
+  }
+  function clickRow(title) {
+    return waitFor(function () { return rowButton(title); }, 3000)
+      .then(function (btn) { if (btn) btn.click(); return !!btn; });
+  }
+  function openList(headerLabel, course, topicTitle) {
+    var header = asideButton(headerLabel);
+    if (!header) return Promise.resolve(false);
+    header.click();
+    var chain = Promise.resolve(true);
+    if (course) {
+      chain = chain.then(function () { return clickRow(course); });
+    }
+    if (topicTitle) {
+      chain = chain.then(function () { return clickRow(topicTitle); });
+    }
+    return chain;
+  }
+
+  function restore() {
+    if (!saved) return Promise.resolve(false);
+    if (saved.kind === "list") {
+      if (["Dersler", "Sunum", "Çalışma", "Araçlar"].indexOf(saved.title) >= 0) {
+        return openList(saved.title, "", "");
+      }
+      return openList(saved.mode === "sunum" ? "Sunum" : "Dersler",
+        saved.title, "");
+    }
+    if (saved.kind === "topic") {
+      return openList("Dersler", saved.course, saved.title)
+        .then(function (ok) {
+          if (ok && saved.y) {
+            setTimeout(function () { window.scrollTo(0, saved.y); }, 700);
+          }
+          return ok;
+        });
+    }
+    if (saved.kind === "sunum") {
+      return openList("Sunum", saved.course, saved.title);
+    }
+    if (saved.kind === "screen") {
+      var btn = asideButton(saved.title.replace(/\?$/, ""));
+      if (btn) { btn.click(); return Promise.resolve(true); }
+      return Promise.resolve(false);
+    }
+    return Promise.resolve(false);
+  }
+
+  function reached() {
+    var now = detect();
+    if (!now || !saved) return false;
+    if (now.kind !== saved.kind) {
+      // Sunum yerine konu notu açıldıysa da kabul et.
+      if (!(saved.kind === "sunum" && now.kind === "topic" &&
+            now.title === saved.title)) return false;
+    }
+    return now.title === saved.title;
+  }
+
+  var restoreStarted = false;
+  setInterval(function () {
+    if (restoring) {
+      if (Date.now() > restoreDeadline) {
+        restoring = false;
+        hideCover();
+        return;
+      }
+      if (restoreStarted) {
+        if (reached()) { restoring = false; hideCover(); }
+        return;
+      }
+      // Uygulama açıldı mı? Ana ekran başlığı belirdiyse başla.
+      var main = document.querySelector("main");
+      var boot = document.getElementById("vm-boot");
+      var bootGone = !boot || boot.style.display === "none";
+      if (main && bootGone && asideButton("Dersler")) {
+        restoreStarted = true;
+        restore().then(function () {
+          setTimeout(function () {
+            if (restoring && reached()) {
+              restoring = false;
+              hideCover();
+            }
+          }, 600);
+        });
+      }
+      return;
+    }
+    var entry = detect();
+    if (entry) save(entry);
+  }, 700);
+})();
