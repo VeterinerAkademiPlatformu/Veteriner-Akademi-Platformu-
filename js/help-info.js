@@ -768,7 +768,12 @@
     /* Alt menü kapları sol menüde hiç görünmez; listeler sayfa
        olarak açılır. Kaplar DOM'da durur, içindeki asıl düğmeler
        programla tıklanmaya devam eder. */
-    ".pc-menu aside button[aria-expanded] + div{display:none !important}",
+    /* Yalnızca alt menü kapları: ızgara kapları ve Sunum listesi.
+       Sunum kapalıyken sonraki kutu Dersler bölümüdür, o gizlenmez. */
+    ".pc-menu aside button[aria-expanded] + div[class*=\'grid-rows-\']{",
+    "  display:none !important}",
+    ".pc-menu aside button[aria-expanded] + div.fade-in{",
+    "  display:none !important}",
     "#vmhi-course{position:fixed;inset:0;z-index:45;display:none;overflow-y:auto;",
     "  background:linear-gradient(165deg,var(--cream,#fff8ea),var(--surface,#fffdf7) 55%)}",
     "#vmhi-course.vmhi-course-open{display:block}",
