@@ -317,4 +317,199 @@
     bottom: calc(112px + env(safe-area-inset-bottom, 0px)) !important;
   }
   body.vmr-selecting #vm-top-btn { display: none !important; }
+
+  /* ---------- İkinci küçültme: simgeler, sunum, sesli okuma ---------- */
+
+  /* Bölüm simgeleri daha da küçük */
+  #konu-not section[id^="konu-bolum-"] > div:first-of-type {
+    gap: 6px !important;
+    margin-top: 6px !important;
+  }
+  #konu-not section[id^="konu-bolum-"] > div:first-of-type > button,
+  #konu-not section[id^="konu-bolum-"] > div:first-of-type > span {
+    width: 30px !important;
+    height: 30px !important;
+    min-height: 30px !important;
+  }
+  #konu-not section[id^="konu-bolum-"] > div:first-of-type svg {
+    width: 15px !important;
+    height: 15px !important;
+  }
+  #konu-not section[id^="konu-bolum-"] > div:first-of-type > button[aria-label*="Burada kaldım"]::before,
+  #konu-not section[id^="konu-bolum-"] > div:first-of-type > span::before {
+    font-size: 13px;
+  }
+  #konu-not section[id^="konu-bolum-"] > div:first-of-type > button:last-child::before {
+    font-size: 15px;
+  }
+
+  /* Sunum üst düğmeleri: yazı yok, sadece simge */
+  .vmr-top-btn {
+    width: 34px !important;
+    height: 34px !important;
+    min-height: 34px !important;
+    padding: 0 !important;
+    justify-content: center !important;
+    font-size: 0 !important;
+    gap: 0 !important;
+  }
+  .vmr-top-btn *, .vmr-top-btn span { font-size: 0 !important; }
+  .vmr-top-btn svg { width: 16px !important; height: 16px !important; }
+  .vmr-topbar { gap: 5px !important; min-height: 34px !important; }
+  .vmr-top-title { font-size: 11px !important; }
+  .vmr-bottom-btn {
+    height: 32px !important;
+    min-height: 32px !important;
+    padding: 0 11px !important;
+    font-size: 12px !important;
+  }
+  .vmr-bottom-btn svg { width: 14px !important; height: 14px !important; }
+
+  /* Slayt içindeki Burada kaldım / Sesli oku: küçük simge dairesi */
+  .vmr-card > div[class*="text-[13px]"] {
+    gap: 6px !important;
+    margin-top: 6px !important;
+    align-items: center !important;
+  }
+  .vmr-card > div[class*="text-[13px]"] > span {
+    padding: 3px 8px !important;
+    font-size: 11px !important;
+  }
+  .vmr-card > div[class*="text-[13px]"] > button {
+    width: 30px !important;
+    height: 30px !important;
+    min-height: 30px !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 0 !important;
+    gap: 0 !important;
+  }
+  .vmr-card > div[class*="text-[13px]"] > button svg {
+    width: 15px !important;
+    height: 15px !important;
+  }
+  .vmr-card > div[class*="text-[13px]"] > button[aria-label*="Burada kaldım"]::before {
+    content: "📌";
+    font-size: 13px;
+    line-height: 1;
+  }
+
+  /* Sesli okuma + kaç defa çalıştın: ince şerit */
+  #konu-not div[class~="mt-4"][class~="flex"][class~="rounded-2xl"] {
+    margin-top: 8px !important;
+    padding: 8px 10px !important;
+    gap: 6px !important;
+    border-radius: 14px !important;
+  }
+  /* Sesli okuma satırı */
+  #konu-not div[class~="mt-4"][class~="rounded-2xl"] > span:first-child {
+    font-size: 12.5px !important;
+  }
+  #konu-not div[class~="mt-4"][class~="rounded-2xl"] .vm-btn {
+    padding: 5px 10px !important;
+    font-size: 12px !important;
+    min-height: 28px !important;
+  }
+  #konu-not div[class~="mt-4"][class~="rounded-2xl"] > span[class~="text-sm"] {
+    font-size: 11.5px !important;
+  }
+  #konu-not div[class~="mt-4"][class~="rounded-2xl"] > button[class~="rounded-full"] {
+    padding: 3px 8px !important;
+    font-size: 11.5px !important;
+    min-height: 26px !important;
+  }
+  /* "Okunan bölüm kendiliğinden ekrana gelir" notu telefonda yok */
+  #konu-not div[class~="mt-4"][class~="rounded-2xl"] > span:last-child[class~="text-sm"] {
+    display: none !important;
+  }
+  /* Kaç defa çalıştın satırı */
+  #konu-not div[class~="mt-4"][class~="rounded-2xl"] p.font-display {
+    font-size: 14.5px !important;
+    line-height: 1.25 !important;
+  }
+  #konu-not div[class~="mt-4"][class~="rounded-2xl"] p[class~="text-sm"] {
+    font-size: 11.5px !important;
+    margin-top: 0 !important;
+  }
+  #konu-not div[class~="mt-4"][class~="rounded-2xl"] > button[class~="bg-[var(--primary)]"] {
+    padding: 6px 11px !important;
+    font-size: 12.5px !important;
+    gap: 5px !important;
+    min-height: 30px !important;
+  }
+  #konu-not div[class~="mt-4"][class~="rounded-2xl"] > button svg {
+    width: 14px !important;
+    height: 14px !important;
+  }
+
+  /* Tam ekran / Cümle seç hapları da incelir */
+  .vmr-reading-enter {
+    min-height: 30px !important;
+    padding: 5px 9px !important;
+    font-size: 12px !important;
+  }
+  .vmr-sentence-btn {
+    padding: 6px 10px !important;
+    font-size: 12px !important;
+  }
+  .vmr-sentence-btn svg { width: 14px !important; height: 14px !important; }
+
+  /* ---------- Başlıklar: eski hâli, krem hap ---------- */
+  .vmr-headings-btn {
+    left: 12px !important;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px)) !important;
+    width: auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    padding: 8px 13px !important;
+    border-radius: 999px !important;
+    border: 1px solid var(--line, #ddd2bd) !important;
+    background: var(--cream, #fff8ea) !important;
+    color: var(--primary-dark, #123c2e) !important;
+    font-size: 13px !important;
+    font-weight: 800 !important;
+    line-height: 1.2 !important;
+    gap: 6px !important;
+    justify-content: center !important;
+    box-shadow: 0 10px 26px rgba(18,60,46,.28) !important;
+  }
+  .vmr-headings-btn svg {
+    width: 16px !important;
+    height: 16px !important;
+  }
+  /* Yukarı ok, Başlıklar hapının sağında küçük daire */
+  #vm-top-btn {
+    width: 36px !important;
+    height: 36px !important;
+    font-size: 16px !important;
+  }
+  body:has(.vmr-headings-btn) #vm-top-btn {
+    left: 134px !important;
+  }
+
+  /* İşaretliyken: 📌 dairesi + ✕ dairesi */
+  .vmr-card > div[class*="text-[13px]"] > span[class~="bg-[var(--accent)]"] {
+    width: 30px !important;
+    height: 30px !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 0 !important;
+  }
+  .vmr-card > div[class*="text-[13px]"] > span[class~="bg-[var(--accent)]"]::before {
+    content: "📌";
+    font-size: 13px;
+    line-height: 1;
+  }
+  .vmr-card > div[class*="text-[13px]"] > button[class*="text-[#9a3b1e]"]::before {
+    content: "✕";
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1;
+  }
 }
