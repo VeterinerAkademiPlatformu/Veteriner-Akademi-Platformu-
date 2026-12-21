@@ -44,7 +44,7 @@
   function loadScript(src) {
     return new Promise(function (resolve, reject) {
       var s = document.createElement("script");
-      s.src = src + (src.indexOf("?") < 0 ? "?v=va5" : "");
+      s.src = src + (src.indexOf("?") < 0 ? "?v=va6" : "");
       s.async = false;
       s.onload = resolve;
       s.onerror = function () { reject(new Error(src + " yüklenemedi")); };
@@ -136,7 +136,7 @@
     setStatus("Konular yükleniyor…");
     return window.__VM_STORAGE__.pullLocalStorageSync()
       .then(function () {
-        return fetch("topics/manifest.json?v=va5").then(function (r) {
+        return fetch("topics/manifest.json?v=va6").then(function (r) {
           if (!r.ok) throw new Error("topics/manifest.json bulunamadı");
           return r.json();
         });
@@ -195,7 +195,7 @@
         if (!topics.length) throw new Error("Hiç konu yüklenemedi");
         buildGlobals();
         setStatus("Uygulama açılıyor…");
-        return import("./app.js?v=va5");
+        return import("./app.js?v=va6");
       })
       .then(function () {
         setLoading(false);
