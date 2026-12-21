@@ -1,11 +1,81 @@
 rules_version = '2';
 
-// Her kullanıcı yalnızca kendi verisini okuyup yazabilir.
+// Veteriner Akademi erişim kuralları.
 // Firebase Console > Firestore Database > Kurallar sekmesine yapıştırıp yayınla.
+//
+// - Misafir girişi yok: her şey giriş ister.
+// - İlk kurulumda yönetici kendini config/bootstrap ile tanımlar (bir kez).
+// - Sonra sadece yönetici tarafından onaylanmış kullanıcılar içeri girebilir.
+// - Konu ekleme/silme ve kullanıcı onaylama sadece yöneticide.
+
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+    function bootstrapPath() {
+      return /databases/$(database)/documents/config/bootstrap;
+    }
+    function isAdmin() {
+      return signedIn() && (
+        (exists(bootstrapPath()) &&
+          get(bootstrapPath()).data.adminUid == request.auth.uid) ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+    function isApproved() {
+      return isAdmin() ||
+        (signedIn() &&
+          exists(/databases/$(database)/documents/approvedUsers/$(request.auth.uid)));
+    }
+
+    // İlk kurulum kaydı: yoksa giriş yapan kişi kendini yönetici yapabilir.
+    // Bir kez oluşturulduktan sonra sadece yönetici değiştirebilir.
+    match /config/bootstrap {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && !exists(bootstrapPath())
+        && request.resource.data.adminUid == request.auth.uid;
+      allow update, delete: if isAdmin();
+    }
+
+    match /admins/{userId} {
+      allow read: if signedIn() && (request.auth.uid == userId || isAdmin());
+      allow write: if isAdmin();
+    }
+
+    match /approvedUsers/{userId} {
+      allow read: if signedIn() && (request.auth.uid == userId || isAdmin());
+      allow write: if isAdmin();
+    }
+
+    // Onay isteği: kullanıcı kendi isteğini oluşturur, yönetici onaylar/reddeder.
+    match /accessRequests/{userId} {
+      allow read: if signedIn() && (request.auth.uid == userId || isAdmin());
+      allow create: if signedIn()
+        && request.auth.uid == userId
+        && request.resource.data.status == 'pending';
+      allow update: if isAdmin()
+        || (signedIn() && request.auth.uid == userId
+            && request.resource.data.status == 'pending');
+      allow delete: if isAdmin()
+        || (signedIn() && request.auth.uid == userId);
+    }
+
+    // Kullanıcının kendi ilerlemesi/notları: sadece onaylıysa.
     match /users/{userId}/{document=**} {
-      allow read, write: if request.auth != null && request.auth.uid == userId;
+      allow read, write: if isApproved() && request.auth.uid == userId;
+    }
+
+    // Site içi Konu Ekle ile yayınlanan konular ve görselleri.
+    match /sharedTopics/{topicId} {
+      allow read: if isApproved();
+      allow write: if isAdmin();
+    }
+    match /sharedTopicImages/{imageId} {
+      allow read: if isApproved();
+      allow write: if isAdmin();
     }
   }
 }
