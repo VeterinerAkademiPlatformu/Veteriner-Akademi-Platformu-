@@ -13,20 +13,31 @@ Google ile giriş yapılır, ilerleme Firestore'da hesabına kaydedilir.
 4. Firebase Console > Firestore Database > Kurallar sekmesine
    `firestore.rules` içeriğini yapıştırıp yayınla.
 
-## Yeni konu ekleme
+## Yeni konu ekleme (tam otomatik)
 
-1. `topics/` altında ders klasörüne yeni bir dosya oluştur
-   (örn. `topics/fizyoloji/hucre.js`). Şablon: `topics/_ornek-konu.txt`.
-2. Dosya yolunu `topics/manifest.json` listesine ekle.
-3. Görselleri `assets/images/` altına koy, konu dosyasında
-   `"src": "assets/images/dosya.webp"` diye göster.
-4. Push et, site kendiliğinden güncellenir.
+1. Ders notunu asistana at, hazır konu **JS dosyasını** al
+   (görseller dosyanın içine gömülü gelir).
+2. GitHub deposunda **Add file > Upload files** ile JS dosyasını
+   deponun köküne at ve **Commit changes** de. Klasör seçmene,
+   manifest'e satır eklemene, görsel ayırmana gerek yok.
+3. Gerisi kendiliğinden olur: GitHub Actions dosyayı bulur,
+   `topics/<ders>/` klasörüne taşır, gömülü görselleri
+   `assets/images/` altına çıkarır, `topics/manifest.json`
+   listesine ekler, bu değişiklikleri **otomatik commit eder**
+   ve siteyi yayınlar. Birkaç dakika içinde konu, dersinin
+   altında sitede görünür.
+
+Aynı konuyu güncellemek istersen aynı `id` ile yeni JS atman
+yeterli; eskisinin üzerine yazılır.
 
 Konu dosyası alanları: `id` (benzersiz, küçük harf), `course` (ders adı),
 `title`, `author`, `authorSub`, `intro`, `source`,
 `sections` (her bölüm: [başlık, özet, tam metin, anahtar kelimeler]),
-`images` (bölüm başlığına göre görsel listesi), `callouts`,
-`keywords`, `cases` (vaka modu), `quiz` (quiz modu).
+`images` (bölüm başlığına göre görsel listesi; `src` gömülü
+`data:image/...;base64,...` olabilir, otomatik dosyaya çıkarılır),
+`callouts`, `keywords`, `cases` (vaka modu), `quiz` (quiz modu).
+Eksik alanlar (özet, anahtar kelime, tanıtım vb.) otomatik doldurulur.
+Şablon: `topics/_ornek-konu.txt`.
 
 ## Klasörler
 
@@ -39,6 +50,8 @@ Konu dosyası alanları: `id` (benzersiz, küçük harf), `course` (ders adı),
 - `js/firebase-config.js` — Firebase web yapılandırması
 - `topics/` — ders ve konu dosyaları
 - `assets/images/` — görseller
+- `scripts/auto-configure.mjs` — eklenen konu JS'ini otomatik yapılandırır
+- `.github/workflows/pages.yml` — otomatik yapılandırma + commit + yayın
 
 ## Yerel test
 
