@@ -22,7 +22,7 @@
       "border-radius:16px;padding:10px 14px;font-weight:800;cursor:pointer;font:inherit;" +
       "margin-bottom:8px;transition:transform .12s}",
     ".vm-mf-btn:active{transform:scale(.97)}",
-    "#vm-mf-add{background:var(--accent);border:2px solid var(--accent);color:#2b1d05}",
+    "#vm-mf-add,#vm-mf-upload{background:var(--accent);border:2px solid var(--accent);color:#2b1d05}",
     "#vm-mf-approvals,#vm-mf-users{background:var(--cream);border:1.5px solid var(--line);color:var(--primary-dark)}",
     ".vm-user-avatar{width:38px;height:38px;border-radius:999px;object-fit:cover;flex-shrink:0}",
     ".vm-user-initial{display:flex;align-items:center;justify-content:center;background:var(--primary);color:#fff8ea;font-weight:800;font-size:16px}",
@@ -80,7 +80,24 @@
       "padding:10px 16px;font:inherit;background:var(--surface);color:var(--ink)}",
     "#vm-gh-status{font-weight:800;font-size:13px}",
     ".vm-gh-ok{color:var(--primary)}",
-    ".vm-gh-no{color:#9a3b1e}"
+    ".vm-gh-no{color:#9a3b1e}",
+    ".vm-mf-row{display:flex;gap:8px}",
+    ".vm-mf-row .vm-mf-btn{flex:1;width:auto}",
+    ".vm-up-drop{display:block;border:2px dashed var(--accent);" +
+      "border-radius:20px;background:var(--cream);padding:26px 18px;" +
+      "text-align:center;cursor:pointer;line-height:1.55}",
+    ".vm-up-drop strong{color:var(--primary-dark);font-size:17px}",
+    ".vm-up-row{display:flex;gap:8px;align-items:center;" +
+      "border:1.5px solid var(--line);border-radius:14px;" +
+      "background:var(--cream);padding:9px 11px;margin-top:8px}",
+    ".vm-up-path{flex:1;min-width:0;border:0;background:transparent;" +
+      "color:var(--ink);font:inherit;font-weight:700;font-size:14px;" +
+      "outline:none}",
+    ".vm-up-size{color:var(--muted);font-size:12.5px;font-weight:700;" +
+      "white-space:nowrap}",
+    ".vm-up-status{font-size:13px;font-weight:800;white-space:nowrap}",
+    ".vm-up-remove{border:0;background:transparent;color:var(--muted);" +
+      "font-size:16px;font-weight:900;cursor:pointer;padding:2px 4px}"
   ].join("\n");
   document.head.appendChild(style);
 
@@ -993,11 +1010,321 @@
     badgeEl.style.display = count > 0 ? "inline-block" : "none";
   }
 
+
+  // ---------- Dosya Yükle (yalnızca admin) ----------
+  // Asistanın gönderdiği zip ya da tek dosyalar seçilir; zip
+  // tarayıcıda açılır, her dosya içindeki yoluyla GitHub'a commit
+  // edilir. Tek dosyada yol tahmin edilir, elle düzeltilebilir.
+  var uploadOverlay = null;
+  var uploadEntries = [];
+
+  function bytesBase64(bytes) {
+    var bin = "";
+    var chunk = 0x8000;
+    for (var i = 0; i < bytes.length; i += chunk) {
+      bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+    }
+    return btoa(bin);
+  }
+
+  function ghCommitBytes(path, bytes, message) {
+    return ghBranch().then(function (branch) {
+      var apiPath = "/repos/" + GH_OWNER + "/" + GH_REPO + "/contents/" +
+        path.split("/").map(encodeURIComponent).join("/");
+      function getSha() {
+        return ghFetch(apiPath + "?ref=" + encodeURIComponent(branch))
+          .then(function (data) { return data && data.sha ? data.sha : null; })
+          .catch(function (err) {
+            if (err.status === 404) return null;
+            throw err;
+          });
+      }
+      function put(sha) {
+        var body = { message: message, content: bytesBase64(bytes), branch: branch };
+        if (sha) body.sha = sha;
+        return ghFetch(apiPath, { method: "PUT", body: JSON.stringify(body) });
+      }
+      return getSha().then(put).catch(function (err) {
+        if (err.status === 409 || err.status === 422) return getSha().then(put);
+        throw err;
+      });
+    });
+  }
+
+  function cleanPath(path) {
+    var p = String(path || "").replace(/\\/g, "/").trim();
+    p = p.replace(/^\.?\/+/, "");
+    var parts = p.split("/").filter(function (s) { return s && s !== "."; });
+    if (parts.indexOf("..") !== -1) return "";
+    return parts.join("/");
+  }
+
+  function guessPath(name) {
+    var lower = name.toLowerCase();
+    if (lower === "index.html") return "index.html";
+    if (/\.js$/.test(lower)) return "js/" + name;
+    if (/\.css$/.test(lower)) return "css/" + name;
+    if (/\.(png|jpe?g|webp|gif|svg)$/.test(lower)) {
+      return "assets/images/" + name;
+    }
+    return name;
+  }
+
+  function inflateRaw(bytes) {
+    if (typeof DecompressionStream === "undefined") {
+      return Promise.reject(new Error(
+        "Bu tarayıcı zip açamıyor; dosyaları tek tek seç."));
+    }
+    var stream = new Blob([bytes]).stream()
+      .pipeThrough(new DecompressionStream("deflate-raw"));
+    return new Response(stream).arrayBuffer()
+      .then(function (buf) { return new Uint8Array(buf); });
+  }
+
+  function readZip(buffer) {
+    var view = new DataView(buffer);
+    var all = new Uint8Array(buffer);
+    var eocd = -1;
+    for (var i = buffer.byteLength - 22; i >= 0; i--) {
+      if (view.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+    }
+    if (eocd === -1) return Promise.reject(new Error("Zip okunamadı."));
+    var count = view.getUint16(eocd + 10, true);
+    var offset = view.getUint32(eocd + 16, true);
+    var items = [];
+    for (var n = 0; n < count; n++) {
+      if (view.getUint32(offset, true) !== 0x02014b50) break;
+      var method = view.getUint16(offset + 10, true);
+      var compSize = view.getUint32(offset + 20, true);
+      var nameLen = view.getUint16(offset + 28, true);
+      var extraLen = view.getUint16(offset + 30, true);
+      var commentLen = view.getUint16(offset + 32, true);
+      var localOffset = view.getUint32(offset + 42, true);
+      var nameBytes = all.subarray(offset + 46, offset + 46 + nameLen);
+      var name = new TextDecoder("utf-8").decode(nameBytes);
+      offset += 46 + nameLen + extraLen + commentLen;
+      if (!name || /\/$/.test(name)) continue;
+      if (name.indexOf("__MACOSX/") === 0) continue;
+      if (/(^|\/)\.DS_Store$/.test(name)) continue;
+      items.push({ name: name, method: method, compSize: compSize,
+        localOffset: localOffset });
+    }
+    // Her şey tek klasörün içindeyse o klasörü at.
+    if (items.length && items.every(function (it) {
+      return it.name.indexOf("/") !== -1;
+    })) {
+      var first = items[0].name.split("/")[0];
+      if (items.every(function (it) {
+        return it.name.split("/")[0] === first;
+      })) {
+        items.forEach(function (it) {
+          it.name = it.name.slice(first.length + 1);
+        });
+      }
+    }
+    var entries = [];
+    var chain = Promise.resolve();
+    items.forEach(function (it) {
+      chain = chain.then(function () {
+        var lo = it.localOffset;
+        var lNameLen = view.getUint16(lo + 26, true);
+        var lExtraLen = view.getUint16(lo + 28, true);
+        var start = lo + 30 + lNameLen + lExtraLen;
+        var comp = all.subarray(start, start + it.compSize);
+        var dataPromise = it.method === 0
+          ? Promise.resolve(new Uint8Array(comp))
+          : inflateRaw(comp);
+        return dataPromise.then(function (bytes) {
+          var path = cleanPath(it.name);
+          if (path) entries.push({ path: path, bytes: bytes, status: "" });
+        });
+      });
+    });
+    return chain.then(function () { return entries; });
+  }
+
+  function renderUploadList() {
+    var box = uploadOverlay.querySelector("#vm-up-list");
+    var btn = uploadOverlay.querySelector("#vm-up-commit");
+    box.innerHTML = "";
+    uploadEntries.forEach(function (entry, index) {
+      var row = document.createElement("div");
+      row.className = "vm-up-row";
+      var input = document.createElement("input");
+      input.className = "vm-up-path";
+      input.value = entry.path;
+      input.setAttribute("aria-label", "Dosya yolu");
+      input.addEventListener("input", function () {
+        entry.path = input.value;
+      });
+      var size = document.createElement("span");
+      size.className = "vm-up-size";
+      size.textContent = Math.max(1, Math.round(entry.bytes.length / 1024)) + " KB";
+      var status = document.createElement("span");
+      status.className = "vm-up-status";
+      status.textContent = entry.status;
+      entry._statusEl = status;
+      var remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "vm-up-remove";
+      remove.textContent = "✕";
+      remove.setAttribute("aria-label", "Listeden çıkar");
+      remove.addEventListener("click", function () {
+        uploadEntries.splice(index, 1);
+        renderUploadList();
+      });
+      row.appendChild(input);
+      row.appendChild(size);
+      row.appendChild(status);
+      row.appendChild(remove);
+      box.appendChild(row);
+    });
+    btn.disabled = !uploadEntries.length;
+  }
+
+  function uploadMsg(text, ok) {
+    var el = uploadOverlay.querySelector("#vm-up-msg");
+    el.textContent = text;
+    el.className = "vm-panel-msg " + (ok ? "vm-panel-msg-ok" : "vm-panel-msg-err");
+  }
+
+  function handleUploadFiles(files) {
+    var list = Array.prototype.slice.call(files || []);
+    if (!list.length) return;
+    var chain = Promise.resolve();
+    list.forEach(function (file) {
+      chain = chain.then(function () {
+        return file.arrayBuffer().then(function (buffer) {
+          if (/\.zip$/i.test(file.name)) {
+            return readZip(buffer).then(function (entries) {
+              uploadEntries = uploadEntries.concat(entries);
+            });
+          }
+          uploadEntries.push({
+            path: guessPath(file.name),
+            bytes: new Uint8Array(buffer),
+            status: ""
+          });
+        });
+      });
+    });
+    chain.then(function () {
+      renderUploadList();
+      if (uploadEntries.length) {
+        uploadMsg(uploadEntries.length +
+          " dosya hazır. Yolları kontrol edip yükle düğmesine bas.", true);
+      }
+    }).catch(function (err) {
+      uploadMsg("Dosya okunamadı: " + (err && err.message ? err.message : err), false);
+    });
+  }
+
+  function commitUpload() {
+    var access = window.__VM_ACCESS__;
+    if (!access || !access.isAdmin) return;
+    var btn = uploadOverlay.querySelector("#vm-up-commit");
+    btn.disabled = true;
+    syncGithubToken().then(function () {
+      if (!ghToken()) {
+        uploadMsg("GitHub bağlı değil. Önce Konu Ekle panelinden token ile bağlan.", false);
+        btn.disabled = false;
+        return;
+      }
+      var okCount = 0;
+      var chain = Promise.resolve();
+      uploadEntries.forEach(function (entry) {
+        chain = chain.then(function () {
+          var path = cleanPath(entry.path);
+          if (!path) {
+            entry.status = "✗ yol geçersiz";
+            if (entry._statusEl) entry._statusEl.textContent = entry.status;
+            return;
+          }
+          entry.path = path;
+          entry.status = "yükleniyor…";
+          if (entry._statusEl) entry._statusEl.textContent = entry.status;
+          return ghCommitBytes(path, entry.bytes, "Dosya Yükle: " + path)
+            .then(function () {
+              okCount++;
+              entry.status = "✓ yüklendi";
+              if (entry._statusEl) entry._statusEl.textContent = entry.status;
+            })
+            .catch(function (err) {
+              entry.status = "✗ " + (err && err.message ? err.message : "hata");
+              if (entry._statusEl) entry._statusEl.textContent = entry.status;
+            });
+        });
+      });
+      return chain.then(function () {
+        btn.disabled = false;
+        if (okCount === uploadEntries.length) {
+          uploadMsg("✅ " + okCount + " dosya GitHub'a commit edildi. " +
+            "Site yaklaşık bir dakika içinde güncellenir; sonra sayfayı yenile.", true);
+        } else {
+          uploadMsg(okCount + "/" + uploadEntries.length +
+            " dosya yüklendi. Başarısız olanların yanında sebebi yazıyor.", false);
+        }
+      });
+    });
+  }
+
+  function mountUpload() {
+    if (uploadOverlay) return uploadOverlay;
+    uploadOverlay = document.createElement("div");
+    uploadOverlay.className = "vm-panel-overlay";
+    uploadOverlay.innerHTML =
+      '<div class="vm-panel-card">' +
+        '<div class="vm-panel-head"><h2>📤 Dosya Yükle</h2>' +
+        '<button type="button" class="vm-panel-close" aria-label="Kapat">✕</button></div>' +
+        '<p class="vm-panel-sub">Gönderilen <b>zip</b> dosyasını seç; içindeki ' +
+        'dosyalar yollarına otomatik commit edilir, GitHub\'a girmen gerekmez. ' +
+        'Tek tek dosya da seçebilirsin; yolu tahmin edilir, gerekirse düzeltirsin.</p>' +
+        '<label class="vm-up-drop">' +
+          '<strong>📦 Zip ya da dosyaları seç</strong><br>' +
+          '<span style="color:var(--muted)">seçmek için tıkla</span>' +
+          '<input type="file" id="vm-up-file" multiple style="display:none">' +
+        '</label>' +
+        '<div id="vm-up-list"></div>' +
+        '<div class="vm-panel-actions">' +
+          '<button type="button" class="vm-panel-btn vm-panel-btn-primary" ' +
+          'id="vm-up-commit" disabled>🚀 GitHub\'a yükle</button>' +
+        '</div>' +
+        '<div class="vm-panel-msg" id="vm-up-msg"></div>' +
+      '</div>';
+    document.body.appendChild(uploadOverlay);
+    uploadOverlay.addEventListener("click", function (e) {
+      if (e.target === uploadOverlay) uploadOverlay.classList.remove("vm-open");
+    });
+    uploadOverlay.querySelector(".vm-panel-close")
+      .addEventListener("click", function () {
+        uploadOverlay.classList.remove("vm-open");
+      });
+    uploadOverlay.querySelector("#vm-up-file")
+      .addEventListener("change", function (e) {
+        handleUploadFiles(e.target.files);
+        e.target.value = "";
+      });
+    uploadOverlay.querySelector("#vm-up-commit")
+      .addEventListener("click", commitUpload);
+    return uploadOverlay;
+  }
+
+  function openUpload() {
+    var access = window.__VM_ACCESS__;
+    if (!access || !access.isAdmin) return;
+    mountUpload();
+    uploadOverlay.classList.add("vm-open");
+    uploadOverlay.scrollTop = 0;
+    syncGithubToken();
+  }
+
   function buildFooter() {
     footer = document.createElement("div");
     footer.id = "vm-menu-footer";
     footer.innerHTML =
+      '<div class="vm-mf-row">' +
       '<button type="button" class="vm-mf-btn" id="vm-mf-add">➕ Konu Ekle</button>' +
+      '<button type="button" class="vm-mf-btn" id="vm-mf-upload">📤 Dosya Yükle</button></div>' +
       '<button type="button" class="vm-mf-btn" id="vm-mf-approvals">👥 Kullanıcı Onayları ' +
       '<span class="vm-mf-badge" style="display:none">0</span></button>' +
       '<button type="button" class="vm-mf-btn" id="vm-mf-users">🧑‍🤝‍🧑 Kullanıcılar</button>' +
@@ -1005,6 +1332,7 @@
       '<button type="button" id="vm-mf-signout">Çıkış</button></div>';
     badgeEl = footer.querySelector(".vm-mf-badge");
     footer.querySelector("#vm-mf-add").addEventListener("click", openPanel);
+    footer.querySelector("#vm-mf-upload").addEventListener("click", openUpload);
     footer.querySelector("#vm-mf-approvals").addEventListener("click", openApprovals);
     footer.querySelector("#vm-mf-users").addEventListener("click", openUsers);
     footer.querySelector("#vm-mf-signout").addEventListener("click", function () {
@@ -1027,6 +1355,7 @@
     var name = user.displayName || user.email || "Hesabım";
     if (nameEl.textContent !== name) nameEl.textContent = name;
     footer.querySelector("#vm-mf-add").style.display = access.isAdmin ? "flex" : "none";
+    footer.querySelector("#vm-mf-upload").style.display = access.isAdmin ? "flex" : "none";
     footer.querySelector("#vm-mf-approvals").style.display = access.isAdmin ? "flex" : "none";
     footer.querySelector("#vm-mf-users").style.display = access.isAdmin ? "flex" : "none";
     // Sabit altlık menünün son öğelerini kapatmasın diye alt boşluğu ayarla.
@@ -1045,6 +1374,7 @@
     if (e.key !== "Escape") return;
     closePanel();
     if (approvalsOverlay) approvalsOverlay.classList.remove("vm-open");
+    if (uploadOverlay) uploadOverlay.classList.remove("vm-open");
     if (usersOverlay) usersOverlay.classList.remove("vm-open");
   });
 
