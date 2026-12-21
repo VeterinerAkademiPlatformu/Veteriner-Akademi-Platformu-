@@ -1,68 +1,13 @@
-// Kayıt katmanı: uygulamanın eski "actions" isteklerini yakalayıp
-// Firestore'a (giriş yapılmışsa) ya da localStorage'a (yerel mod) yazar.
+// Kayıt katmanı: giriş, yönetici onayı, Firestore kayıtları ve
+// site içi Konu Ekle ile yayınlanan paylaşılan konular.
+// Misafir / yerel mod yoktur; sadece onaylı hesaplar içeri girer.
 (function () {
-  var params = new URLSearchParams(location.search);
   var cfg = window.__VM_FIREBASE_CONFIG__ || {};
-  var localMode = params.get("local") === "1" || !cfg.apiKey || !cfg.projectId;
   var LS_KEYS = ["vm-ilerleme-v1", "vm-bugun-v1", "vm-tts-rate"];
   var fb = null; // {auth, db, user, mods}
   var authReady = null;
 
-  function lsGet(key, fallback) {
-    try { var v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }
-    catch (e) { return fallback; }
-  }
-  function lsSet(key, value) {
-    try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
-  }
-
-  // ---------- Yerel mod kayıtları ----------
-  function localRecords() { return lsGet("vm-records-v1", {}); }
-  function saveLocalRecords(r) { lsSet("vm-records-v1", r); }
-  function publicRecord(r) { return { id: r.id, value: r.value, created_at: r.created_at }; }
-
-  var localAdapter = {
-    list: function (collection) {
-      return Promise.resolve((localRecords()[collection] || []).map(publicRecord));
-    },
-    create: function (collection, value, idem) {
-      var all = localRecords(); var arr = all[collection] || (all[collection] = []);
-      if (idem) {
-        var found = arr.find(function (r) { return r._idem === idem; });
-        if (found) return Promise.resolve(publicRecord(found));
-      }
-      var rec = {
-        id: "r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 9),
-        value: value, created_at: new Date().toISOString(), _idem: idem || null
-      };
-      arr.push(rec); saveLocalRecords(all);
-      return Promise.resolve(publicRecord(rec));
-    },
-    replace: function (collection, id, value) {
-      var all = localRecords(); var arr = all[collection] || (all[collection] = []);
-      var rec = arr.find(function (r) { return r.id === id; });
-      if (rec) { rec.value = value; }
-      else { rec = { id: id, value: value, created_at: new Date().toISOString(), _idem: null }; arr.push(rec); }
-      saveLocalRecords(all);
-      return Promise.resolve(publicRecord(rec));
-    },
-    remove: function (collection, id) {
-      var all = localRecords();
-      all[collection] = (all[collection] || []).filter(function (r) { return r.id !== id; });
-      saveLocalRecords(all);
-      return Promise.resolve({});
-    },
-    kvGet: function (key) {
-      var kv = lsGet("vm-kv-v1", {});
-      return Promise.resolve(key in kv ? kv[key] : null);
-    },
-    kvSet: function (key, value) {
-      var kv = lsGet("vm-kv-v1", {}); kv[key] = value; lsSet("vm-kv-v1", kv);
-      return Promise.resolve();
-    }
-  };
-
-  // ---------- Firestore kayıtları ----------
+  // ---------- Firestore kayıtları (kullanıcının kendi verisi) ----------
   function sanitizeId(id) {
     return String(id).replace(/[^A-Za-z0-9_-]/g, "_").slice(0, 180) || ("r" + Date.now());
   }
@@ -126,9 +71,7 @@
     }
   };
 
-  function adapter() { return localMode ? localAdapter : firestoreAdapter; }
-
-  // ---------- fetch yakalama ----------
+  // ---------- fetch yakalama (uygulamanın eski actions istekleri) ----------
   var nativeFetch = window.fetch.bind(window);
   window.fetch = function (input, init) {
     var url = typeof input === "string" ? input : (input && input.url) || "";
@@ -139,10 +82,10 @@
     var action = payload.action || "";
     var args = payload.args || {};
     var run;
-    if (action === "records.list") run = adapter().list(args.collection);
-    else if (action === "records.create") run = adapter().create(args.collection, args.value, args.idempotency_key);
-    else if (action === "records.replace") run = adapter().replace(args.collection, args.id, args.value);
-    else if (action === "records.delete") run = adapter().remove(args.collection, args.id);
+    if (action === "records.list") run = firestoreAdapter.list(args.collection);
+    else if (action === "records.create") run = firestoreAdapter.create(args.collection, args.value, args.idempotency_key);
+    else if (action === "records.replace") run = firestoreAdapter.replace(args.collection, args.id, args.value);
+    else if (action === "records.delete") run = firestoreAdapter.remove(args.collection, args.id);
     else return nativeFetch(input, init);
     return run.then(function (data) {
       var body = action === "records.list" ? { data: { records: data } } : { data: data };
@@ -161,7 +104,8 @@
   var nativeSetItem = localStorage.setItem.bind(localStorage);
   localStorage.setItem = function (key, value) {
     nativeSetItem(key, value);
-    if (localMode || LS_KEYS.indexOf(key) < 0 || !fb || !fb.user) return;
+    if (LS_KEYS.indexOf(key) < 0 || !fb || !fb.user) return;
+    if (window.__VM_ACCESS__ && !window.__VM_ACCESS__.approved) return;
     clearTimeout(syncTimers[key]);
     syncTimers[key] = setTimeout(function () {
       var parsed;
@@ -171,7 +115,7 @@
   };
 
   function pullLocalStorageSync() {
-    if (localMode) return Promise.resolve();
+    if (!fb || !fb.user) return Promise.resolve();
     return Promise.all(LS_KEYS.map(function (key) {
       return firestoreAdapter.kvGet("ls:" + key).then(function (remote) {
         if (remote !== null && remote !== undefined) {
@@ -190,8 +134,8 @@
 
   // ---------- Firebase başlatma / giriş ----------
   function init() {
-    if (localMode) {
-      return Promise.resolve({ local: true, displayName: "Yerel mod", email: "" });
+    if (!cfg.apiKey || !cfg.projectId) {
+      return Promise.reject(new Error("Firebase yapılandırması eksik (js/firebase-config.js)."));
     }
     if (authReady) return authReady;
     var base = "https://www.gstatic.com/firebasejs/10.12.5/";
@@ -225,7 +169,6 @@
   }
 
   function signIn() {
-    if (localMode) return Promise.resolve({ local: true, displayName: "Yerel mod" });
     var m = fb.mods;
     var provider = new m.GoogleAuthProvider();
     provider.setCustomParameters({ prompt: "select_account" });
@@ -242,20 +185,286 @@
   }
 
   function signOut() {
-    if (localMode || !fb) return Promise.resolve();
+    if (!fb) return Promise.resolve();
     return fb.mods.signOut(fb.auth);
   }
 
+  // ---------- Yönetici onayı ----------
+  function userInfo(user) {
+    return {
+      name: user.displayName || "",
+      email: user.email || "",
+      photoURL: user.photoURL || ""
+    };
+  }
+
+  function checkAccess(user) {
+    var m = fb.mods;
+    function safeGet(ref) {
+      return m.getDoc(ref).catch(function () { return null; });
+    }
+    // config/bootstrap okunamıyorsa kurallar güncellenmemiş demektir;
+    // hatayı yukarı fırlat ki ekranda anlaşılır mesaj gösterilsin.
+    return m.getDoc(m.doc(fb.db, "config", "bootstrap")).then(function (bootSnap) {
+      return Promise.all([
+        safeGet(m.doc(fb.db, "admins", user.uid)),
+        safeGet(m.doc(fb.db, "approvedUsers", user.uid)),
+        safeGet(m.doc(fb.db, "accessRequests", user.uid))
+      ]).then(function (snaps) {
+        var bootstrap = bootSnap.exists() ? bootSnap.data() : null;
+        var needsSetup = !bootstrap;
+        var isAdmin = !!((bootstrap && bootstrap.adminUid === user.uid) ||
+          (snaps[0] && snaps[0].exists()));
+        var approved = isAdmin || !!(snaps[1] && snaps[1].exists());
+        var request = snaps[2] && snaps[2].exists() ? snaps[2].data() : null;
+        var access = {
+          user: user,
+          needsSetup: needsSetup,
+          isAdmin: isAdmin,
+          approved: approved,
+          status: approved ? "approved"
+            : needsSetup ? "setup"
+            : (request && request.status === "rejected") ? "rejected"
+            : "pending"
+        };
+        if (approved || needsSetup || access.status === "rejected") return access;
+        // Onaysız kullanıcı: onay isteğini otomatik oluştur/güncelle.
+        var now = new Date().toISOString();
+        var data = Object.assign(userInfo(user), {
+          status: "pending",
+          createdAt: (request && request.createdAt) || now,
+          updatedAt: now
+        });
+        return m.setDoc(m.doc(fb.db, "accessRequests", user.uid), data)
+          .then(function () { return access; })
+          .catch(function () { return access; });
+      });
+    });
+  }
+
+  function setupAdmin(user) {
+    var m = fb.mods;
+    var now = new Date().toISOString();
+    var info = userInfo(user);
+    return m.setDoc(m.doc(fb.db, "config", "bootstrap"), {
+      adminUid: user.uid, adminEmail: info.email, adminName: info.name, createdAt: now
+    }).then(function () {
+      return m.setDoc(m.doc(fb.db, "admins", user.uid),
+        Object.assign({}, info, { createdAt: now }));
+    }).then(function () {
+      return m.setDoc(m.doc(fb.db, "approvedUsers", user.uid),
+        Object.assign({}, info, { approvedAt: now, approvedBy: user.uid }));
+    }).then(function () {
+      return m.deleteDoc(m.doc(fb.db, "accessRequests", user.uid)).catch(function () {});
+    });
+  }
+
+  function listAccessRequests() {
+    var m = fb.mods;
+    return m.getDocs(m.collection(fb.db, "accessRequests")).then(function (snap) {
+      return snap.docs.map(function (d) {
+        return Object.assign({ uid: d.id }, d.data());
+      }).filter(function (r) { return r.status === "pending"; })
+        .sort(function (a, b) {
+          return String(a.createdAt || "").localeCompare(String(b.createdAt || ""));
+        });
+    });
+  }
+
+  function approveRequest(req) {
+    var m = fb.mods;
+    var now = new Date().toISOString();
+    return m.setDoc(m.doc(fb.db, "approvedUsers", req.uid), {
+      name: req.name || "", email: req.email || "", photoURL: req.photoURL || "",
+      approvedAt: now, approvedBy: fb.user ? fb.user.uid : ""
+    }).then(function () {
+      return m.deleteDoc(m.doc(fb.db, "accessRequests", req.uid));
+    });
+  }
+
+  function rejectRequest(req) {
+    var m = fb.mods;
+    return m.setDoc(m.doc(fb.db, "accessRequests", req.uid), {
+      status: "rejected", rejectedAt: new Date().toISOString()
+    }, { merge: true });
+  }
+
+  // ---------- Paylaşılan konular (Konu Ekle) ----------
+  function hashString(str) {
+    var h = 5381;
+    for (var i = 0; i < str.length; i++) {
+      h = ((h << 5) + h + str.charCodeAt(i)) >>> 0;
+    }
+    return h.toString(36);
+  }
+
+  function compressDataUrl(dataUrl) {
+    if (dataUrl.length <= 650000) return Promise.resolve(dataUrl);
+    if (/^data:image\/svg/i.test(dataUrl)) {
+      return Promise.reject(new Error("Bir SVG görsel çok büyük; küçültüp tekrar dene."));
+    }
+    return new Promise(function (resolve, reject) {
+      var img = new Image();
+      img.onload = function () {
+        function render(max, quality) {
+          var scale = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+          var canvas = document.createElement("canvas");
+          canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+          canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+          var ctx = canvas.getContext("2d");
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          return canvas.toDataURL("image/jpeg", quality);
+        }
+        var out = render(1400, 0.78);
+        if (out.length > 650000) out = render(1000, 0.62);
+        if (out.length > 900000) {
+          reject(new Error("Bir görsel sıkıştırılsa bile çok büyük kaldı."));
+        } else resolve(out);
+      };
+      img.onerror = function () { reject(new Error("Bir görsel okunamadı.")); };
+      img.src = dataUrl;
+    });
+  }
+
+  function saveSharedTopic(topic) {
+    var m = fb.mods;
+    var clone = JSON.parse(JSON.stringify(topic));
+    var jobs = [];
+    var n = 0;
+    Object.keys(clone.images || {}).forEach(function (heading) {
+      (clone.images[heading] || []).forEach(function (im) {
+        if (!im || typeof im.src !== "string" || im.src.indexOf("data:") !== 0) return;
+        n++;
+        var imageId = sanitizeId(clone.id) + "__" + n + "__" + hashString(im.src);
+        jobs.push({ id: imageId, dataUrl: im.src });
+        im.src = "firestore-image:" + imageId;
+      });
+    });
+    var chain = Promise.resolve();
+    jobs.forEach(function (job) {
+      chain = chain.then(function () {
+        return compressDataUrl(job.dataUrl).then(function (dataUrl) {
+          return m.setDoc(m.doc(fb.db, "sharedTopicImages", job.id), {
+            topicId: clone.id, dataUrl: dataUrl,
+            updatedAt: new Date().toISOString()
+          });
+        });
+      });
+    });
+    return chain.then(function () {
+      var topicJson = JSON.stringify(clone);
+      if (topicJson.length > 900000) {
+        throw new Error("Konu metni çok büyük (" + Math.round(topicJson.length / 1024) +
+          " KB). Bölümleri sadeleştirip tekrar dene.");
+      }
+      var ref = m.doc(fb.db, "sharedTopics", sanitizeId(clone.id));
+      return m.getDoc(ref).then(function (snap) {
+        var now = new Date().toISOString();
+        return m.setDoc(ref, {
+          topicJson: topicJson,
+          course: clone.course || "",
+          title: clone.title || "",
+          createdAt: snap.exists() ? (snap.data().createdAt || now) : now,
+          updatedAt: now,
+          createdBy: fb.user ? fb.user.uid : ""
+        });
+      });
+    }).then(function () { return clone; });
+  }
+
+  function loadSharedTopics() {
+    var m = fb.mods;
+    return m.getDocs(m.collection(fb.db, "sharedTopics")).then(function (snap) {
+      var docs = snap.docs.map(function (d) { return d.data(); })
+        .sort(function (a, b) {
+          return String(a.createdAt || "").localeCompare(String(b.createdAt || ""));
+        });
+      var topics = [];
+      var imageIds = [];
+      docs.forEach(function (data) {
+        var topic = null;
+        try { topic = JSON.parse(data.topicJson || "null"); } catch (e) {}
+        if (!topic || !topic.id) return;
+        topics.push(topic);
+        Object.keys(topic.images || {}).forEach(function (heading) {
+          (topic.images[heading] || []).forEach(function (im) {
+            if (im && typeof im.src === "string" &&
+                im.src.indexOf("firestore-image:") === 0) {
+              imageIds.push(im.src.slice("firestore-image:".length));
+            }
+          });
+        });
+      });
+      if (!imageIds.length) return topics;
+      return Promise.all(imageIds.map(function (id) {
+        return m.getDoc(m.doc(fb.db, "sharedTopicImages", id))
+          .then(function (s) { return [id, s.exists() ? s.data().dataUrl : null]; })
+          .catch(function () { return [id, null]; });
+      })).then(function (pairs) {
+        var byId = {};
+        pairs.forEach(function (p) { byId[p[0]] = p[1]; });
+        topics.forEach(function (topic) {
+          Object.keys(topic.images || {}).forEach(function (heading) {
+            (topic.images[heading] || []).forEach(function (im) {
+              if (im && typeof im.src === "string" &&
+                  im.src.indexOf("firestore-image:") === 0) {
+                im.src = byId[im.src.slice("firestore-image:".length)] || "assets/icon.svg";
+              }
+            });
+          });
+        });
+        return topics;
+      });
+    });
+  }
+
+  function listSharedTopics() {
+    var m = fb.mods;
+    return m.getDocs(m.collection(fb.db, "sharedTopics")).then(function (snap) {
+      return snap.docs.map(function (d) {
+        var data = d.data();
+        return {
+          id: d.id, title: data.title || d.id, course: data.course || "",
+          createdAt: data.createdAt || ""
+        };
+      }).sort(function (a, b) {
+        return String(a.createdAt).localeCompare(String(b.createdAt));
+      });
+    });
+  }
+
+  function deleteSharedTopic(topicId) {
+    var m = fb.mods;
+    var q = m.query(m.collection(fb.db, "sharedTopicImages"),
+      m.where("topicId", "==", topicId));
+    return m.getDocs(q).then(function (snap) {
+      return Promise.all(snap.docs.map(function (d) { return m.deleteDoc(d.ref); }));
+    }).then(function () {
+      return m.deleteDoc(m.doc(fb.db, "sharedTopics", sanitizeId(topicId)));
+    });
+  }
+
   window.__VM_STORAGE__ = {
-    localMode: localMode,
+    localMode: false,
     init: init,
     signIn: signIn,
     signOut: signOut,
     pullLocalStorageSync: pullLocalStorageSync,
+    checkAccess: checkAccess,
+    setupAdmin: setupAdmin,
+    listAccessRequests: listAccessRequests,
+    approveRequest: approveRequest,
+    rejectRequest: rejectRequest,
+    saveSharedTopic: saveSharedTopic,
+    loadSharedTopics: loadSharedTopics,
+    listSharedTopics: listSharedTopics,
+    deleteSharedTopic: deleteSharedTopic,
     user: function () { return fb ? fb.user : null; }
   };
   window.__VM_KV__ = {
-    get: function (key) { return adapter().kvGet(key); },
-    set: function (key, value) { return adapter().kvSet(key, value); }
+    get: function (key) { return firestoreAdapter.kvGet(key); },
+    set: function (key, value) { return firestoreAdapter.kvSet(key, value); }
   };
 })();

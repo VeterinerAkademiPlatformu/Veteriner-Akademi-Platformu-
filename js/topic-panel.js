@@ -1,0 +1,641 @@
+// Sol menü altlığı (Konu Ekle + onaylar + kullanıcı/çıkış) ve
+// site içi Konu Ekle paneli.
+// Konu Ekle: hazır JS dosyası seçilir; ders, konu, bölümler, görseller,
+// özetler, quiz ve vakalar otomatik işlenip yayınlanır. Yayınlanan konu
+// onaylı bütün kullanıcılara görünür.
+(function () {
+  "use strict";
+
+  var style = document.createElement("style");
+  style.textContent = [
+    "#vm-menu-footer{position:sticky;bottom:0;z-index:6;margin-top:auto;padding:14px 0 2px;" +
+      "background:var(--surface);border-top:1px solid var(--line)}",
+    ".vm-mf-btn{display:flex;width:100%;align-items:center;justify-content:center;gap:8px;" +
+      "border-radius:16px;padding:12px 14px;font-weight:800;cursor:pointer;font:inherit;" +
+      "margin-bottom:8px;transition:transform .12s}",
+    ".vm-mf-btn:active{transform:scale(.97)}",
+    "#vm-mf-add{background:var(--accent);border:2px solid var(--accent);color:#2b1d05}",
+    "#vm-mf-approvals{background:var(--cream);border:1.5px solid var(--line);color:var(--primary-dark)}",
+    ".vm-mf-badge{background:#b43c28;color:#fff;border-radius:999px;padding:1px 9px;font-size:13px}",
+    "#vm-mf-user{display:flex;align-items:center;gap:8px;padding:4px 2px 2px}",
+    "#vm-mf-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" +
+      "font-weight:800;color:var(--primary-dark);font-size:14px}",
+    "#vm-mf-signout{background:var(--primary-dark);color:#fff8ea;border:0;border-radius:999px;" +
+      "padding:6px 14px;font-weight:800;cursor:pointer;font:inherit;font-size:13px}",
+    ".vm-panel-overlay{position:fixed;inset:0;z-index:9999;display:none;background:rgba(10,30,22,.55);" +
+      "backdrop-filter:blur(3px);overflow-y:auto;padding:18px 12px calc(28px + env(safe-area-inset-bottom,0px))}",
+    ".vm-panel-overlay.vm-open{display:block}",
+    ".vm-panel-card{max-width:720px;margin:0 auto;background:var(--surface);color:var(--ink);" +
+      "border:1px solid var(--line);border-radius:24px;padding:22px;box-shadow:0 24px 60px rgba(0,0,0,.45)}",
+    ".vm-panel-card h2{margin:0;color:var(--primary-dark);font-size:24px}",
+    ".vm-panel-sub{color:var(--muted);margin:6px 0 18px;line-height:1.55}",
+    ".vm-panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}",
+    ".vm-panel-close{border:0;background:var(--surface-2);color:var(--ink);border-radius:999px;" +
+      "width:38px;height:38px;font-size:17px;font-weight:900;cursor:pointer;flex-shrink:0}",
+    "#vm-tp-drop{display:block;border:2px dashed var(--accent);border-radius:20px;background:var(--cream);" +
+      "padding:30px 18px;text-align:center;cursor:pointer;line-height:1.55}",
+    "#vm-tp-drop.vm-drag{background:var(--accent-soft)}",
+    "#vm-tp-drop strong{color:var(--primary-dark);font-size:17px}",
+    ".vm-tp-preview{margin-top:16px;border:1.5px solid var(--line);border-radius:18px;" +
+      "background:var(--cream);padding:16px;line-height:1.55}",
+    ".vm-tp-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}",
+    ".vm-tp-chip{background:var(--accent-soft);color:var(--primary-dark);border-radius:999px;" +
+      "padding:4px 12px;font-weight:800;font-size:13px}",
+    ".vm-tp-warn{color:#9a3b1e;font-weight:700;margin-top:8px}",
+    ".vm-panel-btn{display:inline-flex;align-items:center;gap:6px;border-radius:999px;" +
+      "border:1px solid var(--line);background:var(--cream);color:var(--primary-dark);" +
+      "font-weight:800;padding:10px 20px;cursor:pointer;font:inherit}",
+    ".vm-panel-btn:active{transform:scale(.96)}",
+    ".vm-panel-btn:disabled{opacity:.5;cursor:default}",
+    ".vm-panel-btn-primary{background:var(--accent);border-color:var(--accent);color:#2b1d05}",
+    ".vm-panel-btn-danger{color:#9a3b1e}",
+    ".vm-panel-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}",
+    ".vm-panel-msg{display:none;margin-top:16px;border-radius:16px;padding:13px 16px;line-height:1.55;font-weight:600}",
+    ".vm-panel-msg-ok{display:block;background:rgba(30,92,70,.14);border:1px solid var(--primary);color:var(--primary-dark)}",
+    ".vm-panel-msg-err{display:block;background:rgba(180,60,40,.12);border:1px solid #b43c28;color:#9a3b1e}",
+    ".vm-panel-list{margin-top:20px}",
+    ".vm-panel-list h3{color:var(--primary-dark);margin:0 0 10px}",
+    ".vm-panel-item{display:flex;align-items:center;gap:10px;border:1px solid var(--line);" +
+      "border-radius:16px;background:var(--cream);padding:11px 14px;margin-bottom:8px}",
+    ".vm-panel-item-main{flex:1;min-width:0;line-height:1.4}",
+    ".vm-panel-item-main small{color:var(--muted);display:block;overflow:hidden;" +
+      "text-overflow:ellipsis;white-space:nowrap}"
+  ].join("\n");
+  document.head.appendChild(style);
+
+  function esc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+  function slugify(s) {
+    var map = { "ç": "c", "ğ": "g", "ı": "i", "ö": "o", "ş": "s", "ü": "u",
+      "Ç": "c", "Ğ": "g", "İ": "i", "Ö": "o", "Ş": "s", "Ü": "u" };
+    return String(s || "").replace(/[çğışöüÇĞİÖŞÜ]/g, function (c) { return map[c] || c; })
+      .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "konu";
+  }
+  function firstSentence(text, max) {
+    max = max || 220;
+    var clean = String(text || "").replace(/\s+/g, " ").trim();
+    var m = clean.match(/^.*?[.!?](\s|$)/);
+    var s = (m ? m[0] : clean).trim();
+    return s.length > max ? s.slice(0, max - 1).trim() + "…" : s;
+  }
+  function headingKeywords(heading) {
+    return String(heading || "").split(/[^A-Za-zÇĞİÖŞÜçğıöşü0-9]+/)
+      .filter(function (w) { return w.length > 3; })
+      .map(function (w) { return w.toLocaleLowerCase("tr"); }).slice(0, 6);
+  }
+
+  // ---------- Konu dosyasını okuma / normalleştirme ----------
+  function extractRegisterArgs(code) {
+    var out = [];
+    var marker = "__VM_REGISTER_TOPIC__";
+    var i = 0;
+    while (true) {
+      var at = code.indexOf(marker, i);
+      if (at < 0) break;
+      var open = code.indexOf("(", at + marker.length);
+      if (open < 0) break;
+      var depth = 0, inStr = null, escaped = false, end = -1;
+      for (var j = open; j < code.length; j++) {
+        var c = code[j];
+        if (inStr) {
+          if (escaped) escaped = false;
+          else if (c === "\\") escaped = true;
+          else if (c === inStr) inStr = null;
+        } else if (c === '"' || c === "'" || c === "`") inStr = c;
+        else if (c === "(" || c === "[" || c === "{") depth++;
+        else if (c === ")" || c === "]" || c === "}") {
+          depth--;
+          if (depth === 0) { end = j; break; }
+        }
+      }
+      if (end < 0) break;
+      var inner = code.slice(open + 1, end).trim();
+      try { out.push(JSON.parse(inner)); } catch (e) { return null; }
+      i = end + 1;
+    }
+    return out.length ? out : null;
+  }
+
+  function parseTopicCode(code, filename) {
+    var trimmed = String(code || "").trim();
+    if (/\.json$/i.test(filename || "") || trimmed[0] === "{" || trimmed[0] === "[") {
+      try {
+        var data = JSON.parse(trimmed);
+        if (Array.isArray(data)) return data;
+        if (data && Array.isArray(data.topics)) return data.topics;
+        if (data) return [data];
+      } catch (e) { /* JS olarak dene */ }
+    }
+    var extracted = extractRegisterArgs(trimmed);
+    if (extracted) return extracted;
+    // Son çare: dosyayı yalıtılmış sahte window ile çalıştır.
+    var captured = [];
+    var fakeWindow = {
+      __VM_REGISTER_TOPIC__: function (t) { captured.push(t); }
+    };
+    var moduleObj = { exports: {} };
+    var transformed = trimmed
+      .replace(/export\s+default\s+/, "module.exports = ")
+      .replace(/^\s*export\s+(?=(const|let|var|function)\s)/gm, "");
+    var fn = new Function("window", "module", "exports", "console", transformed);
+    fn(fakeWindow, moduleObj, moduleObj.exports, console);
+    if (captured.length) return captured;
+    if (fakeWindow.__VM_TOPIC__) return [fakeWindow.__VM_TOPIC__];
+    var exp = moduleObj.exports;
+    if (Array.isArray(exp)) return exp;
+    if (exp && (exp.title || exp.sections || exp.baslik)) return [exp];
+    throw new Error("Dosyada konu bulunamadı. Dosyanın konu JS'i olduğundan emin ol.");
+  }
+
+  function normalizeSections(raw, title) {
+    var list = Array.isArray(raw) ? raw : [];
+    var sections = [];
+    list.forEach(function (sec) {
+      var heading, summary, text, kw;
+      if (Array.isArray(sec)) {
+        heading = sec[0]; summary = sec[1]; text = sec[2]; kw = sec[3];
+      } else if (sec && typeof sec === "object") {
+        heading = sec.heading || sec.title || sec.baslik || sec["başlık"];
+        summary = sec.summary || sec.ozet || sec["özet"];
+        text = sec.text || sec.metin || sec.body || sec.icerik || sec["içerik"];
+        kw = sec.keywords || sec.anahtarKelimeler;
+      } else if (typeof sec === "string") {
+        heading = title; text = sec;
+      }
+      heading = String(heading || "").trim();
+      text = String(text || "").trim();
+      if (!heading && !text) return;
+      if (!heading) heading = title;
+      if (!text) text = String(summary || "").trim();
+      summary = String(summary || "").trim() || firstSentence(text);
+      kw = (Array.isArray(kw) ? kw : String(kw || "").split(","))
+        .map(function (k) { return String(k).trim(); }).filter(Boolean);
+      if (!kw.length) kw = headingKeywords(heading);
+      sections.push([heading, summary, text, kw]);
+    });
+    return sections;
+  }
+
+  function normalizeImages(raw) {
+    var images = {};
+    function add(heading, item) {
+      if (!heading || !item) return;
+      var im = typeof item === "string" ? { src: item } : item;
+      var src = im.src || im.url || im.path || im.dosya;
+      if (!src) return;
+      if (!images[heading]) images[heading] = [];
+      images[heading].push({
+        id: im.id || ("img-" + headingKeywords(heading).join("-") + "-" + images[heading].length),
+        src: String(src),
+        crop: im.crop || null,
+        caption: String(im.caption || im.altYazi || im["altyazı"] || heading)
+      });
+    }
+    if (Array.isArray(raw)) {
+      raw.forEach(function (item) {
+        if (item && typeof item === "object") {
+          add(item.heading || item.section || item.bolum || item["bölüm"], item);
+        }
+      });
+    } else if (raw && typeof raw === "object") {
+      Object.keys(raw).forEach(function (heading) {
+        var v = raw[heading];
+        if (Array.isArray(v)) v.forEach(function (item) { add(heading, item); });
+        else add(heading, v);
+      });
+    }
+    return images;
+  }
+
+  function normalizeQuestions(raw, topicId) {
+    if (!Array.isArray(raw)) return [];
+    return raw.filter(function (q) {
+      return q && q.question && Array.isArray(q.options) && q.options.length >= 2;
+    }).map(function (q, i) {
+      var out = {
+        topicId: topicId,
+        question: String(q.question),
+        options: q.options.map(String),
+        answer: typeof q.answer === "number" ? q.answer : 0,
+        explanation: String(q.explanation || ""),
+        sectionIndex: typeof q.sectionIndex === "number" ? q.sectionIndex : 0
+      };
+      if (q.scenario) out.scenario = String(q.scenario);
+      return out;
+    });
+  }
+
+  function autoQuiz(topic) {
+    var secs = topic.sections.filter(function (s) { return s[1]; });
+    if (secs.length < 3) return [];
+    return topic.sections.map(function (sec, i) {
+      var correct = firstSentence(sec[1], 160);
+      var others = [];
+      for (var k = 1; others.length < 3 && k <= topic.sections.length; k++) {
+        var cand = firstSentence(topic.sections[(i + k) % topic.sections.length][1], 160);
+        if (cand && cand !== correct && others.indexOf(cand) < 0) others.push(cand);
+      }
+      if (others.length < 2) return null;
+      var pos = i % (others.length + 1);
+      var options = others.slice();
+      options.splice(pos, 0, correct);
+      return {
+        topicId: topic.id,
+        question: "“" + sec[0] + "” bölümünde anlatılan ana fikir hangisidir?",
+        options: options,
+        answer: pos,
+        explanation: sec[1],
+        sectionIndex: i
+      };
+    }).filter(Boolean);
+  }
+
+  function normalizeTopic(raw) {
+    if (!raw || typeof raw !== "object") throw new Error("Konu verisi okunamadı.");
+    var title = String(raw.title || raw.baslik || raw["başlık"] || raw.konu || "").trim();
+    var course = String(raw.course || raw.ders || raw.courseName || "").trim();
+    if (!title) throw new Error("Konu başlığı bulunamadı.");
+    if (!course) throw new Error("“" + title + "” için ders adı bulunamadı.");
+    var sections = normalizeSections(
+      raw.sections || raw.bolumler || raw["bölümler"], title);
+    if (!sections.length) throw new Error("“" + title + "” içinde bölüm bulunamadı.");
+    var id = String(raw.id || slugify(title)).trim();
+    var keywords = (Array.isArray(raw.keywords || raw.anahtarKelimeler)
+      ? (raw.keywords || raw.anahtarKelimeler)
+      : String(raw.keywords || "").split(","))
+      .map(function (k) { return String(k).trim(); }).filter(Boolean);
+    if (!keywords.length) {
+      sections.forEach(function (sec) { keywords = keywords.concat(sec[3]); });
+    }
+    var sectionKeywords = {};
+    sections.forEach(function (sec) {
+      if (sec[3].length) sectionKeywords[sec[0]] = sec[3];
+    });
+    var topic = {
+      id: id,
+      course: course,
+      title: title,
+      author: String(raw.author || raw.yazar || ""),
+      authorSub: String(raw.authorSub || ""),
+      intro: String(raw.intro || raw.ozet || raw["özet"] || raw.summary || "").trim() ||
+        firstSentence(sections[0][1] || sections[0][2]),
+      source: String(raw.source || raw.kaynak || ""),
+      sections: sections,
+      images: normalizeImages(raw.images || raw.gorseller || raw["görseller"]),
+      callouts: raw.callouts && typeof raw.callouts === "object" ? raw.callouts : {},
+      keywords: keywords,
+      sectionKeywords: sectionKeywords,
+      cases: normalizeQuestions(raw.cases || raw.vakalar, id),
+      quiz: normalizeQuestions(raw.quiz || raw.sorular || raw.questions, id)
+    };
+    topic._autoQuiz = false;
+    if (!topic.quiz.length) {
+      topic.quiz = autoQuiz(topic);
+      topic._autoQuiz = topic.quiz.length > 0;
+    }
+    return topic;
+  }
+
+  function countImages(topic) {
+    return Object.keys(topic.images).reduce(function (n, h) {
+      return n + topic.images[h].length;
+    }, 0);
+  }
+
+  // ---------- Konu Ekle paneli ----------
+  var overlay = null;
+  var parsedTopics = [];
+
+  function mountOverlay() {
+    if (overlay) return overlay;
+    overlay = document.createElement("div");
+    overlay.className = "vm-panel-overlay";
+    overlay.id = "vm-topic-overlay";
+    overlay.innerHTML =
+      '<div class="vm-panel-card">' +
+        '<div class="vm-panel-head"><h2>➕ Konu Ekle</h2>' +
+        '<button type="button" class="vm-panel-close" id="vm-tp-close" aria-label="Kapat">✕</button></div>' +
+        '<p class="vm-panel-sub">Hazır konu <b>JS dosyasını</b> seç ya da sürükleyip bırak. ' +
+        'Ders, konu, bölümler, görseller, özetler, quiz ve vakalar otomatik işlenir; ' +
+        'yayınlayınca onaylı herkes görür. Yeni dersse otomatik açılır.</p>' +
+        '<label id="vm-tp-drop">' +
+          '<strong>📄 JS dosyasını buraya bırak</strong><br>' +
+          '<span style="color:var(--muted)">ya da seçmek için tıkla</span>' +
+          '<input type="file" id="vm-tp-file" accept=".js,.json,text/javascript,application/json" ' +
+          'style="display:none">' +
+        '</label>' +
+        '<div id="vm-tp-preview"></div>' +
+        '<div class="vm-panel-actions">' +
+          '<button type="button" class="vm-panel-btn vm-panel-btn-primary" id="vm-tp-publish" disabled>' +
+          '🚀 Konuyu yayınla</button>' +
+        '</div>' +
+        '<div class="vm-panel-msg" id="vm-tp-msg"></div>' +
+        '<div class="vm-panel-list" id="vm-tp-mine-wrap" style="display:none">' +
+          '<h3>Yayınladığın konular</h3><div id="vm-tp-mine"></div>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(overlay);
+
+    overlay.addEventListener("click", function (e) {
+      if (e.target === overlay) closePanel();
+    });
+    overlay.querySelector("#vm-tp-close").addEventListener("click", closePanel);
+    var input = overlay.querySelector("#vm-tp-file");
+    var drop = overlay.querySelector("#vm-tp-drop");
+    input.addEventListener("change", function () {
+      if (input.files && input.files[0]) handleFile(input.files[0]);
+      input.value = "";
+    });
+    ["dragenter", "dragover"].forEach(function (ev) {
+      drop.addEventListener(ev, function (e) {
+        e.preventDefault(); drop.classList.add("vm-drag");
+      });
+    });
+    ["dragleave", "drop"].forEach(function (ev) {
+      drop.addEventListener(ev, function (e) {
+        e.preventDefault(); drop.classList.remove("vm-drag");
+      });
+    });
+    drop.addEventListener("drop", function (e) {
+      var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (f) handleFile(f);
+    });
+    overlay.querySelector("#vm-tp-publish").addEventListener("click", publish);
+    return overlay;
+  }
+
+  function showMsg(html, ok) {
+    var msg = overlay.querySelector("#vm-tp-msg");
+    msg.className = "vm-panel-msg " + (ok ? "vm-panel-msg-ok" : "vm-panel-msg-err");
+    msg.innerHTML = html;
+  }
+  function clearMsg() {
+    var msg = overlay.querySelector("#vm-tp-msg");
+    msg.className = "vm-panel-msg";
+    msg.innerHTML = "";
+  }
+
+  function handleFile(file) {
+    clearMsg();
+    parsedTopics = [];
+    overlay.querySelector("#vm-tp-publish").disabled = true;
+    overlay.querySelector("#vm-tp-preview").innerHTML =
+      '<div class="vm-tp-preview">Dosya okunuyor…</div>';
+    file.text().then(function (code) {
+      var rawList = parseTopicCode(code, file.name);
+      parsedTopics = rawList.map(normalizeTopic);
+      renderPreview();
+      overlay.querySelector("#vm-tp-publish").disabled = false;
+    }).catch(function (err) {
+      overlay.querySelector("#vm-tp-preview").innerHTML = "";
+      showMsg("Dosya işlenemedi: " + esc(err.message || err), false);
+    });
+  }
+
+  function renderPreview() {
+    var html = parsedTopics.map(function (t) {
+      var warns = [];
+      if (t._autoQuiz) warns.push("Quiz yoktu; bölüm özetlerinden otomatik quiz üretildi.");
+      if (!t.cases.length) warns.push("Vaka yok; dosyanın içinde vaka bulunamadı.");
+      if (!countImages(t)) warns.push("Görsel yok.");
+      var pathImages = Object.keys(t.images).some(function (h) {
+        return t.images[h].some(function (im) {
+          return im.src && im.src.indexOf("data:") !== 0 &&
+            !/^https?:\/\//i.test(im.src);
+        });
+      });
+      if (pathImages) {
+        warns.push("Bazı görseller dosya yolu kullanıyor; o dosyalar repoda " +
+          "yoksa görünmez. Gömülü görselli JS en güvenlisi.");
+      }
+      if (window.__VM_TOPIC_MAP__ && window.__VM_TOPIC_MAP__[t.id]) {
+        warns.push("Aynı kimlikli konu zaten var; yayınlayınca yerinde güncellenir, sırası değişmez.");
+      }
+      return '<div class="vm-tp-preview">' +
+        '<div style="color:var(--muted);font-weight:800;font-size:13px;text-transform:uppercase">' +
+          esc(t.course) + '</div>' +
+        '<div style="font-size:20px;font-weight:800;color:var(--primary-dark)">' +
+          esc(t.title) + '</div>' +
+        (t.intro ? '<div style="margin-top:6px">' + esc(firstSentence(t.intro, 200)) + '</div>' : '') +
+        '<div class="vm-tp-chips">' +
+          '<span class="vm-tp-chip">' + t.sections.length + ' bölüm</span>' +
+          '<span class="vm-tp-chip">' + countImages(t) + ' görsel</span>' +
+          '<span class="vm-tp-chip">' + t.quiz.length + ' quiz sorusu</span>' +
+          '<span class="vm-tp-chip">' + t.cases.length + ' vaka</span>' +
+          '<span class="vm-tp-chip">özet hazır</span>' +
+        '</div>' +
+        warns.map(function (w) {
+          return '<div class="vm-tp-warn">⚠️ ' + esc(w) + '</div>';
+        }).join("") +
+      '</div>';
+    }).join("");
+    overlay.querySelector("#vm-tp-preview").innerHTML = html;
+  }
+
+  function publish() {
+    if (!parsedTopics.length) return;
+    var btn = overlay.querySelector("#vm-tp-publish");
+    btn.disabled = true;
+    btn.textContent = "Yayınlanıyor…";
+    clearMsg();
+    var chain = Promise.resolve();
+    parsedTopics.forEach(function (t) {
+      var clean = JSON.parse(JSON.stringify(t));
+      delete clean._autoQuiz;
+      chain = chain.then(function () {
+        return window.__VM_STORAGE__.saveSharedTopic(clean);
+      });
+    });
+    chain.then(function () {
+      btn.textContent = "🚀 Konuyu yayınla";
+      showMsg("✅ Konu yayınlandı. Dersin altında, sıranın sonunda görünür." +
+        '<br><button type="button" class="vm-panel-btn vm-panel-btn-primary" ' +
+        'onclick="location.reload()" style="margin-top:10px">' +
+        'Sayfayı yenile ve konuyu gör</button>', true);
+      loadMine();
+    }).catch(function (err) {
+      btn.disabled = false;
+      btn.textContent = "🚀 Konuyu yayınla";
+      showMsg("Yayınlanamadı: " + esc(err.message || err), false);
+    });
+  }
+
+  function loadMine() {
+    if (!window.__VM_STORAGE__.listSharedTopics) return;
+    window.__VM_STORAGE__.listSharedTopics().then(function (list) {
+      var wrap = overlay.querySelector("#vm-tp-mine-wrap");
+      var box = overlay.querySelector("#vm-tp-mine");
+      if (!list.length) { wrap.style.display = "none"; box.innerHTML = ""; return; }
+      box.innerHTML = "";
+      list.forEach(function (item) {
+        var row = document.createElement("div");
+        row.className = "vm-panel-item";
+        row.innerHTML = '<div class="vm-panel-item-main"><b></b><small></small></div>' +
+          '<button type="button" class="vm-panel-btn vm-panel-btn-danger">Sil</button>';
+        row.querySelector("b").textContent = item.title;
+        row.querySelector("small").textContent = item.course;
+        row.querySelector("button").addEventListener("click", function () {
+          if (!confirm('"' + item.title + '" silinsin mi?')) return;
+          window.__VM_STORAGE__.deleteSharedTopic(item.id).then(function () {
+            showMsg("Konu silindi. Sayfayı yenileyince listeden kalkar.", true);
+            loadMine();
+          }).catch(function (err) {
+            showMsg("Silinemedi: " + esc(err.message || err), false);
+          });
+        });
+        box.appendChild(row);
+      });
+      wrap.style.display = "block";
+    }).catch(function () {});
+  }
+
+  function openPanel() {
+    mountOverlay();
+    overlay.classList.add("vm-open");
+    overlay.scrollTop = 0;
+    loadMine();
+  }
+  function closePanel() {
+    if (overlay) overlay.classList.remove("vm-open");
+  }
+
+  // ---------- Onay paneli ----------
+  var approvalsOverlay = null;
+  function mountApprovals() {
+    if (approvalsOverlay) return approvalsOverlay;
+    approvalsOverlay = document.createElement("div");
+    approvalsOverlay.className = "vm-panel-overlay";
+    approvalsOverlay.innerHTML =
+      '<div class="vm-panel-card">' +
+        '<div class="vm-panel-head"><h2>👥 Kullanıcı Onayları</h2>' +
+        '<button type="button" class="vm-panel-close" aria-label="Kapat">✕</button></div>' +
+        '<p class="vm-panel-sub">Google ile giriş yapanlar burada onay bekler. ' +
+        'Onayladığın kullanıcı siteye girebilir; reddettiğin giremez.</p>' +
+        '<div id="vm-ap-list">Yükleniyor…</div>' +
+        '<div class="vm-panel-msg" id="vm-ap-msg"></div>' +
+      '</div>';
+    document.body.appendChild(approvalsOverlay);
+    approvalsOverlay.addEventListener("click", function (e) {
+      if (e.target === approvalsOverlay) approvalsOverlay.classList.remove("vm-open");
+    });
+    approvalsOverlay.querySelector(".vm-panel-close").addEventListener("click", function () {
+      approvalsOverlay.classList.remove("vm-open");
+    });
+    return approvalsOverlay;
+  }
+
+  function refreshApprovals() {
+    var box = approvalsOverlay.querySelector("#vm-ap-list");
+    box.textContent = "Yükleniyor…";
+    window.__VM_STORAGE__.listAccessRequests().then(function (list) {
+      updateBadge(list.length);
+      if (!list.length) {
+        box.innerHTML = '<div class="vm-tp-preview">Onay bekleyen kullanıcı yok. 🎉</div>';
+        return;
+      }
+      box.innerHTML = "";
+      list.forEach(function (req) {
+        var row = document.createElement("div");
+        row.className = "vm-panel-item";
+        row.innerHTML = '<div class="vm-panel-item-main"><b></b><small></small></div>' +
+          '<button type="button" class="vm-panel-btn vm-panel-btn-primary">Onayla</button>' +
+          '<button type="button" class="vm-panel-btn vm-panel-btn-danger">Reddet</button>';
+        row.querySelector("b").textContent = req.name || "(isim yok)";
+        row.querySelector("small").textContent = req.email || "";
+        var btns = row.querySelectorAll("button");
+        btns[0].addEventListener("click", function () {
+          btns[0].disabled = btns[1].disabled = true;
+          window.__VM_STORAGE__.approveRequest(req).then(refreshApprovals);
+        });
+        btns[1].addEventListener("click", function () {
+          if (!confirm((req.name || req.email) + " reddedilsin mi?")) return;
+          btns[0].disabled = btns[1].disabled = true;
+          window.__VM_STORAGE__.rejectRequest(req).then(refreshApprovals);
+        });
+        box.appendChild(row);
+      });
+    }).catch(function (err) {
+      box.innerHTML = "";
+      var msg = approvalsOverlay.querySelector("#vm-ap-msg");
+      msg.className = "vm-panel-msg vm-panel-msg-err";
+      msg.textContent = "İstekler alınamadı: " + (err.message || err);
+    });
+  }
+
+  function openApprovals() {
+    mountApprovals();
+    approvalsOverlay.classList.add("vm-open");
+    approvalsOverlay.scrollTop = 0;
+    refreshApprovals();
+  }
+
+  // ---------- Sol menü altlığı ----------
+  var footer = null;
+  var badgeEl = null;
+  var lastBadgeCheck = 0;
+
+  function updateBadge(count) {
+    if (!badgeEl) return;
+    badgeEl.textContent = count;
+    badgeEl.style.display = count > 0 ? "inline-block" : "none";
+  }
+
+  function buildFooter() {
+    footer = document.createElement("div");
+    footer.id = "vm-menu-footer";
+    footer.innerHTML =
+      '<button type="button" class="vm-mf-btn" id="vm-mf-add">➕ Konu Ekle</button>' +
+      '<button type="button" class="vm-mf-btn" id="vm-mf-approvals">👥 Kullanıcı Onayları ' +
+      '<span class="vm-mf-badge" style="display:none">0</span></button>' +
+      '<div id="vm-mf-user"><span id="vm-mf-name"></span>' +
+      '<button type="button" id="vm-mf-signout">Çıkış</button></div>';
+    badgeEl = footer.querySelector(".vm-mf-badge");
+    footer.querySelector("#vm-mf-add").addEventListener("click", openPanel);
+    footer.querySelector("#vm-mf-approvals").addEventListener("click", openApprovals);
+    footer.querySelector("#vm-mf-signout").addEventListener("click", function () {
+      window.__VM_STORAGE__.signOut().then(function () { location.reload(); });
+    });
+    return footer;
+  }
+
+  function ensureFooter() {
+    var access = window.__VM_ACCESS__;
+    if (!access || !access.approved) return;
+    var aside = document.querySelector(".pc-menu aside");
+    if (!aside) return;
+    if (!footer) buildFooter();
+    if (footer.parentNode !== aside || aside.lastElementChild !== footer) {
+      aside.appendChild(footer);
+    }
+    var user = access.user || {};
+    var nameEl = footer.querySelector("#vm-mf-name");
+    var name = user.displayName || user.email || "Hesabım";
+    if (nameEl.textContent !== name) nameEl.textContent = name;
+    footer.querySelector("#vm-mf-add").style.display = access.isAdmin ? "flex" : "none";
+    footer.querySelector("#vm-mf-approvals").style.display = access.isAdmin ? "flex" : "none";
+    if (access.isAdmin && Date.now() - lastBadgeCheck > 20000) {
+      lastBadgeCheck = Date.now();
+      window.__VM_STORAGE__.listAccessRequests()
+        .then(function (list) { updateBadge(list.length); })
+        .catch(function () {});
+    }
+  }
+
+  setInterval(ensureFooter, 600);
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape") return;
+    closePanel();
+    if (approvalsOverlay) approvalsOverlay.classList.remove("vm-open");
+  });
+
+  window.__VM_TOPIC_PANEL__ = {
+    open: openPanel,
+    close: closePanel,
+    openApprovals: openApprovals,
+    _parse: parseTopicCode,
+    _normalize: normalizeTopic
+  };
+})();
