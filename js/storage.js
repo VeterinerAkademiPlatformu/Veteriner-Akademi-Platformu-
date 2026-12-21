@@ -266,6 +266,9 @@
         return Object.assign({ uid: d.id }, d.data());
       }).filter(function (r) { return r.status === "pending"; })
         .sort(function (a, b) {
+          var ao = typeof a.order === "number" ? a.order : 1000;
+          var bo = typeof b.order === "number" ? b.order : 1000;
+          if (ao !== bo) return ao - bo;
           return String(a.createdAt || "").localeCompare(String(b.createdAt || ""));
         });
     });
@@ -366,6 +369,7 @@
           topicJson: topicJson,
           course: clone.course || "",
           title: clone.title || "",
+          order: typeof clone.order === "number" ? clone.order : null,
           createdAt: snap.exists() ? (snap.data().createdAt || now) : now,
           updatedAt: now,
           createdBy: fb.user ? fb.user.uid : ""

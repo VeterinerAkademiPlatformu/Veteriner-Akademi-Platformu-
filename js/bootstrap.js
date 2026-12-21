@@ -44,7 +44,7 @@
   function loadScript(src) {
     return new Promise(function (resolve, reject) {
       var s = document.createElement("script");
-      s.src = src + (src.indexOf("?") < 0 ? "?v=va2" : "");
+      s.src = src + (src.indexOf("?") < 0 ? "?v=va4" : "");
       s.async = false;
       s.onload = resolve;
       s.onerror = function () { reject(new Error(src + " yüklenemedi")); };
@@ -136,7 +136,7 @@
     setStatus("Konular yükleniyor…");
     return window.__VM_STORAGE__.pullLocalStorageSync()
       .then(function () {
-        return fetch("topics/manifest.json?v=va2").then(function (r) {
+        return fetch("topics/manifest.json?v=va4").then(function (r) {
           if (!r.ok) throw new Error("topics/manifest.json bulunamadı");
           return r.json();
         });
@@ -172,20 +172,30 @@
         return Promise.all([sharedP, legacyP]);
       })
       .then(function (pair) {
-        (pair[0] || []).forEach(function (t) {
+        function mergeTopic(t, replaceExisting) {
           var idx = topics.findIndex(function (x) { return x.id === t.id; });
-          if (idx >= 0) topics[idx] = t;
-          else topics.push(t);
-        });
-        (pair[1] || []).forEach(function (t) {
-          if (!topics.some(function (x) { return x.id === t.id; })) {
-            topics.push(t);
+          if (idx >= 0) {
+            if (replaceExisting) topics[idx] = t;
+            return;
           }
-        });
+          if (typeof t.order === "number") {
+            var insertAt = topics.findIndex(function (x) {
+              return x.course === t.course &&
+                (typeof x.order !== "number" || x.order > t.order);
+            });
+            if (insertAt >= 0) {
+              topics.splice(insertAt, 0, t);
+              return;
+            }
+          }
+          topics.push(t);
+        }
+        (pair[0] || []).forEach(function (t) { mergeTopic(t, true); });
+        (pair[1] || []).forEach(function (t) { mergeTopic(t, false); });
         if (!topics.length) throw new Error("Hiç konu yüklenemedi");
         buildGlobals();
         setStatus("Uygulama açılıyor…");
-        return import("./app.js?v=va2");
+        return import("./app.js?v=va4");
       })
       .then(function () {
         setLoading(false);

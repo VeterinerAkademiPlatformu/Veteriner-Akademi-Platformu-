@@ -1,8 +1,10 @@
 // Sol menü altlığı (Konu Ekle + onaylar + kullanıcı/çıkış) ve
 // site içi Konu Ekle paneli.
 // Konu Ekle: hazır JS dosyası seçilir; ders, konu, bölümler, görseller,
-// özetler, quiz ve vakalar otomatik işlenip yayınlanır. Yayınlanan konu
-// onaylı bütün kullanıcılara görünür.
+// özetler, quiz ve vakalar otomatik işlenip yayınlanır. Yayınla denince
+// konu JS'i GitHub repo'suna otomatik commit edilir; bot görselleri ve
+// manifest'i düzenler. Konu ayrıca anında görünmesi için Firestore'a da
+// kaydedilir ve onaylı bütün kullanıcılara görünür.
 (function () {
   "use strict";
 
@@ -59,7 +61,17 @@
       "border-radius:16px;background:var(--cream);padding:11px 14px;margin-bottom:8px}",
     ".vm-panel-item-main{flex:1;min-width:0;line-height:1.4}",
     ".vm-panel-item-main small{color:var(--muted);display:block;overflow:hidden;" +
-      "text-overflow:ellipsis;white-space:nowrap}"
+      "text-overflow:ellipsis;white-space:nowrap}",
+    ".vm-gh-box{border:1.5px solid var(--line);border-radius:18px;background:var(--cream);" +
+      "padding:14px 16px;margin-bottom:16px;line-height:1.5}",
+    ".vm-gh-box p{margin:6px 0;color:var(--muted);font-size:14px}",
+    ".vm-gh-box small{color:var(--muted);display:block;margin-top:8px;line-height:1.45}",
+    ".vm-gh-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}",
+    ".vm-gh-row input{flex:1;min-width:220px;border:1.5px solid var(--line);border-radius:999px;" +
+      "padding:10px 16px;font:inherit;background:var(--surface);color:var(--ink)}",
+    "#vm-gh-status{font-weight:800;font-size:13px}",
+    ".vm-gh-ok{color:var(--primary)}",
+    ".vm-gh-no{color:#9a3b1e}"
   ].join("\n");
   document.head.appendChild(style);
 
@@ -276,6 +288,9 @@
     });
     var topic = {
       id: id,
+      order: (typeof raw.order === "number" ? raw.order
+        : typeof raw.sira === "number" ? raw.sira
+        : typeof raw["sıra"] === "number" ? raw["sıra"] : null),
       course: course,
       title: title,
       author: String(raw.author || raw.yazar || ""),
@@ -308,6 +323,114 @@
   // ---------- Konu Ekle paneli ----------
   var overlay = null;
   var parsedTopics = [];
+  var lastSource = { code: "", name: "" };
+
+  // ---------- GitHub otomatik commit ----------
+  var GH_OWNER = "VeterinerAkademiPlatformu";
+  var GH_REPO = "Veteriner-Akademi-Platformu-";
+  var GH_TOKEN_KEY = "vm-github-token";
+  var GH_BRANCH_KEY = "vm-github-branch";
+
+  function ghToken() {
+    try { return (localStorage.getItem(GH_TOKEN_KEY) || "").trim(); }
+    catch (e) { return ""; }
+  }
+  function updateGhStatus() {
+    if (!overlay) return;
+    var el = overlay.querySelector("#vm-gh-status");
+    if (!el) return;
+    if (ghToken()) {
+      el.textContent = "● bağlı";
+      el.className = "vm-gh-ok";
+    } else {
+      el.textContent = "● bağlı değil";
+      el.className = "vm-gh-no";
+    }
+  }
+  function utf8Base64(str) {
+    var bytes = new TextEncoder().encode(str);
+    var bin = "";
+    var chunk = 0x8000;
+    for (var i = 0; i < bytes.length; i += chunk) {
+      bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+    }
+    return btoa(bin);
+  }
+  function ghFetch(path, options) {
+    options = options || {};
+    options.headers = Object.assign({
+      "Authorization": "Bearer " + ghToken(),
+      "Accept": "application/vnd.github+json",
+      "X-GitHub-Api-Version": "2022-11-28"
+    }, options.headers || {});
+    return fetch("https://api.github.com" + path, options).then(function (r) {
+      return r.text().then(function (text) {
+        var data = null;
+        try { data = text ? JSON.parse(text) : null; } catch (e) {}
+        if (!r.ok) {
+          var err = new Error((data && data.message) || ("GitHub hatası: " + r.status));
+          err.status = r.status;
+          err.data = data;
+          throw err;
+        }
+        return data;
+      });
+    });
+  }
+  function ghBranch() {
+    var cached = "";
+    try { cached = localStorage.getItem(GH_BRANCH_KEY) || ""; } catch (e) {}
+    if (cached) return Promise.resolve(cached);
+    return ghFetch("/repos/" + GH_OWNER + "/" + GH_REPO).then(function (repo) {
+      var branch = (repo && repo.default_branch) || "main";
+      try { localStorage.setItem(GH_BRANCH_KEY, branch); } catch (e) {}
+      return branch;
+    });
+  }
+  function ghCommitFile(path, content, message) {
+    return ghBranch().then(function (branch) {
+      var apiPath = "/repos/" + GH_OWNER + "/" + GH_REPO + "/contents/" +
+        path.split("/").map(encodeURIComponent).join("/");
+      function getSha() {
+        return ghFetch(apiPath + "?ref=" + encodeURIComponent(branch))
+          .then(function (data) { return data && data.sha ? data.sha : null; })
+          .catch(function (err) {
+            if (err.status === 404) return null;
+            throw err;
+          });
+      }
+      function put(sha) {
+        var body = { message: message, content: utf8Base64(content), branch: branch };
+        if (sha) body.sha = sha;
+        return ghFetch(apiPath, { method: "PUT", body: JSON.stringify(body) });
+      }
+      return getSha().then(put).catch(function (err) {
+        if (err.status === 409 || err.status === 422) {
+          return getSha().then(put);
+        }
+        throw err;
+      }).then(function (data) {
+        return {
+          path: path,
+          branch: branch,
+          commitUrl: data && data.commit ? data.commit.html_url : "",
+          fileUrl: data && data.content ? data.content.html_url : ""
+        };
+      });
+    });
+  }
+  function topicFileContent(topic) {
+    if (parsedTopics.length === 1 && lastSource.code) return lastSource.code;
+    var clean = JSON.parse(JSON.stringify(topic));
+    delete clean._autoQuiz;
+    return "// " + topic.course + " > " + topic.title + "\n" +
+      "window.__VM_REGISTER_TOPIC__(" + JSON.stringify(clean, null, 1) + ");\n";
+  }
+  function ghCommitTopic(topic) {
+    var path = "topics/" + slugify(topic.course) + "/" + slugify(topic.id) + ".js";
+    return ghCommitFile(path, topicFileContent(topic),
+      "Konu Ekle: " + topic.title);
+  }
 
   function mountOverlay() {
     if (overlay) return overlay;
@@ -319,8 +442,22 @@
         '<div class="vm-panel-head"><h2>➕ Konu Ekle</h2>' +
         '<button type="button" class="vm-panel-close" id="vm-tp-close" aria-label="Kapat">✕</button></div>' +
         '<p class="vm-panel-sub">Hazır konu <b>JS dosyasını</b> seç ya da sürükleyip bırak. ' +
-        'Ders, konu, bölümler, görseller, özetler, quiz ve vakalar otomatik işlenir; ' +
-        'yayınlayınca onaylı herkes görür. Yeni dersse otomatik açılır.</p>' +
+        'Ders, konu, bölümler, görseller, özetler, quiz ve vakalar otomatik işlenir. ' +
+        '<b>Yayınla</b> deyince konu GitHub repo\'suna otomatik commit edilir; ' +
+        'bot görselleri çıkarıp manifest\'i ve sırayı düzenler. Yeni dersse otomatik açılır.</p>' +
+        '<div class="vm-gh-box">' +
+          '<div><b>🐙 GitHub otomatik commit</b> <span id="vm-gh-status"></span></div>' +
+          '<p>Token sadece bu tarayıcıda saklanır, siteye veya repo\'ya yazılmaz.</p>' +
+          '<div class="vm-gh-row">' +
+            '<input id="vm-gh-token" type="password" autocomplete="off" ' +
+            'placeholder="GitHub token (github_pat_...)">' +
+            '<button type="button" class="vm-panel-btn vm-panel-btn-primary" id="vm-gh-save">Bağlan</button>' +
+            '<button type="button" class="vm-panel-btn" id="vm-gh-clear">Sil</button>' +
+          '</div>' +
+          '<small>Token oluşturma: GitHub → Settings → Developer settings → ' +
+          'Fine-grained tokens → sadece bu repo → Repository permissions → ' +
+          'Contents: <b>Read and write</b>.</small>' +
+        '</div>' +
         '<label id="vm-tp-drop">' +
           '<strong>📄 JS dosyasını buraya bırak</strong><br>' +
           '<span style="color:var(--muted)">ya da seçmek için tıkla</span>' +
@@ -330,7 +467,7 @@
         '<div id="vm-tp-preview"></div>' +
         '<div class="vm-panel-actions">' +
           '<button type="button" class="vm-panel-btn vm-panel-btn-primary" id="vm-tp-publish" disabled>' +
-          '🚀 Konuyu yayınla</button>' +
+          '🚀 Yayınla + GitHub\'a commit et</button>' +
         '</div>' +
         '<div class="vm-panel-msg" id="vm-tp-msg"></div>' +
         '<div class="vm-panel-list" id="vm-tp-mine-wrap" style="display:none">' +
@@ -364,6 +501,30 @@
       if (f) handleFile(f);
     });
     overlay.querySelector("#vm-tp-publish").addEventListener("click", publish);
+    overlay.querySelector("#vm-gh-save").addEventListener("click", function () {
+      var input = overlay.querySelector("#vm-gh-token");
+      var token = (input.value || "").trim();
+      if (!token) {
+        showMsg("Önce GitHub token\'ını yapıştır.", false);
+        return;
+      }
+      try {
+        localStorage.setItem(GH_TOKEN_KEY, token);
+        localStorage.removeItem(GH_BRANCH_KEY);
+      } catch (e) {}
+      input.value = "";
+      updateGhStatus();
+      showMsg("✅ GitHub bağlandı. Artık Yayınla deyince konu repo\'ya otomatik commit edilir.", true);
+    });
+    overlay.querySelector("#vm-gh-clear").addEventListener("click", function () {
+      try {
+        localStorage.removeItem(GH_TOKEN_KEY);
+        localStorage.removeItem(GH_BRANCH_KEY);
+      } catch (e) {}
+      updateGhStatus();
+      showMsg("GitHub bağlantısı bu tarayıcıdan silindi.", true);
+    });
+    updateGhStatus();
     return overlay;
   }
 
@@ -385,6 +546,7 @@
     overlay.querySelector("#vm-tp-preview").innerHTML =
       '<div class="vm-tp-preview">Dosya okunuyor…</div>';
     file.text().then(function (code) {
+      lastSource = { code: code, name: file.name };
       var rawList = parseTopicCode(code, file.name);
       parsedTopics = rawList.map(normalizeTopic);
       renderPreview();
@@ -426,6 +588,8 @@
           '<span class="vm-tp-chip">' + t.quiz.length + ' quiz sorusu</span>' +
           '<span class="vm-tp-chip">' + t.cases.length + ' vaka</span>' +
           '<span class="vm-tp-chip">özet hazır</span>' +
+          (typeof t.order === "number"
+            ? '<span class="vm-tp-chip">sıra ' + t.order + '</span>' : "") +
         '</div>' +
         warns.map(function (w) {
           return '<div class="vm-tp-warn">⚠️ ' + esc(w) + '</div>';
@@ -437,29 +601,64 @@
 
   function publish() {
     if (!parsedTopics.length) return;
+    if (!ghToken()) {
+      showMsg("🐙 Önce yukarıdan GitHub token\'ını bağla. " +
+        "Token olmadan konu repo\'ya otomatik commit edilemez.", false);
+      var tokenInput = overlay.querySelector("#vm-gh-token");
+      if (tokenInput) tokenInput.focus();
+      return;
+    }
     var btn = overlay.querySelector("#vm-tp-publish");
     btn.disabled = true;
-    btn.textContent = "Yayınlanıyor…";
+    btn.textContent = "GitHub'a commit ediliyor…";
     clearMsg();
+    var commitResults = [];
     var chain = Promise.resolve();
     parsedTopics.forEach(function (t) {
-      var clean = JSON.parse(JSON.stringify(t));
-      delete clean._autoQuiz;
       chain = chain.then(function () {
-        return window.__VM_STORAGE__.saveSharedTopic(clean);
+        return ghCommitTopic(t).then(function (result) {
+          commitResults.push(result);
+        });
       });
     });
     chain.then(function () {
-      btn.textContent = "🚀 Konuyu yayınla";
-      showMsg("✅ Konu yayınlandı. Dersin altında, sıranın sonunda görünür." +
+      btn.textContent = "Anında görünmesi için yayınlanıyor…";
+      var saveChain = Promise.resolve();
+      parsedTopics.forEach(function (t) {
+        var clean = JSON.parse(JSON.stringify(t));
+        delete clean._autoQuiz;
+        saveChain = saveChain.then(function () {
+          return window.__VM_STORAGE__.saveSharedTopic(clean);
+        });
+      });
+      return saveChain.then(function () { return true; })
+        .catch(function () { return false; });
+    }).then(function (instantOk) {
+      btn.disabled = false;
+      btn.textContent = "🚀 Yayınla + GitHub'a commit et";
+      var links = commitResults.map(function (r) {
+        var label = esc(r.path);
+        return r.commitUrl
+          ? '<a href="' + esc(r.commitUrl) + '" target="_blank" rel="noopener">' + label + '</a>'
+          : label;
+      }).join("<br>");
+      showMsg("✅ GitHub'a otomatik commit edildi:<br>" + links +
+        "<br>Bot görselleri çıkarıp manifest'i ve konu sırasını düzenleyecek." +
+        (instantOk
+          ? "<br>Konu ayrıca anında görünmesi için yayınlandı."
+          : "<br>Anlık yayın tamamlanamadı; bot ve site yayını bitince konu görünür.") +
         '<br><button type="button" class="vm-panel-btn vm-panel-btn-primary" ' +
         'onclick="location.reload()" style="margin-top:10px">' +
         'Sayfayı yenile ve konuyu gör</button>', true);
       loadMine();
     }).catch(function (err) {
       btn.disabled = false;
-      btn.textContent = "🚀 Konuyu yayınla";
-      showMsg("Yayınlanamadı: " + esc(err.message || err), false);
+      btn.textContent = "🚀 Yayınla + GitHub'a commit et";
+      var hint = "";
+      if (err.status === 401) hint = " Token geçersiz veya süresi dolmuş olabilir.";
+      else if (err.status === 403) hint = " Token'ın bu repo için Contents: Read and write izni olmalı.";
+      else if (err.status === 404) hint = " Repo veya branch bulunamadı; token'ın bu repo'ya erişimi olmalı.";
+      showMsg("GitHub'a commit edilemedi: " + esc(err.message || err) + hint, false);
     });
   }
 
