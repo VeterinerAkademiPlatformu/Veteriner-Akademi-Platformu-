@@ -13,7 +13,7 @@
           if (real) { img.src = real; img.removeAttribute("data-vm-src"); }
           io.unobserve(img);
         });
-      }, { rootMargin: "600px 0px" })
+      }, { rootMargin: "300px 0px" })
     : null;
 
   function prepare(img) {
@@ -27,7 +27,7 @@
     if (!io) return;
     // Ekrana yakınsa hiç bekletme.
     var r = img.getBoundingClientRect();
-    if (r.top < window.innerHeight + 600 && r.bottom > -600) return;
+    if (r.top < window.innerHeight + 300 && r.bottom > -300) return;
     img.setAttribute("data-vm-src", src);
     img.src = PLACEHOLDER;
     io.observe(img);
@@ -50,4 +50,18 @@
   }
   if (document.body) start();
   else document.addEventListener("DOMContentLoaded", start);
+})();
+
+// Mobilde kasmayı artıran efektleri hafiflet.
+(function () {
+  var st = document.createElement("style");
+  st.textContent = [
+    "@media (max-width:768px){",
+    "*{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}",
+    ".fade-in{animation:none!important}",
+    "figure,section{content-visibility:auto;contain-intrinsic-size:auto 320px}",
+    "img{content-visibility:auto}",
+    "}"
+  ].join("");
+  document.head.appendChild(st);
 })();
