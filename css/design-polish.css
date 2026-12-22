@@ -602,3 +602,100 @@ body:has(.night-mode) .vmr-headings-btn svg,
     overflow:hidden !important;max-height:100dvh !important;
   }
 }
+
+
+/* ---------- Alt çubuk (sadece mobil) ----------
+   Beşli, hep görünür, kenarlardan boşluklu yüzen hap.
+   Simge üstte, etiket altta; aktif öğede kayan hap vurgu.
+   PC'de hiç görünmez, sol menü aynen kalır. */
+.vm-bottombar{display:none}
+.vm-study-page{display:none}
+@media (max-width:1023px){
+  .vm-bottombar{
+    display:flex;position:fixed;z-index:70;
+    left:12px;right:12px;
+    bottom:calc(10px + env(safe-area-inset-bottom,0px));
+    height:64px;border-radius:24px;padding:6px;
+    background:rgba(18,60,46,.94);
+    -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+    box-shadow:0 10px 28px rgba(10,30,22,.35);
+  }
+  .vm-bottombar .vm-bb-pill{
+    position:absolute;top:6px;bottom:6px;left:6px;
+    width:calc((100% - 12px)/5);border-radius:18px;
+    background:rgba(240,164,60,.22);
+    transition:transform .32s cubic-bezier(.4,0,.2,1);
+    pointer-events:none;
+  }
+  .vm-bottombar button{
+    position:relative;flex:1 1 0;min-width:0;
+    display:flex;flex-direction:column;align-items:center;
+    justify-content:center;gap:2px;
+    background:none;border:0;padding:0;cursor:pointer;
+    color:#cfd8c8;font:inherit;
+    transition:color .25s ease,transform .15s ease;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .vm-bottombar button:active{transform:scale(.94)}
+  .vm-bottombar button svg{
+    width:23px;height:23px;flex:none;
+    transition:transform .25s ease;
+  }
+  .vm-bottombar button span{
+    font-size:10.5px;font-weight:700;line-height:1;
+    white-space:nowrap;
+  }
+  .vm-bottombar button.vm-bb-active{color:#f5b04c}
+  .vm-bottombar button.vm-bb-active svg{transform:translateY(-1px) scale(1.08)}
+  /* Eski tek Menü düğmesi artık yok, çubukta var */
+  .vm-menu-fab{display:none !important}
+  /* Okuma düğmeleri çubuğun üstüne çıkar */
+  .vm-icon-headings,.vm-icon-sentence{
+    bottom:calc(88px + env(safe-area-inset-bottom,0px)) !important;
+  }
+  .pc-main{padding-bottom:96px !important}
+  body.vm-home .pc-main{padding-bottom:0 !important}
+
+  /* Çalışma + Araçlar tek sayfa */
+  .vm-study-page{
+    display:block;position:fixed;inset:0;z-index:60;
+    overflow-y:auto;overscroll-behavior:contain;
+    background:var(--surface,#f7efdd);color:var(--ink,#22301f);
+    padding:calc(18px + env(safe-area-inset-top,0px)) 16px
+      calc(104px + env(safe-area-inset-bottom,0px));
+    opacity:0;transform:translateY(14px);pointer-events:none;
+    transition:opacity .28s ease,transform .28s ease;
+  }
+  .vm-study-page.vm-open{
+    opacity:1;transform:none;pointer-events:auto;
+  }
+  .vm-study-page h2{
+    font-size:22px;font-weight:800;margin:0 0 4px;
+    color:var(--primary-dark,#123c2e);
+  }
+  .vm-study-page .vm-sp-sub{
+    font-size:13px;color:var(--muted,#6b7563);margin:0 0 16px;
+  }
+  .vm-study-page h3{
+    font-size:13px;font-weight:800;letter-spacing:.04em;
+    text-transform:uppercase;color:var(--primary,#1d5c43);
+    margin:18px 0 8px;
+  }
+  .vm-study-page .vm-sp-item{
+    display:flex;width:100%;align-items:center;gap:10px;
+    text-align:left;font:inherit;font-weight:700;font-size:14.5px;
+    color:inherit;background:var(--cream,#fff8ea);
+    border:1px solid var(--line,#e3d5b8);border-radius:16px;
+    padding:13px 14px;margin:0 0 8px;cursor:pointer;
+    transition:border-color .2s ease,transform .15s ease;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .vm-study-page .vm-sp-item:active{transform:scale(.985)}
+  .vm-study-page .vm-sp-item::after{
+    content:"›";margin-left:auto;font-size:18px;
+    color:var(--muted,#6b7563);
+  }
+}
+@media (prefers-reduced-motion:reduce){
+  .vm-bottombar .vm-bb-pill,.vm-study-page{transition:none}
+}
