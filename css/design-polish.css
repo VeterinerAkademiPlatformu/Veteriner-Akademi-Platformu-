@@ -315,3 +315,98 @@ body:has(.night-mode) .vmhi-row-num{
 body:has(.night-mode) .vmhi-row-arrow{color:#8fa398 !important}
 body:has(.night-mode) .vmhi-row-all{background:rgba(232,161,58,.14) !important}
 body:has(.night-mode) .vmhi-course-empty{color:#a9b8a4 !important;border-color:#3d4a40}
+
+
+/* ---------- Telefon: sol menü aşağıdan açılan sayfa ----------
+   Menü açıkken improvements.js aside'a .vm-menu-sheet ekler;
+   sayfa alttan yukarı kayar, üstte tutamaç görünür. Dışarı
+   basınca ya da tutamacı aşağı sürükleyince kapanır. */
+@media (max-width:1023px){
+  .pc-menu aside.vm-menu-sheet{
+    position:fixed !important;
+    left:0 !important;right:0 !important;
+    top:auto !important;bottom:0 !important;
+    width:100% !important;max-width:none !important;
+    height:min(88dvh,780px) !important;
+    max-height:88dvh !important;
+    margin:0 !important;
+    border-radius:24px 24px 0 0 !important;
+    transform:none !important;
+    box-shadow:0 -18px 50px rgba(0,0,0,.35) !important;
+    padding-bottom:calc(14px + env(safe-area-inset-bottom,0px)) !important;
+    animation:vm-menu-up .28s ease;
+  }
+  @keyframes vm-menu-up{
+    from{transform:translateY(52px);opacity:.55}
+    to{transform:translateY(0);opacity:1}
+  }
+  .vm-menu-handle{
+    position:sticky;top:0;z-index:6;
+    flex:0 0 auto;align-self:stretch;
+    height:20px;margin:-4px 0 2px;
+    display:flex;align-items:center;justify-content:center;
+    cursor:grab;touch-action:none;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .vm-menu-handle::after{
+    content:"";width:46px;height:5px;border-radius:999px;
+    background:color-mix(in srgb,var(--primary,#1e5c46) 38%,transparent);
+  }
+}
+
+/* ---------- Sunum üst düğmeleri: yazı yok, sadece simge ----------
+   Çık ✕, Menü ☰, Araçlar ⚙, arama kendi simgesi. Başlık
+   ortada tek satır, taşarsa üç noktayla kesilir; düğmeler
+   artık ekran dışına taşmaz. */
+@media (max-width:1023px){
+  .vm-pres-topbar{
+    display:flex !important;align-items:center !important;
+    gap:6px !important;width:100% !important;
+    max-width:100% !important;box-sizing:border-box !important;
+    padding-left:8px !important;padding-right:8px !important;
+    overflow:hidden !important;
+  }
+  .vm-pres-topbar>*{min-width:0 !important}
+  .vm-pres-title{
+    flex:1 1 auto !important;min-width:0 !important;
+    overflow:hidden !important;text-overflow:ellipsis !important;
+    white-space:nowrap !important;text-align:center !important;
+  }
+  .vm-pres-title p,.vm-pres-title span{
+    overflow:hidden !important;text-overflow:ellipsis !important;
+    white-space:nowrap !important;
+  }
+  .vm-pres-icon-btn{
+    width:36px !important;height:36px !important;
+    min-width:36px !important;min-height:36px !important;
+    padding:0 !important;border-radius:50% !important;
+    display:inline-flex !important;align-items:center !important;
+    justify-content:center !important;flex:0 0 auto !important;
+    font-size:0 !important;line-height:1 !important;gap:0 !important;
+    background:#fff8ea !important;color:#123c2e !important;
+    border:1px solid rgba(18,60,46,.18) !important;
+    box-shadow:0 3px 10px rgba(0,0,0,.18) !important;
+  }
+  .vm-pres-icon-btn>*{font-size:0 !important}
+  .vm-pres-icon-btn svg{width:17px !important;height:17px !important}
+  .vm-pres-icon-btn[data-vm-icon]::before{
+    content:attr(data-vm-icon);
+    font-size:17px;font-weight:800;line-height:1;
+  }
+  .vm-pres-icon-btn[data-vm-icon] svg{display:none !important}
+}
+
+/* ---------- Başlıklar düğmesi gece kipinde ----------
+   Turuncu hap gece göz alıyor; koyu yeşil zemin, krem yazı,
+   simge turuncu kalır, yine de belli olur. */
+body:has(.night-mode) .vmr-headings-btn,
+.night-mode .vmr-headings-btn{
+  background:#202e26 !important;
+  border-color:#3d4a40 !important;
+  color:#f2ead8 !important;
+  box-shadow:0 10px 26px rgba(0,0,0,.45) !important;
+}
+body:has(.night-mode) .vmr-headings-btn svg,
+.night-mode .vmr-headings-btn svg{
+  color:var(--accent,#e8a13a) !important;
+}
