@@ -278,9 +278,11 @@
     add(b, "vm-bubble-btn");
     b.classList.remove("vm-icon-only", "vm-icon-headings",
       "vm-icon-sentence");
-    Array.prototype.slice.call(b.childNodes).forEach(function (n) {
-      if (n.nodeType === 3) n.remove();
-    });
+    /* Düğmenin yazı düğümü silinmez: o düğüm uygulamanın
+       (React) düğümü. Silinirse cümle modu açılınca uygulama
+       simgeyi değiştirirken o düğümü yerinde bulamayıp hata
+       veriyor, ekran boşalıp yeşil zemin kalıyordu. Yazı,
+       CSS'te font-size:0 ile zaten görünmez. */
     var holder = b.querySelector(".vm-bubble-icon");
     if (!holder) {
       holder = document.createElement("span");
