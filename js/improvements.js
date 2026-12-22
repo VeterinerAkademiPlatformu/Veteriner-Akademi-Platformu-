@@ -549,7 +549,16 @@
     } else if (id === "pres") {
       openGroup("Sunum");
     } else if (id === "menu") {
-      if (menuOpen()) closeMenu(); else openMenu();
+      /* Dersler/Sunum listesi Çalışma sayfasının altında açık
+         kalmış olabilir; kapatılmazsa menünün üstünde o görünür
+         ve Menü'ye basmak Sunum'a atmış gibi olur. */
+      var courseClose2 = document.querySelector(
+        "#vmhi-course.vmhi-course-open .vmhi-course-close");
+      if (courseClose2) {
+        courseClose2.click();
+        if (!menuOpen()) openMenu();
+      } else if (menuOpen()) closeMenu();
+      else openMenu();
     }
     setActive(i);
   }
