@@ -699,3 +699,32 @@ body:has(.night-mode) .vmr-headings-btn svg,
 @media (prefers-reduced-motion:reduce){
   .vm-bottombar .vm-bb-pill,.vm-study-page{transition:none}
 }
+
+
+/* ---------- Çubuk düzeltmeleri ----------
+   Menü düğmesi çubukta gizlenmez, menüdeki yinelenen
+   öğeler telefonda görünmez, kaydırma kilidi sadece
+   gerçekten boş ana sayfada, tam ekranda çubuk yok. */
+@media (max-width:1023px){
+  .vm-bottombar button{display:flex !important}
+  .vm-menu-dup{display:none !important}
+  .pc-menu{overflow:hidden !important;height:100dvh !important}
+  .pc-menu aside{
+    height:100% !important;
+    padding-bottom:calc(104px + env(safe-area-inset-bottom,0px)) !important;
+  }
+  body.vm-home > *{overflow:visible !important;max-height:none !important}
+  body.vm-home > #root{
+    overflow:hidden !important;max-height:100dvh !important;
+  }
+  .vm-study-page{
+    overflow-y:auto !important;touch-action:pan-y;
+    -webkit-overflow-scrolling:touch;
+  }
+  .vm-bottombar{
+    transition:transform .3s ease,opacity .3s ease;
+  }
+  body.vm-fullscreen .vm-bottombar{
+    transform:translateY(130%);opacity:0;pointer-events:none;
+  }
+}
