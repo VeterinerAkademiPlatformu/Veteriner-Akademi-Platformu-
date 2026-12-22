@@ -1,4 +1,5 @@
-// Sol menü altlığı (Konu Ekle + onaylar + kullanıcı/çıkış) ve
+// Sol menüde Yardım altında yönetim + hesap bölümü
+// (Konu Ekle, Dosya Yükle, onaylar, kullanıcılar, çıkış) ve
 // site içi Konu Ekle paneli.
 // Konu Ekle: hazır JS dosyası seçilir; ders, konu, bölümler, görseller,
 // özetler, quiz ve vakalar otomatik işlenip yayınlanır. Yayınla denince
@@ -11,24 +12,30 @@
 
   var style = document.createElement("style");
   style.textContent = [
-    "#vm-menu-footer{position:fixed;bottom:0;right:0;width:min(88vw,360px);z-index:50;" +
-      "box-sizing:border-box;margin:0;padding:12px 20px calc(10px + env(safe-area-inset-bottom,0px));" +
-      "background:var(--surface);border-top:1px solid var(--line);" +
-      "box-shadow:0 -14px 32px rgba(0,0,0,.14)}",
-    "@media (min-width:1024px){#vm-menu-footer{right:auto;left:0;width:288px;" +
-      "padding-left:16px;padding-right:16px}}",
-    "@media (min-width:1280px){#vm-menu-footer{width:304px}}",
-    ".vm-mf-btn{display:flex;width:100%;align-items:center;justify-content:center;gap:8px;" +
-      "border-radius:16px;padding:10px 14px;font-weight:800;cursor:pointer;font:inherit;" +
-      "margin-bottom:8px;transition:transform .12s}",
+    /* Sabit değil: Yardım bölümünün altında, menüyle birlikte kayar. */
+    "#vm-menu-footer{position:static;width:auto;box-sizing:border-box;" +
+      "margin:22px 0 0;padding:16px 0 calc(6px + env(safe-area-inset-bottom,0px));" +
+      "background:transparent;border-top:1px solid var(--line)}",
+    ".vm-mf-head{margin:0 2px 10px;font-size:13px;font-weight:800;" +
+      "letter-spacing:.06em;text-transform:uppercase;color:var(--primary)}",
+    ".vm-mf-btn{display:flex;width:100%;align-items:center;justify-content:flex-start;gap:12px;" +
+      "border-radius:18px;padding:13px 15px;font-weight:800;cursor:pointer;font:inherit;" +
+      "margin-bottom:9px;text-align:left;transition:transform .12s}",
     ".vm-mf-btn:active{transform:scale(.97)}",
-    "#vm-mf-add,#vm-mf-upload{background:var(--accent);border:2px solid var(--accent);color:#2b1d05}",
-    "#vm-mf-approvals,#vm-mf-users{background:var(--cream);border:1.5px solid var(--line);color:var(--primary-dark)}",
+    ".vm-mf-ico{font-size:18px;line-height:1;flex-shrink:0}",
+    ".vm-mf-grow{flex:1;min-width:0}",
+    ".vm-mf-chev{font-size:18px;line-height:1;opacity:.55;flex-shrink:0}",
+    "#vm-mf-add,#vm-mf-upload{background:var(--accent);border:1.5px solid #c9821e;color:#2b1d05}",
+    "#vm-mf-approvals,#vm-mf-users{background:#fff;border:1.5px solid var(--line);color:var(--primary-dark)}",
     ".vm-user-avatar{width:38px;height:38px;border-radius:999px;object-fit:cover;flex-shrink:0}",
     ".vm-user-initial{display:flex;align-items:center;justify-content:center;background:var(--primary);color:#fff8ea;font-weight:800;font-size:16px}",
     "#vm-us-search{width:100%;box-sizing:border-box;border:1.5px solid var(--line);border-radius:999px;background:var(--cream);color:var(--ink);padding:11px 16px;font:inherit;font-size:16px;outline:none;margin-bottom:14px}",
     ".vm-mf-badge{background:#b43c28;color:#fff;border-radius:999px;padding:1px 9px;font-size:13px}",
-    "#vm-mf-user{display:flex;align-items:center;gap:8px;padding:4px 2px 2px}",
+    "#vm-mf-user{display:flex;align-items:center;gap:10px;margin-top:14px;" +
+      "padding:14px 2px 2px;border-top:1px solid var(--line)}",
+    "#vm-mf-initial{width:34px;height:34px;border-radius:999px;background:var(--primary);" +
+      "color:#fff8ea;display:flex;align-items:center;justify-content:center;" +
+      "font-weight:900;font-size:15px;flex-shrink:0}",
     "#vm-mf-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" +
       "font-weight:800;color:var(--primary-dark);font-size:14px}",
     "#vm-mf-signout{background:var(--primary-dark);color:#fff8ea;border:0;border-radius:999px;" +
@@ -81,8 +88,6 @@
     "#vm-gh-status{font-weight:800;font-size:13px}",
     ".vm-gh-ok{color:var(--primary)}",
     ".vm-gh-no{color:#9a3b1e}",
-    ".vm-mf-row{display:flex;gap:8px}",
-    ".vm-mf-row .vm-mf-btn{flex:1;width:auto}",
     ".vm-up-drop{display:block;border:2px dashed var(--accent);" +
       "border-radius:20px;background:var(--cream);padding:26px 18px;" +
       "text-align:center;cursor:pointer;line-height:1.55}",
@@ -1322,13 +1327,22 @@
     footer = document.createElement("div");
     footer.id = "vm-menu-footer";
     footer.innerHTML =
-      '<div class="vm-mf-row">' +
-      '<button type="button" class="vm-mf-btn" id="vm-mf-add">➕ Konu Ekle</button>' +
-      '<button type="button" class="vm-mf-btn" id="vm-mf-upload">📤 Dosya Yükle</button></div>' +
-      '<button type="button" class="vm-mf-btn" id="vm-mf-approvals">👥 Kullanıcı Onayları ' +
-      '<span class="vm-mf-badge" style="display:none">0</span></button>' +
-      '<button type="button" class="vm-mf-btn" id="vm-mf-users">🧑‍🤝‍🧑 Kullanıcılar</button>' +
-      '<div id="vm-mf-user"><span id="vm-mf-name"></span>' +
+      '<h3 class="vm-mf-head" id="vm-mf-admin-head">Yönetim</h3>' +
+      '<button type="button" class="vm-mf-btn" id="vm-mf-add">' +
+      '<span class="vm-mf-ico">➕</span><span class="vm-mf-grow">Konu Ekle</span>' +
+      '<span class="vm-mf-chev">›</span></button>' +
+      '<button type="button" class="vm-mf-btn" id="vm-mf-upload">' +
+      '<span class="vm-mf-ico">📤</span><span class="vm-mf-grow">Dosya Yükle</span>' +
+      '<span class="vm-mf-chev">›</span></button>' +
+      '<button type="button" class="vm-mf-btn" id="vm-mf-approvals">' +
+      '<span class="vm-mf-ico">👥</span><span class="vm-mf-grow">Kullanıcı Onayları</span>' +
+      '<span class="vm-mf-badge" style="display:none">0</span>' +
+      '<span class="vm-mf-chev">›</span></button>' +
+      '<button type="button" class="vm-mf-btn" id="vm-mf-users">' +
+      '<span class="vm-mf-ico">🧑‍🤝‍🧑</span><span class="vm-mf-grow">Kullanıcılar</span>' +
+      '<span class="vm-mf-chev">›</span></button>' +
+      '<div id="vm-mf-user"><span id="vm-mf-initial"></span>' +
+      '<span id="vm-mf-name"></span>' +
       '<button type="button" id="vm-mf-signout">Çıkış</button></div>';
     badgeEl = footer.querySelector(".vm-mf-badge");
     footer.querySelector("#vm-mf-add").addEventListener("click", openPanel);
@@ -1354,12 +1368,17 @@
     var nameEl = footer.querySelector("#vm-mf-name");
     var name = user.displayName || user.email || "Hesabım";
     if (nameEl.textContent !== name) nameEl.textContent = name;
+    var initialEl = footer.querySelector("#vm-mf-initial");
+    var initial = name.trim().charAt(0).toLocaleUpperCase("tr-TR");
+    if (initialEl.textContent !== initial) initialEl.textContent = initial;
+    footer.querySelector("#vm-mf-admin-head").style.display =
+      access.isAdmin ? "block" : "none";
     footer.querySelector("#vm-mf-add").style.display = access.isAdmin ? "flex" : "none";
     footer.querySelector("#vm-mf-upload").style.display = access.isAdmin ? "flex" : "none";
     footer.querySelector("#vm-mf-approvals").style.display = access.isAdmin ? "flex" : "none";
     footer.querySelector("#vm-mf-users").style.display = access.isAdmin ? "flex" : "none";
-    // Sabit altlık menünün son öğelerini kapatmasın diye alt boşluğu ayarla.
-    var pad = (footer.offsetHeight + 18) + "px";
+    // Bölüm artık akışta; menünün altında sadece nefes boşluğu kalsın.
+    var pad = "calc(18px + env(safe-area-inset-bottom,0px))";
     if (aside.style.paddingBottom !== pad) aside.style.paddingBottom = pad;
     if (access.isAdmin && Date.now() - lastBadgeCheck > 20000) {
       lastBadgeCheck = Date.now();
