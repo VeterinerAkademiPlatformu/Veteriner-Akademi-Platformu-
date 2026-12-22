@@ -203,29 +203,24 @@
     h.setAttribute("aria-hidden", "true");
     a.insertBefore(h, a.firstChild);
 
-    var startY = null, dy = 0, startT = 0;
-    function down(e) {
-      startY = e.clientY; dy = 0; startT = Date.now();
-      dragging = true;
-      try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {}
-    }
-    function move(e) {
-      if (startY === null) return;
-      dy = Math.max(0, e.clientY - startY);
+    var startY = null, dy = 0, startT = 0, suppressClickUntil = 0;
+
+    function applyDrag(v) {
+      dy = Math.max(0, v);
       a.style.setProperty("transition", "none", "important");
       a.style.setProperty("transform",
         "translateY(" + dy + "px)", "important");
     }
-    function end() {
-      if (startY === null) return;
+    function finishDrag() {
       var velocity = dy / Math.max(1, Date.now() - startT);
-      startY = null; dragging = false;
+      dragging = false;
+      if (dy > 10) suppressClickUntil = Date.now() + 350;
       if (dy > 80 || (dy > 36 && velocity > 0.55)) {
         a.style.setProperty("transition",
           "transform .32s ease-in", "important");
         a.style.setProperty("transform", "translateY(105%)", "important");
         setTimeout(function () { closeMenu(); }, 320);
-      } else {
+      } else if (dy > 0) {
         a.style.setProperty("transition",
           "transform .25s ease", "important");
         a.style.setProperty("transform", "translateY(0)", "important");
@@ -237,11 +232,26 @@
       }
       dy = 0;
     }
+
+    /* Tutamaç ve üst başlık alanı: işaretçi ile sürükle */
+    function down(e) {
+      startY = e.clientY; dy = 0; startT = Date.now();
+      dragging = true;
+      try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {}
+    }
+    function move(e) {
+      if (startY === null) return;
+      applyDrag(e.clientY - startY);
+    }
+    function end() {
+      if (startY === null) return;
+      startY = null;
+      finishDrag();
+    }
     h.addEventListener("pointerdown", down);
     h.addEventListener("pointermove", move);
     h.addEventListener("pointerup", end);
     h.addEventListener("pointercancel", end);
-    /* Tutamaç dışında, sayfanın üst başlık alanından da sürükle */
     a.addEventListener("pointerdown", function (e) {
       if (e.target === h) return;
       if (e.target.closest && e.target.closest("button")) return;
@@ -252,6 +262,50 @@
     a.addEventListener("pointermove", move);
     a.addEventListener("pointerup", end);
     a.addEventListener("pointercancel", end);
+
+    /* Sayfanın her yerinden: içerik en üstteyken aşağı çekince
+       içerik değil sayfanın kendisi sürüklenir. İçerik
+       kaydırılabiliyorsa önce o kayar, tepeye gelince
+       çekmeye devam edersen sayfa kapanmaya gider. */
+    var tY = null, tActive = false;
+    a.addEventListener("touchstart", function (e) {
+      if (e.touches.length !== 1) { tY = null; return; }
+      tY = e.touches[0].clientY;
+      tActive = false;
+      dy = 0; startT = Date.now();
+    }, { passive: true });
+    a.addEventListener("touchmove", function (e) {
+      if (tY === null || e.touches.length !== 1) return;
+      var delta = e.touches[0].clientY - tY;
+      if (!tActive) {
+        if (delta > 6 && a.scrollTop <= 0) {
+          tActive = true;
+          dragging = true;
+          tY = e.touches[0].clientY;
+          startT = Date.now();
+        } else {
+          return;
+        }
+      }
+      e.preventDefault();
+      applyDrag(e.touches[0].clientY - tY);
+    }, { passive: false });
+    function touchEnd() {
+      if (tY === null) return;
+      tY = null;
+      if (tActive) { tActive = false; finishDrag(); }
+    }
+    a.addEventListener("touchend", touchEnd);
+    a.addEventListener("touchcancel", touchEnd);
+
+    /* Sürükledikten sonra alttaki satır yanlışlıkla açılmasın */
+    a.addEventListener("click", function (e) {
+      if (Date.now() < suppressClickUntil) {
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+      }
+    }, true);
   }
 
   /* Menü dışına (solundaki boşluk dahil) basınca kapat;
