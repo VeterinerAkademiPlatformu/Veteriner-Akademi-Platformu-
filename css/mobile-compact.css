@@ -457,20 +457,20 @@
   }
   .vmr-sentence-btn svg { width: 14px !important; height: 14px !important; }
 
-  /* ---------- Başlıklar: eski hâli, krem hap ---------- */
+  /* ---------- Başlıklar: Cümle seç gibi turuncu, belirgin hap ---------- */
   .vmr-headings-btn {
     left: 12px !important;
     bottom: calc(12px + env(safe-area-inset-bottom, 0px)) !important;
     width: auto !important;
     height: auto !important;
-    min-height: 0 !important;
-    padding: 8px 13px !important;
+    min-height: 36px !important;
+    padding: 7px 12px !important;
     border-radius: 999px !important;
-    border: 1px solid var(--line, #ddd2bd) !important;
-    background: var(--cream, #fff8ea) !important;
-    color: var(--primary-dark, #123c2e) !important;
+    border: 1px solid #c9821e !important;
+    background: var(--accent, #e8a13a) !important;
+    color: #2b1d05 !important;
     font-size: 13px !important;
-    font-weight: 800 !important;
+    font-weight: 900 !important;
     line-height: 1.2 !important;
     gap: 6px !important;
     justify-content: center !important;
@@ -480,15 +480,8 @@
     width: 16px !important;
     height: 16px !important;
   }
-  /* Yukarı ok, Başlıklar hapının sağında küçük daire */
-  #vm-top-btn {
-    width: 36px !important;
-    height: 36px !important;
-    font-size: 16px !important;
-  }
-  body:has(.vmr-headings-btn) #vm-top-btn {
-    left: 134px !important;
-  }
+  /* Yukarı ok butonu kaldırıldı */
+  #vm-top-btn { display: none !important; }
 
   /* İşaretliyken: 📌 dairesi + ✕ dairesi */
   .vmr-card > div[class*="text-[13px]"] > span[class~="bg-[var(--accent)]"] {
