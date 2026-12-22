@@ -584,7 +584,7 @@ body:has(.night-mode) .vmr-headings-btn svg,
 
   /* Çalışma + Araçlar tek sayfa */
   .vm-study-page{
-    display:block;position:fixed;inset:0;z-index:60;
+    display:block;position:fixed;inset:0;z-index:66;
     overflow-y:auto;overscroll-behavior:contain;
     background:var(--surface,#f7efdd);color:var(--ink,#22301f);
     padding:calc(18px + env(safe-area-inset-top,0px)) 16px

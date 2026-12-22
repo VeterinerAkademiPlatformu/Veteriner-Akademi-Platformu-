@@ -412,12 +412,22 @@
     }
   }
   function openGroup(label) {
-    var wasOpen = menuOpen();
-    if (wasOpen) closeMenu();
+    /* Önce hedefi aç, sonra menüyü kapat. Tersi olunca menü
+       kapanırken aside düğmeleri DOM'dan kalkıyor, tıklama
+       boşa düşüp ana sayfada kalınıyordu. */
+    var b = asideButton(label);
+    if (b) {
+      b.click();
+      if (menuOpen()) setTimeout(closeMenu, 80);
+      return;
+    }
+    /* Aside yoksa menüyü açıp düğme belirince bas. */
+    openMenu();
     setTimeout(function () {
-      var b = asideButton(label);
-      if (b) b.click();
-    }, wasOpen ? 120 : 0);
+      var b2 = asideButton(label);
+      if (b2) b2.click();
+      setTimeout(closeMenu, 80);
+    }, 350);
   }
   function cleanMenu() {
     var a = aside(); if (!a) return;
@@ -516,11 +526,11 @@
       if (page && page.classList.contains("vm-open")) {
         closePage(); return;
       }
-      closeMenu();
       if (!page) buildPage();
       page.scrollTop = 0;
       requestAnimationFrame(function () {
         page.classList.add("vm-open");
+        if (menuOpen()) setTimeout(closeMenu, 60);
       });
       setActive(i); return;
     }
