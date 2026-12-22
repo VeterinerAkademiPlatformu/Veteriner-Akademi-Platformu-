@@ -186,3 +186,13 @@
   .vmhi-course-search{width:min(150px,38vw) !important}
   .vmhi-course-titles h2{font-size:20px !important}
 }
+
+/* ---------- Başlıklar: Cümle seç gibi turuncu, belirgin ---------- */
+.vmr-headings-btn{
+  background:var(--accent,#e8a13a) !important;
+  border:1px solid #c9821e !important;
+  color:#2b1d05 !important;
+  font-weight:900 !important;
+  box-shadow:0 10px 26px rgba(18,60,46,.35) !important;
+}
+#vm-top-btn{display:none !important}
