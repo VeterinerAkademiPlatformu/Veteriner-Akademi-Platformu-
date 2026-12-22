@@ -399,3 +399,206 @@
   setInterval(schedule, 250);
   schedule();
 })();
+
+
+/* ---------- Alt çubuk (sadece mobil) ----------
+   Beşli: Ana Sayfa, Dersler, Sunum, Çalışma, Menü.
+   Çalışma, Çalışma+Araçlar gruplarını tek sayfada toplar.
+   PC'de çubuk oluşmaz, sol menü aynen kalır. */
+(function () {
+  "use strict";
+  if (window.__VM_BOTTOMBAR__) return;
+  window.__VM_BOTTOMBAR__ = true;
+  var mq = window.matchMedia("(max-width: 1023px)");
+  function clean(s) { return (s || "").replace(/\s+/g, " ").trim(); }
+  function aside() { return document.querySelector(".pc-menu aside"); }
+  function asideButton(label) {
+    var a = aside(); if (!a) return null;
+    var btns = a.querySelectorAll("button");
+    for (var i = 0; i < btns.length; i++) {
+      if (clean(btns[i].textContent).indexOf(label) === 0) return btns[i];
+    }
+    return null;
+  }
+  function menuOpen() {
+    return document.body &&
+      document.body.classList.contains("vm-menu-sheet-open");
+  }
+  function openMenu() {
+    if (menuOpen()) return;
+    var fab = document.querySelector(".vm-menu-fab");
+    if (!fab) {
+      var btns = document.querySelectorAll("button");
+      for (var i = 0; i < btns.length; i++) {
+        var b = btns[i];
+        if (b.closest && b.closest(".pc-menu aside")) continue;
+        if (/menüyü aç/i.test(b.getAttribute("aria-label") || "")) {
+          fab = b; break;
+        }
+      }
+    }
+    if (fab) fab.click();
+  }
+  function closeMenu() {
+    var a = aside(); if (!a) return;
+    var btns = a.querySelectorAll("button");
+    for (var i = 0; i < btns.length; i++) {
+      if (/menüyü kapat/i.test(
+          btns[i].getAttribute("aria-label") || "")) {
+        btns[i].click(); return;
+      }
+    }
+  }
+  function openGroup(label) {
+    openMenu();
+    setTimeout(function () {
+      var b = asideButton(label);
+      if (!b) return;
+      if (b.getAttribute("aria-expanded") === "false") b.click();
+      setTimeout(function () {
+        try { b.scrollIntoView({ block: "start", behavior: "smooth" }); }
+        catch (e) { b.scrollIntoView(); }
+      }, 380);
+    }, 80);
+  }
+
+  var ICON = {
+    home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg>',
+    book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-2-1.5-4.5-2-8-2v14c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2V4c-3.5 0-6 .5-8 2Z"/><path d="M12 6v14"/></svg>',
+    pres: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v3M8.5 21 12 19l3.5 2"/><path d="m10 8 4 2-4 2Z" fill="currentColor" stroke="none"/></svg>',
+    study: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg>',
+    menu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>'
+  };
+  var ITEMS = [
+    { id: "home", label: "Ana Sayfa", icon: ICON.home },
+    { id: "lessons", label: "Dersler", icon: ICON.book },
+    { id: "pres", label: "Sunum", icon: ICON.pres },
+    { id: "study", label: "Çalışma", icon: ICON.study },
+    { id: "menu", label: "Menü", icon: ICON.menu }
+  ];
+  var STUDY = ["Bugün Ne Çalışayım?", "İlerleme Haritası",
+    "Boşluk Doldurma", "İki Konuyu Karşılaştır", "Vaka Modu",
+    "Quiz Modu", "Ayırıcı Tanı", "Konu Özeti",
+    "Görselden Tanıma Kartları", "Şemada Kendini Test Et",
+    "Yanlışlarım", "Yıldızlılar", "Sınav Geri Sayımı ve Plan",
+    "Çalışma Sayacı"];
+  var TOOLS = ["Özet Çıktısı (Yazdır / PDF)", "Uygulama Gibi Kullan",
+    "Görsel Galerisi", "Kısaltmalar Sözlüğü",
+    "En Çok Geçen Terimler", "Doz Hesaplayıcı", "Normal Değerler",
+    "İçerik Kontrolü"];
+
+  var bar = null, page = null, active = 0;
+  function setActive(i) {
+    active = i;
+    if (!bar) return;
+    var btns = bar.querySelectorAll("button");
+    for (var k = 0; k < btns.length; k++) {
+      btns[k].classList.toggle("vm-bb-active", k === i);
+      if (k === i) btns[k].setAttribute("aria-current", "page");
+      else btns[k].removeAttribute("aria-current");
+    }
+    var pill = bar.querySelector(".vm-bb-pill");
+    if (pill) pill.style.transform = "translateX(" + (i * 100) + "%)";
+  }
+  function closePage() { if (page) page.classList.remove("vm-open"); }
+  function buildPage() {
+    page = document.createElement("div");
+    page.className = "vm-study-page";
+    var html = "<h2>Çalışma ve Araçlar</h2>" +
+      '<p class="vm-sp-sub">Tekrar, test ve hesap araçları tek sayfada.</p>';
+    html += "<h3>Çalışma</h3>";
+    STUDY.forEach(function (label) {
+      html += '<button type="button" class="vm-sp-item" data-label="' +
+        label + '">' + label + "</button>";
+    });
+    html += "<h3>Araçlar</h3>";
+    TOOLS.forEach(function (label) {
+      html += '<button type="button" class="vm-sp-item" data-label="' +
+        label + '">' + label + "</button>";
+    });
+    page.innerHTML = html;
+    page.addEventListener("click", function (e) {
+      var b = e.target.closest ? e.target.closest(".vm-sp-item") : null;
+      if (!b) return;
+      var target = asideButton(b.getAttribute("data-label"));
+      closePage();
+      if (target) target.click();
+    });
+    document.body.appendChild(page);
+  }
+  function go(i) {
+    var id = ITEMS[i].id;
+    if (id === "study") {
+      if (page && page.classList.contains("vm-open")) {
+        closePage(); return;
+      }
+      closeMenu();
+      if (!page) buildPage();
+      page.scrollTop = 0;
+      requestAnimationFrame(function () {
+        page.classList.add("vm-open");
+      });
+      setActive(i); return;
+    }
+    closePage();
+    if (id === "home") {
+      closeMenu();
+      var st = window.history.state;
+      var nav = st && typeof st.vmNav === "number" ? st.vmNav : 0;
+      if (nav > 0) window.history.go(-nav);
+      else window.scrollTo({ top: 0, behavior: "smooth" });
+    } else if (id === "lessons") {
+      openGroup("Dersler");
+    } else if (id === "pres") {
+      openGroup("Sunum");
+    } else if (id === "menu") {
+      if (menuOpen()) closeMenu(); else openMenu();
+    }
+    setActive(i);
+  }
+  function build() {
+    if (bar || !document.body) return;
+    bar = document.createElement("nav");
+    bar.className = "vm-bottombar";
+    bar.setAttribute("aria-label", "Ana gezinme");
+    var pill = document.createElement("div");
+    pill.className = "vm-bb-pill";
+    bar.appendChild(pill);
+    ITEMS.forEach(function (item, i) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.innerHTML = item.icon + "<span>" + item.label + "</span>";
+      b.addEventListener("click", function () { go(i); });
+      bar.appendChild(b);
+    });
+    document.body.appendChild(bar);
+    setActive(0);
+  }
+  function sync() {
+    if (!mq.matches) return;
+    build();
+    if (document.body.classList.contains("vm-home") && active !== 0 &&
+        !(page && page.classList.contains("vm-open"))) {
+      setActive(0);
+    }
+    if (document.querySelector("[data-pres-slide-area]") &&
+        active !== 2 && !menuOpen()) {
+      setActive(2);
+    }
+  }
+  if (window.MutationObserver) {
+    var scheduled = false;
+    new MutationObserver(function () {
+      if (scheduled) return;
+      scheduled = true;
+      requestAnimationFrame(function () {
+        scheduled = false;
+        try { sync(); } catch (e) {}
+      });
+    }).observe(document.documentElement,
+      { subtree: true, childList: true });
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", sync);
+  } else sync();
+})();
