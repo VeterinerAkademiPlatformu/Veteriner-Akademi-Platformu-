@@ -485,3 +485,36 @@ body:has(.night-mode) .vmr-headings-btn svg,
   *::-webkit-scrollbar-thumb{background:transparent !important}
   .pc-menu aside.vm-menu-sheet{touch-action:pan-y}
 }
+
+
+/* ---------- Telefonda yüzen düğmeler sadece simge ----------
+   Menü, Başlıklar, Cümle seç ve Tam ekran yazısız, yuvarlak
+   simge düğmesi olur. Okurken Menü altta ortada durur;
+   Başlıklar solda, Cümle seç sağda, hiçbiri içeriğin
+   üstüne binmez. */
+@media (max-width:1023px){
+  .vm-menu-fab{
+    width:46px !important;height:46px !important;
+    padding:0 !important;border-radius:50% !important;
+    font-size:0 !important;gap:0 !important;
+    display:flex !important;align-items:center;justify-content:center;
+  }
+  .vm-menu-fab svg{width:22px !important;height:22px !important}
+  body:has(#konu-not) .vm-menu-fab{
+    left:50% !important;right:auto !important;
+    transform:translateX(-50%);
+    bottom:calc(12px + env(safe-area-inset-bottom,0px)) !important;
+  }
+  .vm-icon-only{
+    width:44px !important;height:44px !important;
+    min-width:44px !important;min-height:44px !important;
+    padding:0 !important;border-radius:50% !important;
+    font-size:0 !important;gap:0 !important;
+    display:inline-flex !important;
+    align-items:center;justify-content:center;
+    overflow:hidden !important;white-space:nowrap !important;
+  }
+  .vm-icon-only svg{
+    width:21px !important;height:21px !important;flex:0 0 auto;
+  }
+}
