@@ -524,6 +524,55 @@
   function closePage() { if (page) page.classList.remove("vm-open"); }
   /* Konu notu acik mi? Aciksa Dersler listeye degil konuya doner. */
   function topicOpen() { return !!document.querySelector("#konu-not"); }
+  /* --- Gecmis yigini duzeltmesi ---
+     Menu/Dersler gecisleri yeni sayfa degil; uygulama her geciste
+     history.pushState atarsa geri dugmesi o kadar cok basmak
+     gerekiyordu. Sekme gecisinde push, replace'e cevrilir:
+     kayit cogalmaz, vmNav da ilerlemez. */
+  var suppressPushUntil = 0;
+  var origPushState = window.history.pushState.bind(window.history);
+  window.history.pushState = function (state, title, url) {
+    if (Date.now() < suppressPushUntil) {
+      try {
+        var cur = window.history.state;
+        if (state && cur && typeof state.vmNav === "number" &&
+            typeof cur.vmNav === "number") {
+          state = Object.assign({}, state, { vmNav: cur.vmNav });
+        }
+      } catch (e) {}
+      return window.history.replaceState(state, title, url);
+    }
+    return origPushState(state, title, url);
+  };
+  function noNewHistory() { suppressPushUntil = Date.now() + 700; }
+  function curNav() {
+    var st = window.history.state;
+    return st && typeof st.vmNav === "number" ? st.vmNav : null;
+  }
+  /* Konu hangi gecmis kaydinda acildi, hatirla. Geri dugmesi
+     arada biriken kayitlari tek seferde atlasin. */
+  var topicNav = null, topicTitle = "";
+  function trackTopic() {
+    var el = document.querySelector("#konu-not");
+    if (!el) { topicNav = null; topicTitle = ""; return; }
+    var h = el.querySelector("h1,h2");
+    var t = h ? clean(h.textContent) : "";
+    if (topicNav === null) { topicNav = curNav(); topicTitle = t; }
+    else if (t && topicTitle && t !== topicTitle) {
+      topicNav = curNav(); topicTitle = t;
+    }
+  }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest ? e.target.closest("button") : null;
+    if (!b || clean(b.textContent) !== "Önceki ekrana dön") return;
+    if (!topicOpen()) return;
+    var cur = curNav();
+    if (cur === null || topicNav === null || cur <= topicNav) return;
+    e.preventDefault();
+    e.stopPropagation();
+    e.stopImmediatePropagation();
+    window.history.go(-(cur - topicNav + 1));
+  }, true);
   function closeCourse() {
     if (window.__VM_CLOSE_COURSE__) window.__VM_CLOSE_COURSE__();
   }
@@ -606,6 +655,7 @@
       if (nav > 0) window.history.go(-nav);
       else window.scrollTo({ top: 0, behavior: "smooth" });
     } else if (id === "lessons") {
+      if (topicOpen() || menuOpen()) noNewHistory();
       if (topicOpen()) {
         /* Acik konu var: liste acma, menuyu/liste katmanini kapatip
            konuyu goster. Konudan geri ile cikilirsa #konu-not kalkar,
@@ -616,6 +666,7 @@
         openGroup("Dersler");
       }
     } else if (id === "menu") {
+      noNewHistory();
       /* Dersler listesi Çalışma sayfasının altında açık kalmış
          olabilir; kapatılmazsa menünün üstünde o görünür. */
       var courseOpen = document.querySelector(
@@ -648,6 +699,7 @@
   }
   function sync() {
     if (!mq.matches) return;
+    trackTopic();
     build();
     cleanMenu();
     if (bar) {
