@@ -144,7 +144,7 @@
       t.author = "";
       t.authorSub = "";
     });
-    // Konu ve sunum kapağında başlığın altındaki yazar satırı.
+    // Konu kapağında başlığın altındaki yazar satırı.
     all("article h1").forEach(function (h1) {
       var p = h1.nextElementSibling;
       if (p && p.tagName === "P" && !p.querySelector("[data-word-btn]") &&
@@ -172,11 +172,11 @@
         '<div class="vmhi-result">Tavuk Enfeksiyöz Anemisi<small>Kanatlı Hastalıkları · Etken bölümüne git</small></div></div>'
     },
     {
-      caption: "2. Konuyu aç; notu bölüm bölüm oku, sunum moduyla slayt gibi de gezebilirsin.",
+      caption: "2. Konuyu aç; notu bölüm bölüm oku, başlıklar arasında hızlı gez.",
       html: '<div class="vmhi-phone"><h4>1. Etken</h4>' +
         '<p class="vmhi-note-text">Apoptin, enfekte hücrede <span class="vmhi-mark">apoptozu</span> başlatır.</p>' +
         '<div class="vmhi-line"></div><div class="vmhi-line vmhi-line-short"></div>' +
-        '<div class="vmhi-line"></div><span class="vmhi-btn">🎞️ Sunum modu</span></div>'
+        '<div class="vmhi-line"></div><span class="vmhi-btn">📖 Notu oku</span></div>'
     },
     {
       caption: "3. Bir kelimeye bas; kendi açıklamanı yaz ya da “Açıklama yok / Sonra yazarım”ı işaretle.",
@@ -324,7 +324,7 @@
     var steps = el("ol", "vmhi-steps");
     [
       "Ana aramadan kelimeyi ya da konuyu bul.",
-      "Notu oku; istersen sunum modunda slayt gibi gez.",
+      "Notu oku; başlıklara basarak bölüm bölüm gez.",
       "Kelimeye basıp kendi açıklamanla not defterine ekle.",
       "İfade için uzun basıp sürükle, cümle için “Cümle seç”i kullan.",
       "Not defterinde biriktir; “sonra yazarım” dediklerini tamamla.",
@@ -704,7 +704,7 @@
   }
 })();
 
-// Menü sayfaları: sol menüde Dersler, Sunum, Çalışma ve Araçlar
+// Menü sayfaları: sol menüde Dersler, Çalışma ve Araçlar
 // başlıklarına basınca alt menü açılmak yerine sayfada liste açılır.
 // Telefonda tek sıra, PC'de iki sütun; her satırda başlık, altında
 // kısa açıklama ve sağda ok olur. Satıra basınca menüdeki asıl
@@ -768,8 +768,7 @@
     /* Alt menü kapları sol menüde hiç görünmez; listeler sayfa
        olarak açılır. Kaplar DOM'da durur, içindeki asıl düğmeler
        programla tıklanmaya devam eder. */
-    /* Yalnızca alt menü kapları: ızgara kapları ve Sunum listesi.
-       Sunum kapalıyken sonraki kutu Dersler bölümüdür, o gizlenmez. */
+    /* Yalnızca alt menü kapları gizlenir. */
     ".pc-menu aside button[aria-expanded] + div[class*=\'grid-rows-\']{",
     "  display:none !important}",
     ".pc-menu aside button[aria-expanded] + div.fade-in{",
@@ -957,14 +956,13 @@
     else if (state.page === "section") renderSection(filter);
   }
 
-  // ---------- dersler / sunum: önce ders listesi ----------
+  // ---------- dersler: önce ders listesi ----------
   function openCourses(mode, headerBtn, homeBtn) {
     build();
     state = { page: "courses", section: "", course: "",
-              mode: mode, headerBtn: headerBtn, homeBtn: homeBtn || null };
-    titleEl.textContent = mode === "sunum" ? "Sunum" : "Dersler";
-    subEl.textContent = mode === "sunum"
-      ? "Önce ders, sonra konu seç" : "Ders seç, konuları gör";
+              mode: "ders", headerBtn: headerBtn, homeBtn: homeBtn || null };
+    titleEl.textContent = "Dersler";
+    subEl.textContent = "Ders seç, konuları gör";
     showPage();
   }
   function renderCourses(filter) {
@@ -985,34 +983,21 @@
     state.page = "topics";
     state.course = course;
     titleEl.textContent = course;
-    subEl.textContent = topicsOf(course).length + " konu" +
-      (state.mode === "sunum" ? "  ·  sunum için konu seç" : "  ·  baştan itibaren");
+    subEl.textContent = topicsOf(course).length + " konu  ·  baştan itibaren";
     showPage();
   }
   function renderTopics(filter) {
     var items = [];
-    if (state.mode === "sunum" && !norm(filter)) {
-      items.push({
-        icon: "🎞️", title: "Tüm konular", all: true,
-        desc: "Dersi baştan sunumda aç",
-        onClick: function () {
-          origin = { kind: "topics", course: state.course, mode: state.mode };
-          openSunum(null);
-        }
-      });
-    }
     topicsOf(state.course).forEach(function (topic, i) {
       var sections = (topic.sections || []).length;
       var desc = cleanIntro(topic);
       items.push({
         icon: String(i + 1), num: true, title: topic.title,
         desc: (desc ? desc + " " : "") +
-          "(" + (sections ? sections + " bölüm" : "konuyu aç") +
-          (state.mode === "sunum" ? ", sunumda aç" : "") + ")",
+          "(" + (sections ? sections + " bölüm" : "konuyu aç") + ")",
         onClick: function () {
           origin = { kind: "topics", course: state.course, mode: state.mode };
-          if (state.mode === "sunum") openSunum(topic);
-          else openDers(topic);
+          openDers(topic);
         }
       });
     });
@@ -1115,52 +1100,6 @@
       if (retry) clickOriginal(retry);
     }, 350);
   }
-  function sunumSelectedCourse() {
-    var aside = document.querySelector(".pc-menu aside");
-    if (!aside) return "";
-    var ps = aside.querySelectorAll("p");
-    for (var i = 0; i < ps.length; i++) {
-      var t = ps[i].textContent.replace(/\s+/g, " ").trim();
-      if (t.indexOf("2. Konu seç") === 0) {
-        return t.replace(/^2\. Konu seç\s*·\s*/, "");
-      }
-    }
-    return "";
-  }
-  function openSunum(topic) {
-    closeCourse();
-    var wanted = topic ? topic.title : "Tüm konular";
-    function pressTopic() {
-      var btn = findTopicButton(wanted, false);
-      if (btn) clickOriginal(btn);
-    }
-    function pressCourseThenTopic() {
-      var courseBtn = findCourseButton(state.course, false);
-      if (courseBtn) clickOriginal(courseBtn);
-      setTimeout(pressTopic, 300);
-    }
-    var selected = sunumSelectedCourse();
-    if (selected === state.course) { pressTopic(); return; }
-    if (selected) {
-      // Başka ders seçili: önce ders listesine dön.
-      var btns = asideButtons();
-      for (var i = 0; i < btns.length; i++) {
-        if (btns[i].textContent.replace(/\s+/g, " ").trim() === "Derslere dön") {
-          clickOriginal(btns[i]);
-          break;
-        }
-      }
-      setTimeout(pressCourseThenTopic, 200);
-      return;
-    }
-    // Sunum bölümünü aç, dersi seç, konu düğmesi belirince bas.
-    if (state.headerBtn &&
-        state.headerBtn.getAttribute("aria-expanded") !== "true") {
-      clickOriginal(state.headerBtn);
-    }
-    setTimeout(pressCourseThenTopic, 120);
-  }
-
   /* ---------- geri tuşu: geldiğin listeye dön ---------- */
   var BACK_LABELS = ["Aramaya dön", "Araçlara dön",
                      "Çalışmaya dön", "Konulara dön"];
@@ -1169,8 +1108,6 @@
     for (var i = 0; i < btns.length; i++) {
       var t = btns[i].textContent.replace(/\s+/g, " ").trim();
       if (t === name) return btns[i];
-      if (name === "Sunum" && btns[i].hasAttribute("aria-expanded") &&
-          t.indexOf("Sunum") === 0) return btns[i];
     }
     return null;
   }
@@ -1189,10 +1126,7 @@
       var topics = window.__VM_TOPICS__ || [];
       for (var i = 0; i < topics.length; i++) {
         if (topics[i] && topics[i].title === title) {
-          var mode = (origin && origin.kind === "topics" &&
-                      origin.course === topics[i].course)
-            ? (origin.mode || "ders") : "ders";
-          return { course: topics[i].course, mode: mode,
+          return { course: topics[i].course, mode: "ders",
                    label: "Konulara dön" };
         }
       }
@@ -1237,19 +1171,6 @@
   });
   relabelBackButtons();
 
-  // Mobil alt çubuk için açık gezinme arayüzü.
-  // Gizlenmiş React menü düğmelerine programatik click göndermek yerine
-  // aynı liste ekranlarını doğrudan açar; eski menü akışı korunur.
-  window.__VM_NAV__ = {
-    openCourses: function (mode) {
-      var name = mode === "sunum" ? "Sunum" : "Dersler";
-      openCourses(mode === "sunum" ? "sunum" : "ders", headerButtonFor(name), null);
-    },
-    openSection: function (section) {
-      openSection(section, headerButtonFor(section), null);
-    }
-  };
-
   // Menü başlığına basışı yakala: alt menü yerine sayfa aç.
   document.addEventListener("click", function (e) {
     if (bypass) return;
@@ -1269,9 +1190,8 @@
       if (target.section) {
         openSection(target.section, headerButtonFor(target.section), btn);
       } else {
-        state.mode = target.mode;
-        state.headerBtn =
-          headerButtonFor(target.mode === "sunum" ? "Sunum" : "Dersler");
+        state.mode = "ders";
+        state.headerBtn = headerButtonFor("Dersler");
         openTopics(target.course, btn);
       }
       return;
@@ -1287,16 +1207,13 @@
     if (text === "Çalışma" || text === "Araçlar") {
       stop(); openSection(text, btn); return;
     }
-    if (btn.hasAttribute("aria-expanded") && text.indexOf("Sunum") === 0) {
-      stop(); openCourses("sunum", btn); return;
-    }
     // Alt menü bir şekilde açıksa ders düğmesi de sayfaya gitsin.
     if (courseNames().indexOf(text) >= 0) {
       stop();
       state.headerBtn = null;
       origin = null;
       openTopics(text, null);
-      state.mode = btn.hasAttribute("aria-expanded") ? "ders" : "sunum";
+      state.mode = "ders";
       titleEl.textContent = text;
       subEl.textContent = topicsOf(text).length + " konu";
       render("");
@@ -1544,22 +1461,10 @@
       var subEl = list.querySelector(".vmhi-course-titles p");
       var title = titleEl ? clean(titleEl.textContent) : "";
       if (!title) return null;
-      return { kind: "list", title: title,
-        mode: subEl && subEl.textContent.indexOf("sunum") >= 0
-          ? "sunum" : "ders" };
+      return { kind: "list", title: title, mode: "ders" };
     }
     var main = document.querySelector("main");
     if (!main) return null;
-    if (document.querySelector("[data-pres-slide-area]")) {
-      var spans = main.querySelectorAll("span, h1, h2");
-      for (var i = 0; i < spans.length; i++) {
-        var topic = topicByTitle(clean(spans[i].textContent));
-        if (topic) {
-          return { kind: "sunum", title: topic.title, course: topic.course };
-        }
-      }
-      return null;
-    }
     var note = main.querySelector("#konu-not");
     if (note) {
       var h1 = note.querySelector("h1");
@@ -1633,11 +1538,10 @@
   function restore() {
     if (!saved) return Promise.resolve(false);
     if (saved.kind === "list") {
-      if (["Dersler", "Sunum", "Çalışma", "Araçlar"].indexOf(saved.title) >= 0) {
+      if (["Dersler", "Çalışma", "Araçlar"].indexOf(saved.title) >= 0) {
         return openList(saved.title, "", "");
       }
-      return openList(saved.mode === "sunum" ? "Sunum" : "Dersler",
-        saved.title, "");
+      return openList("Dersler", saved.title, "");
     }
     if (saved.kind === "topic") {
       return openList("Dersler", saved.course, saved.title)
@@ -1647,9 +1551,6 @@
           }
           return ok;
         });
-    }
-    if (saved.kind === "sunum") {
-      return openList("Sunum", saved.course, saved.title);
     }
     if (saved.kind === "screen") {
       var btn = asideButton(saved.title.replace(/\?$/, ""));
@@ -1662,11 +1563,7 @@
   function reached() {
     var now = detect();
     if (!now || !saved) return false;
-    if (now.kind !== saved.kind) {
-      // Sunum yerine konu notu açıldıysa da kabul et.
-      if (!(saved.kind === "sunum" && now.kind === "topic" &&
-            now.title === saved.title)) return false;
-    }
+    if (now.kind !== saved.kind) return false;
     return now.title === saved.title;
   }
 

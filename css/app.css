@@ -2484,108 +2484,6 @@ mark {
   animation: slide-in-right 0.28s ease-out;
 }
 
-@keyframes pres-next {
-  from {
-    transform: translateX(56px);
-    opacity: 0;
-  }
-
-  to {
-    transform: translateX(0);
-    opacity: 1;
-  }
-}
-
-@keyframes pres-prev {
-  from {
-    transform: translateX(-56px);
-    opacity: 0;
-  }
-
-  to {
-    transform: translateX(0);
-    opacity: 1;
-  }
-}
-
-.pres-next {
-  animation: pres-next 0.32s ease-out;
-}
-
-.pres-prev {
-  animation: pres-prev 0.32s ease-out;
-}
-
-/* Sunum hazırlık ekranı: yumuşak giriş, adım tikleri, küçük dönen halka. */
-
-@keyframes pres-prep-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-.pres-prep-ring {
-  width: 64px;
-  height: 64px;
-  border-radius: 9999px;
-  border: 6px solid rgba(255, 248, 234, 0.25);
-  border-top-color: var(--accent);
-  animation: pres-prep-spin 0.8s linear infinite;
-}
-
-.pres-prep-spinner {
-  display: inline-block;
-  width: 14px;
-  height: 14px;
-  border-radius: 9999px;
-  border: 2.5px solid rgba(251, 227, 174, 0.35);
-  border-top-color: var(--accent);
-  animation: pres-prep-spin 0.7s linear infinite;
-}
-
-@keyframes pres-prep-in {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.pres-prep-in {
-  animation: pres-prep-in 0.38s ease-out;
-}
-
-@keyframes pres-step-check {
-  0% {
-    transform: scale(0.6);
-  }
-
-  60% {
-    transform: scale(1.18);
-  }
-
-  100% {
-    transform: scale(1);
-  }
-}
-
-.pres-step-check {
-  animation: pres-step-check 0.28s ease-out;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .pres-prep-in, .pres-step-check, .pres-next, .pres-prev {
-    animation: none;
-  }
-
-  .pres-prep-spinner, .pres-prep-ring {
-    animation-duration: 1.6s;
-  }
-}
 
 .fade-in {
   animation: fade-in 0.2s ease-out;
@@ -2622,7 +2520,7 @@ mark {
        column-count: 1 !important;
 }
 
-/* Ders görselleri kabında kesilmez: figür, galeri, sunum ve tam ekran
+/* Ders görselleri kabında kesilmez: figür, galeri ve tam ekran
    büyütmede en-boy oranı korunur, gerekirse beyaz boşluk kalır. */
 
 figure img {
@@ -2749,17 +2647,6 @@ figure img {
     max-width: 1360px;
   }
 
-  /* Sunum geniş alanı kullanır; sol sütun sunumda yer kaplamaz. */
-
-  .pc-main-pres {
-    margin-left: 0;
-    padding-left: 2rem;
-    padding-right: 2rem;
-  }
-
-  .pc-main-pres > main {
-    max-width: 1220px;
-  }
 
   /* PC'de okunur yazı boyutları: bölüm başlıkları belirgin büyük,
      küçük yazılar birer kademe büyür. */

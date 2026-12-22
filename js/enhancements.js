@@ -1,5 +1,5 @@
 // Ek özellikler: Bugün görevleri, çalışma sayacı + baloncuk,
-// sunumda tam ekran/dik + geri tuşu davranışı, menü yüklenme animasyonu.
+// menü yüklenme animasyonu.
 (function () {
   "use strict";
 
@@ -23,8 +23,7 @@
     "#vm-timer-bubble{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:9997;display:none;align-items:center;gap:8px;background:var(--primary-dark);color:#fff8ea;border:2px solid var(--accent);border-radius:999px;padding:10px 18px;font-weight:800;font-size:17px;box-shadow:0 10px 30px rgba(0,0,0,.4);cursor:pointer;font-variant-numeric:tabular-nums}",
     "#vm-timer-bubble.vm-show{display:inline-flex}",
     "#vm-timer-bubble.vm-done{animation:vm-pulse 1s ease-in-out infinite;background:var(--accent);color:#2b1d05}",
-    "@keyframes vm-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}",
-    "[data-pres-slide-area] figure figcaption{font-size:15px!important;padding:12px 16px!important}"
+    "@keyframes vm-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}"
   ].join("\n");
   document.head.appendChild(style);
 
@@ -65,73 +64,6 @@
     loadingTimer = setTimeout(function () { loadingEl.classList.remove("vm-show"); }, ms || 650);
   }
   // Menüde her basışta "Yükleniyor" göstermek abartıydı, kaldırıldı.
-
-  // ---------- Sunum: tam ekran + dik + geri tuşu ----------
-  var guardActive = false, guardNav = null, intentionalExit = false;
-  function unlockOrientation() {
-    try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {}
-  }
-  function lockPortrait() {
-    var coarse = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
-    var minSide = Math.min(
-      (window.screen && screen.width) || window.innerWidth,
-      (window.screen && screen.height) || window.innerHeight
-    );
-    if (!(window.innerWidth < 768 || (coarse && minSide <= 600))) return;
-    try {
-      var p = screen.orientation && screen.orientation.lock
-        ? screen.orientation.lock("portrait") : null;
-      if (p && p.catch) p.catch(function () {});
-    } catch (e) {}
-  }
-  window.__VM_PRES_ENTER__ = function () {
-    intentionalExit = false;
-    if (document.fullscreenElement) { lockPortrait(); return; }
-    var root = document.documentElement;
-    var req = root.requestFullscreen
-      ? root.requestFullscreen({ navigationUI: "hide" }).catch(function () {
-          return root.requestFullscreen();
-        })
-      : Promise.reject(new Error("fullscreen yok"));
-    req.then(function () { lockPortrait(); }).catch(function () {});
-  };
-  window.__VM_PRES_GUARD__ = function () {
-    try {
-      guardNav = history.state && typeof history.state.vmNav === "number" ? history.state.vmNav : null;
-      history.pushState({ vmNav: guardNav, vmPresGuard: true }, "");
-      guardActive = true;
-    } catch (e) {}
-  };
-  window.__VM_PRES_EXIT__ = function () {
-    intentionalExit = true;
-    unlockOrientation();
-    if (document.fullscreenElement && document.exitFullscreen) {
-      document.exitFullscreen().catch(function () {});
-    }
-  };
-  window.addEventListener("popstate", function (e) {
-    if (!guardActive) return;
-    if (e.state && e.state.vmPresGuard) return; // menüden sunuma dönüş, uygulama halletsin
-    if (!e.state || e.state.vmNav !== guardNav) return;
-    guardActive = false;
-    e.stopImmediatePropagation();
-    if (intentionalExit) {
-      intentionalExit = false;
-      setTimeout(function () { history.back(); }, 0);
-      return;
-    }
-    if (document.fullscreenElement) {
-      // Geri tuşu önce tam ekrandan çıkarır, sunum açık kalır.
-      unlockOrientation();
-      document.exitFullscreen().catch(function () {});
-      return;
-    }
-    // Tam ekran zaten kapalıysa geri tuşu sunumdan çıkarır.
-    setTimeout(function () { history.back(); }, 0);
-  }, true);
-  document.addEventListener("fullscreenchange", function () {
-    if (!document.fullscreenElement) unlockOrientation();
-  });
 
   // ---------- Çalışma sayacı (global durum + baloncuk) ----------
   var timer = {
@@ -552,7 +484,7 @@
         cat.custom
           ? el("input", {
               className: "vm-enh-input", style: { marginBottom: 14 },
-              placeholder: "örn. CIA slaytlarını tekrar et",
+              placeholder: "örn. CIA konusunu tekrar et",
               value: customState[0],
               onChange: function (e) { customState[1](e.target.value); },
               onKeyDown: function (e) { if (e.key === "Enter") addTask(); }

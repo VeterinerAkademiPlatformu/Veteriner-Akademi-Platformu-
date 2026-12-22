@@ -210,29 +210,6 @@
     line-height: 1.45 !important;
   }
 
-  /* ---------- Sunum ---------- */
-  .vmr-card {
-    padding: 13px 15px !important;
-    border-radius: 18px !important;
-    font-size: 16px !important;
-    line-height: 1.55 !important;
-  }
-  .fs-small .vmr-card { font-size: 15px !important; }
-  .fs-large .vmr-card { font-size: 18px !important; }
-  .vmr-heading { font-size: 20px !important; line-height: 1.2 !important; }
-  .vmr-heading > span:first-child {
-    width: 25px !important;
-    height: 25px !important;
-    font-size: 12.5px !important;
-  }
-  .vmr-centered h1 { font-size: 26px !important; line-height: 1.15 !important; }
-  .vmr-top-btn, .vmr-bottom-btn {
-    height: 36px !important;
-    min-height: 36px !important;
-    font-size: 12.5px !important;
-  }
-  .vmr-topbar, .vmr-bottombar { gap: 5px !important; }
-
   /* ---------- Bölüm butonları: sadece simge, tek sıra ---------- */
   #konu-not section[id^="konu-bolum-"] > div:first-of-type {
     flex-wrap: nowrap !important;
@@ -318,7 +295,7 @@
   }
   body.vmr-selecting #vm-top-btn { display: none !important; }
 
-  /* ---------- İkinci küçültme: simgeler, sunum, sesli okuma ---------- */
+  /* ---------- İkinci küçültme: simgeler, sesli okuma ---------- */
 
   /* Bölüm simgeleri daha da küçük */
   #konu-not section[id^="konu-bolum-"] > div:first-of-type {
@@ -341,60 +318,6 @@
   }
   #konu-not section[id^="konu-bolum-"] > div:first-of-type > button:last-child::before {
     font-size: 15px;
-  }
-
-  /* Sunum üst düğmeleri: yazı yok, sadece simge */
-  .vmr-top-btn {
-    width: 34px !important;
-    height: 34px !important;
-    min-height: 34px !important;
-    padding: 0 !important;
-    justify-content: center !important;
-    font-size: 0 !important;
-    gap: 0 !important;
-  }
-  .vmr-top-btn *, .vmr-top-btn span { font-size: 0 !important; }
-  .vmr-top-btn svg { width: 16px !important; height: 16px !important; }
-  .vmr-topbar { gap: 5px !important; min-height: 34px !important; }
-  .vmr-top-title { font-size: 11px !important; }
-  .vmr-bottom-btn {
-    height: 32px !important;
-    min-height: 32px !important;
-    padding: 0 11px !important;
-    font-size: 12px !important;
-  }
-  .vmr-bottom-btn svg { width: 14px !important; height: 14px !important; }
-
-  /* Slayt içindeki Burada kaldım / Sesli oku: küçük simge dairesi */
-  .vmr-card > div[class*="text-[13px]"] {
-    gap: 6px !important;
-    margin-top: 6px !important;
-    align-items: center !important;
-  }
-  .vmr-card > div[class*="text-[13px]"] > span {
-    padding: 3px 8px !important;
-    font-size: 11px !important;
-  }
-  .vmr-card > div[class*="text-[13px]"] > button {
-    width: 30px !important;
-    height: 30px !important;
-    min-height: 30px !important;
-    padding: 0 !important;
-    border-radius: 50% !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    font-size: 0 !important;
-    gap: 0 !important;
-  }
-  .vmr-card > div[class*="text-[13px]"] > button svg {
-    width: 15px !important;
-    height: 15px !important;
-  }
-  .vmr-card > div[class*="text-[13px]"] > button[aria-label*="Burada kaldım"]::before {
-    content: "📌";
-    font-size: 13px;
-    line-height: 1;
   }
 
   /* Sesli okuma + kaç defa çalıştın: ince şerit */
@@ -483,26 +406,4 @@
   /* Yukarı ok butonu kaldırıldı */
   #vm-top-btn { display: none !important; }
 
-  /* İşaretliyken: 📌 dairesi + ✕ dairesi */
-  .vmr-card > div[class*="text-[13px]"] > span[class~="bg-[var(--accent)]"] {
-    width: 30px !important;
-    height: 30px !important;
-    padding: 0 !important;
-    border-radius: 50% !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    font-size: 0 !important;
-  }
-  .vmr-card > div[class*="text-[13px]"] > span[class~="bg-[var(--accent)]"]::before {
-    content: "📌";
-    font-size: 13px;
-    line-height: 1;
-  }
-  .vmr-card > div[class*="text-[13px]"] > button[class*="text-[#9a3b1e]"]::before {
-    content: "✕";
-    font-size: 13px;
-    font-weight: 800;
-    line-height: 1;
-  }
 }

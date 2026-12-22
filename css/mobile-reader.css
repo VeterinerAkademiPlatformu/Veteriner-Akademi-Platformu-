@@ -1,242 +1,8 @@
-/* Veteriner Akademi mobil okuma katmanı
-   Amaç: telefonda sunum kartını ekranın ana yüzeyi yapmak.
-   Üst/alt kontroller incelir, içerik kesilmez, uzun metin kart içinde kayar. */
+/* Veteriner Akademi mobil okuma katmanı: normal konu notu
+telefonda rahat okunur, tam ekran okuma modu ayrıca var. */
 
 @media (max-width: 1023px) and (max-height: 640px) and (orientation: landscape),
        (max-width: 767px) and (orientation: portrait) {
-  body.vmr-presenting {
-    overflow: hidden !important;
-    overscroll-behavior: none;
-  }
-
-  body.vmr-presenting .vmr-shell {
-    max-width: none !important;
-    margin: 0 !important;
-    padding: 0 8px !important;
-  }
-
-  .vmr-root {
-    height: calc(100dvh - var(--safe-area-inset-top, 0px)) !important;
-    min-height: calc(100dvh - var(--safe-area-inset-top, 0px)) !important;
-    margin: 0 !important;
-    padding: 6px 0 0 !important;
-    box-sizing: border-box;
-  }
-
-  .vmr-topbar {
-    min-height: 40px;
-    gap: 6px !important;
-    flex: 0 0 auto;
-  }
-
-  .vmr-top-btn {
-    height: 40px;
-    min-height: 40px;
-    padding: 0 12px !important;
-    font-size: 13px !important;
-    line-height: 1 !important;
-  }
-
-  .vmr-top-title {
-    font-size: 11.5px !important;
-    line-height: 1.15 !important;
-  }
-
-  .vmr-top-title span:last-child {
-    font-size: 13px;
-  }
-
-  .vmr-stage {
-    flex: 1 1 auto !important;
-    min-height: 0 !important;
-    margin: 6px 0 0 !important;
-    touch-action: pan-y pinch-zoom;
-  }
-
-  .vmr-card {
-    height: 100% !important;
-    min-height: 0 !important;
-    padding: 14px 22px !important;
-    border-radius: 22px !important;
-    box-sizing: border-box;
-    font-size: 18px !important;
-    line-height: 1.55 !important;
-  }
-
-  .fs-small .vmr-card { font-size: 16.5px !important; }
-  .fs-large .vmr-card { font-size: 20px !important; }
-
-  /* Kapak ve bitiş: scale ile kesme yok. Sığarsa ortalanır,
-     sığmazsa üstten başlayıp kart içinde kayar. */
-  .vmr-centered-scroll {
-    justify-content: flex-start !important;
-    overflow-y: auto !important;
-    overflow-x: hidden !important;
-    min-height: 0 !important;
-    padding: 2px 4px 52px;
-    scrollbar-width: none;
-    overscroll-behavior: contain;
-    -webkit-overflow-scrolling: touch;
-  }
-  .vmr-centered-scroll::-webkit-scrollbar { display: none; }
-  .vmr-centered-scroll.vmr-fits { justify-content: center !important; }
-
-  .vmr-centered-inner {
-    transform: none !important;
-    width: 100%;
-  }
-  .vmr-centered-inner > * { margin-top: 8px !important; }
-  .vmr-centered-inner > *:first-child { margin-top: 0 !important; }
-
-  .vmr-centered h1 {
-    font-size: clamp(27px, 4.4vw, 40px) !important;
-    line-height: 1.08 !important;
-    margin-top: 10px !important;
-  }
-  .vmr-centered-inner p:nth-of-type(1) {
-    font-size: 14px !important;
-    line-height: 1.35 !important;
-  }
-  .vmr-centered-inner p:nth-of-type(2) {
-    font-size: 17px !important;
-    line-height: 1.45 !important;
-    max-width: 980px;
-  }
-  .vmr-centered-inner p:nth-of-type(3) {
-    font-size: 12.5px !important;
-    line-height: 1.35 !important;
-  }
-  .vmr-centered-inner > div {
-    gap: 6px !important;
-  }
-  .vmr-centered-inner > div > * {
-    padding: 6px 10px !important;
-    font-size: 12.5px !important;
-    line-height: 1.25 !important;
-  }
-
-  /* Metin slaytı: ders/konu tekrarı üst barda zaten var. */
-  .vmr-text > p:first-child,
-  .vmr-image > p:first-child {
-    display: none !important;
-  }
-
-  .vmr-heading {
-    font-size: clamp(20px, 3vw, 27px) !important;
-    line-height: 1.15 !important;
-    margin-top: 0 !important;
-    gap: 9px !important;
-    flex: 0 0 auto;
-  }
-  .vmr-heading > span:first-child {
-    width: 28px !important;
-    height: 28px !important;
-    font-size: 13px !important;
-    transform: none !important;
-  }
-
-  .vmr-meta {
-    margin-top: 6px !important;
-    gap: 6px !important;
-    font-size: 12px !important;
-    flex: 0 0 auto;
-  }
-  .vmr-meta > *,
-  .vmr-meta button {
-    padding: 4px 8px !important;
-    font-size: 12px !important;
-    line-height: 1.25 !important;
-  }
-
-  .vmr-scroll {
-    overflow-y: auto !important;
-    overflow-x: hidden !important;
-    overscroll-behavior: contain;
-    -webkit-overflow-scrolling: touch;
-    touch-action: pan-y pinch-zoom;
-    padding-right: 8px !important;
-    scrollbar-width: thin;
-  }
-  .vmr-scroll-inner {
-    margin: 0 !important;
-    padding: 6px 0 54px !important;
-  }
-  .vmr-scroll-inner.vmr-fits {
-    margin-top: auto !important;
-    margin-bottom: auto !important;
-  }
-  .vmr-card .note-list {
-    row-gap: 8px !important;
-    line-height: 1.52 !important;
-    margin-top: 8px !important;
-  }
-  .vmr-card .note-list li {
-    line-height: 1.52 !important;
-  }
-
-  .vmr-split {
-    gap: 18px !important;
-    margin-top: 8px !important;
-  }
-  .vmr-image-wrap {
-    max-height: 38% !important;
-    margin-bottom: 8px !important;
-  }
-  .vmr-figure {
-    min-height: 0 !important;
-    border-radius: 16px !important;
-  }
-  .vmr-figure figcaption {
-    padding: 6px 10px !important;
-    font-size: 12px !important;
-    line-height: 1.3 !important;
-  }
-
-  .vmr-image .vmr-figure,
-  .vmr-split .vmr-figure {
-    margin-bottom: 42px;
-  }
-
-  .vmr-edge-btn {
-    width: 28px !important;
-    opacity: .5 !important;
-  }
-
-  .vmr-progress {
-    height: 3px !important;
-    margin: 6px 2px 0 !important;
-    flex: 0 0 3px;
-  }
-
-  .vmr-bottombar {
-    flex: 0 0 auto;
-    gap: 6px !important;
-    padding: 6px 0 max(6px, var(--safe-area-inset-bottom, 0px)) !important;
-  }
-  .vmr-bottom-btn {
-    height: 40px;
-    min-height: 40px;
-    padding: 0 14px !important;
-    font-size: 13px !important;
-    line-height: 1 !important;
-  }
-  .vmr-bottombar > p {
-    font-size: 13px !important;
-  }
-
-  body.vmr-presenting .vmr-sentence-btn {
-    right: 14px !important;
-    bottom: calc(58px + var(--safe-area-inset-bottom, 0px)) !important;
-    padding: 9px 14px !important;
-    font-size: 13px !important;
-    line-height: 1 !important;
-    z-index: 45 !important;
-    box-shadow: 0 10px 28px rgba(0,0,0,.28) !important;
-  }
-  body.vmr-presenting.vmr-selecting .vmr-sentence-btn {
-    bottom: calc(118px + var(--safe-area-inset-bottom, 0px)) !important;
-  }
-
   /* Normal ders notu da telefonda daha rahat okunur. */
   #konu-not {
     padding: 18px 16px 30px !important;
@@ -255,7 +21,7 @@
     height: auto !important;
   }
   .vmr-headings-btn,
-  body:not(.vmr-presenting) .vmr-sentence-btn {
+  .vmr-sentence-btn {
     padding: 10px 14px !important;
     font-size: 13.5px !important;
   }
@@ -263,7 +29,7 @@
 
 /* Yatay telefonda normal not da dar sütuna sıkışmaz. */
 @media (max-width: 1023px) and (max-height: 640px) and (orientation: landscape) {
-  body:not(.vmr-presenting) .pc-main {
+  .pc-main {
     max-width: none !important;
     margin-left: 0 !important;
     padding-left: 10px !important;
@@ -271,41 +37,6 @@
   }
   #konu-not {
     padding: 20px 28px 34px !important;
-  }
-}
-
-/* Dikey telefonda üst kontroller ikonlaşır, başlığa alan kalır. */
-@media (max-width: 767px) and (orientation: portrait) {
-  .vmr-top-btn {
-    width: 42px;
-    height: 42px;
-    min-height: 42px;
-    padding: 0 !important;
-    justify-content: center !important;
-    font-size: 0 !important;
-  }
-  .vmr-top-btn svg {
-    width: 19px;
-    height: 19px;
-  }
-  .vmr-card {
-    padding: 16px !important;
-    font-size: 17px !important;
-    line-height: 1.62 !important;
-  }
-  .fs-small .vmr-card { font-size: 16px !important; }
-  .fs-large .vmr-card { font-size: 19px !important; }
-  .vmr-centered h1 {
-    font-size: clamp(28px, 8vw, 36px) !important;
-  }
-  .vmr-centered-inner p:nth-of-type(2) {
-    font-size: 16.5px !important;
-  }
-  .vmr-heading {
-    font-size: 22px !important;
-  }
-  body.vmr-presenting .vmr-sentence-btn {
-    right: 12px !important;
   }
 }
 
