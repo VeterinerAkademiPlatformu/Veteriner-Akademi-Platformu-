@@ -1,5 +1,5 @@
 // Kanatlı Hastalıkları Dersi > Metapnömovirus Enfeksiyonları (TRT ve Şiş Kafa Sendromu)
-// Sıra: 50
+// Otomatik yapılandırıldı; elle düzenleme yapma, yeni JS atman yeterli.
 window.__VM_REGISTER_TOPIC__({
  "id": "kanatli-metapnomovirus",
  "order": 50,
@@ -190,8 +190,7 @@ window.__VM_REGISTER_TOPIC__({
   "submandibular ödem",
   "E. coli",
   "IB",
-  "Mycoplasma",
-  "yumurta üretimi %70"
+  "Mycoplasma"
  ],
  "sectionKeywords": {
   "Tanım: TRT ve Şiş Kafa Sendromu": [
