@@ -205,7 +205,33 @@
         function mergeTopic(t, replaceExisting) {
           var idx = topics.findIndex(function (x) { return x.id === t.id; });
           if (idx >= 0) {
-            if (replaceExisting) topics[idx] = t;
+            if (replaceExisting) {
+              // Firestore kopyasında görsel gelmemişse (yer tutucu/logo),
+              // dosya konusundaki sağlam görseli koru; ezme.
+              var old = topics[idx];
+              Object.keys(t.images || {}).forEach(function (heading) {
+                (t.images[heading] || []).forEach(function (im, i) {
+                  var src = (im && im.src) || "";
+                  var missing = !src || src === "assets/icon.svg" ||
+                    src.indexOf("firestore-image:") === 0 ||
+                    src.indexOf("G%C3%B6rsel") >= 0;
+                  if (!missing) return;
+                  var olds = (old.images && old.images[heading]) || [];
+                  var match = null;
+                  olds.forEach(function (o) {
+                    if (o && ((im.id && o.id === im.id) ||
+                        (im.caption && o.caption === im.caption))) match = o;
+                  });
+                  if (!match) match = olds[i] || null;
+                  if (match && match.src &&
+                      match.src.indexOf("firestore-image:") !== 0 &&
+                      match.src !== "assets/icon.svg") {
+                    im.src = match.src;
+                  }
+                });
+              });
+              topics[idx] = t;
+            }
             return;
           }
           if (typeof t.order === "number") {
