@@ -756,3 +756,31 @@ body:has(.night-mode) .vmr-headings-btn svg,
   }
   .pc-menu aside .vm-menu-dup{display:none !important}
 }
+
+/* ---------- va39: menü gerçekten tam sayfa ----------
+   Eski yarım sayfa kuralı (.vm-menu-sheet) daha güçlü seçici
+   kullandığı için tam sayfa kuralını eziyordu; menü üstten
+   boşluklu, yuvarlak köşeli açılıyor, en alttaki kullanıcı /
+   Çıkış satırı alt çubuğun altında kalıyordu. */
+@media (max-width:1023px){
+  body.vm-menu-sheet-open .pc-menu{
+    inset:0 !important;height:100dvh !important;
+    overflow:hidden !important;
+  }
+  body.vm-menu-sheet-open .pc-menu aside,
+  .pc-menu aside.vm-menu-sheet{
+    position:fixed !important;
+    top:0 !important;right:0 !important;
+    bottom:0 !important;left:0 !important;
+    width:100% !important;max-width:none !important;
+    height:100dvh !important;max-height:none !important;
+    margin:0 !important;border-radius:0 !important;
+    box-shadow:none !important;
+    padding-top:calc(16px + env(safe-area-inset-top,0px)) !important;
+    padding-bottom:calc(122px + env(safe-area-inset-bottom,0px)) !important;
+    overflow-y:auto !important;overscroll-behavior:contain;
+    touch-action:pan-y;-webkit-overflow-scrolling:touch;
+  }
+  #vm-menu-footer{padding-bottom:6px}
+  #vm-mf-user{margin-bottom:4px}
+}
