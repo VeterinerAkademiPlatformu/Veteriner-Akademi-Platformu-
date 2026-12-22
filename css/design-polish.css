@@ -317,42 +317,6 @@ body:has(.night-mode) .vmhi-row-all{background:rgba(232,161,58,.14) !important}
 body:has(.night-mode) .vmhi-course-empty{color:#a9b8a4 !important;border-color:#3d4a40}
 
 
-/* ---------- Telefon: sol menü aşağıdan açılan sayfa ----------
-   Menü açıkken improvements.js aside'a .vm-menu-sheet ekler;
-   sayfa alttan yukarı kayar, üstte tutamaç görünür. Dışarı
-   basınca ya da tutamacı aşağı sürükleyince kapanır. */
-@media (max-width:1023px){
-  .pc-menu aside.vm-menu-sheet{
-    position:fixed !important;
-    left:0 !important;right:0 !important;
-    top:auto !important;bottom:0 !important;
-    width:100% !important;max-width:none !important;
-    height:min(88dvh,780px) !important;
-    max-height:88dvh !important;
-    margin:0 !important;
-    border-radius:24px 24px 0 0 !important;
-    transform:none !important;
-    box-shadow:0 -18px 50px rgba(0,0,0,.35) !important;
-    padding-bottom:calc(14px + env(safe-area-inset-bottom,0px)) !important;
-    animation:vm-menu-up .28s ease;
-  }
-  @keyframes vm-menu-up{
-    from{transform:translateY(52px);opacity:.55}
-    to{transform:translateY(0);opacity:1}
-  }
-  .vm-menu-handle{
-    position:sticky;top:0;z-index:6;
-    flex:0 0 auto;align-self:stretch;
-    height:20px;margin:-4px 0 2px;
-    display:flex;align-items:center;justify-content:center;
-    cursor:grab;touch-action:none;
-    -webkit-tap-highlight-color:transparent;
-  }
-  .vm-menu-handle::after{
-    content:"";width:46px;height:5px;border-radius:999px;
-    background:color-mix(in srgb,var(--primary,#1e5c46) 38%,transparent);
-  }
-}
 
 /* ---------- Sunum üst düğmeleri: yazı yok, sadece simge ----------
    Çık ✕, Menü ☰, Araçlar ⚙, arama kendi simgesi. Başlık
@@ -412,25 +376,6 @@ body:has(.night-mode) .vmr-headings-btn svg,
 }
 
 
-/* ---------- Menü sayfası: algılama beklemeden konum ----------
-   Aside telefonda her durumda altta durur; kapalı hâli
-   uygulamanın kendi gizlemesiyle (kaydırma/görünmezlik)
-   korunur. .vm-menu-sheet yalnızca açılış animasyonu ve
-   tutamaç için. */
-@media (max-width:1023px){
-  .pc-menu aside{
-    position:fixed !important;
-    left:0 !important;right:0 !important;
-    top:auto !important;bottom:0 !important;
-    width:100% !important;max-width:none !important;
-    height:min(88dvh,780px) !important;
-    max-height:88dvh !important;
-    margin:0 !important;
-    border-radius:24px 24px 0 0 !important;
-    box-shadow:0 -18px 50px rgba(0,0,0,.35) !important;
-    padding-bottom:calc(14px + env(safe-area-inset-bottom,0px)) !important;
-  }
-}
 
 
 /* ---------- Menü düğmesi aşağıda, açılış süzülerek ----------
@@ -459,15 +404,6 @@ body:has(.night-mode) .vmr-headings-btn svg,
   }
   body.vmr-presenting .vm-menu-fab,
   body.vm-menu-sheet-open .vm-menu-fab{display:none !important}
-  .pc-menu aside.vm-menu-sheet{
-    animation:vm-menu-up .45s cubic-bezier(.32,.72,.24,1);
-  }
-  @keyframes vm-menu-up{
-    from{transform:translateY(100%)}
-    to{transform:translateY(0)}
-  }
-  .vm-menu-handle{height:40px !important;margin:-6px 0 0 !important}
-  .pc-menu aside.vm-menu-sheet{overscroll-behavior:contain}
 }
 
 
@@ -521,9 +457,8 @@ body:has(.night-mode) .vmr-headings-btn svg,
 
 
 /* ---------- Menü ayrı tam sayfa ----------
-   Yarım sayfa ve tutamaç yok. Menü ekranın tamamını kaplar,
-   içinde normal sayfa gibi aşağı yukarı kaydırılır.
-   Kapatma simgesi sağ üstte sabit durur. */
+   Menü ekranın tamamını kaplar, içinde normal sayfa gibi
+   aşağı yukarı kaydırılır. Çarpı yok. */
 @media (max-width:1023px){
   .pc-menu aside{
     top:0 !important;bottom:0 !important;
@@ -543,15 +478,6 @@ body:has(.night-mode) .vmr-headings-btn svg,
   @keyframes vm-menu-page-in{
     from{transform:translateY(100%)}
     to{transform:translateY(0)}
-  }
-  body.vm-menu-sheet-open .vm-menu-close{
-    position:fixed !important;
-    top:calc(12px + env(safe-area-inset-top,0px)) !important;
-    right:14px !important;left:auto !important;
-    z-index:70 !important;
-    width:42px !important;height:42px !important;
-    border-radius:50% !important;
-    display:flex !important;align-items:center;justify-content:center;
   }
 }
 
@@ -708,11 +634,6 @@ body:has(.night-mode) .vmr-headings-btn svg,
 @media (max-width:1023px){
   .vm-bottombar button{display:flex !important}
   .vm-menu-dup{display:none !important}
-  .pc-menu{overflow:hidden !important;height:100dvh !important}
-  .pc-menu aside{
-    height:100% !important;
-    padding-bottom:calc(104px + env(safe-area-inset-bottom,0px)) !important;
-  }
   body.vm-home > *{overflow:visible !important;max-height:none !important}
   body.vm-home > #root{
     overflow:hidden !important;max-height:100dvh !important;
@@ -757,11 +678,10 @@ body:has(.night-mode) .vmr-headings-btn svg,
   .pc-menu aside .vm-menu-dup{display:none !important}
 }
 
-/* ---------- va39: menü gerçekten tam sayfa ----------
-   Eski yarım sayfa kuralı (.vm-menu-sheet) daha güçlü seçici
-   kullandığı için tam sayfa kuralını eziyordu; menü üstten
-   boşluklu, yuvarlak köşeli açılıyor, en alttaki kullanıcı /
-   Çıkış satırı alt çubuğun altında kalıyordu. */
+/* ---------- va40: menü tam sayfa, çarpı yok ----------
+   Yarım sayfa, tutamaç ve sağ üst çarpı kuralları silindi.
+   Menü tam sayfa; kapanma alt çubuktan olur, çarpı düğmesi
+   DOM'da gizli durur (çubuk onu tetikler). */
 @media (max-width:1023px){
   body.vm-menu-sheet-open .pc-menu{
     inset:0 !important;height:100dvh !important;
@@ -781,6 +701,8 @@ body:has(.night-mode) .vmr-headings-btn svg,
     overflow-y:auto !important;overscroll-behavior:contain;
     touch-action:pan-y;-webkit-overflow-scrolling:touch;
   }
+  .pc-menu aside .vm-menu-close,
+  .vm-menu-handle{display:none !important}
   #vm-menu-footer{padding-bottom:6px}
   #vm-mf-user{margin-bottom:4px}
 }

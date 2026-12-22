@@ -79,9 +79,8 @@
 
 
 // Telefon menüsü + sunum üst düğmeleri:
-// - Menü açıkken aside aşağıdan açılan sayfaya çevrilir
-//   (.vm-menu-sheet), dışarı basınca kapanır, tutamaçtan
-//   aşağı sürükleyince de kapanır.
+// - Menü açıkken aside tam sayfa olur (.vm-menu-sheet).
+//   Dışarı basınca kapanma yok; kapanma alt çubuktan olur.
 // - Sunumda Çık/Menü/Araçlar düğmeleri simgeye çevrilir,
 //   başlık ortada tek satıra sığdırılır.
 (function () {
@@ -127,7 +126,7 @@
       a ? a.getAttribute("aria-hidden") || "" : ""].join("|");
   }
 
-  var open = false, sig = "", dragging = false;
+  var open = false, sig = "";
   function setOpen(v, a) {
     open = v;
     if (document.body) {
@@ -138,7 +137,6 @@
   }
 
   function probe() {
-    if (dragging) return;
     var a = aside();
     if (!a || !mq.matches) {
       if (open) setOpen(false, a);
@@ -185,59 +183,13 @@
     }
     return best;
   }
-  function findToggle() {
-    var btns = document.querySelectorAll("button");
-    for (var i = 0; i < btns.length; i++) {
-      var b = btns[i];
-      if (b.closest && b.closest(".pc-menu aside")) continue;
-      var label = clean(b.getAttribute("aria-label") || "");
-      if (/menü|menu/i.test(label)) return b;
-    }
-    return null;
-  }
-  function closeMenu() {
-    var a = aside();
-    if (!a) { open = false; return; }
-    var btn = findClose(a);
-    setOpen(false, a);
-    a.style.removeProperty("transform");
-    a.style.removeProperty("transition");
-    a.style.transform = "";
-    if (btn) { btn.click(); return; }
-    var t = findToggle();
-    if (t) { t.click(); return; }
-    document.dispatchEvent(new KeyboardEvent("keydown",
-      { key: "Escape", bubbles: true }));
-  }
-
-  /* Menü ayrı tam sayfa: tutamaç ve sürükleme yok,
-     içinde normal kaydırma çalışır. Sadece kapatma
-     simgesi işaretlenir, sağ üstte sabit durur. */
+  /* Çarpı düğmesi işaretlenir ama CSS ile gizlenir;
+     alt çubuk menüyü kapatırken onu tetikler. */
   function ensureHandle(a) {
     var c = findClose(a);
     if (c) c.classList.add("vm-menu-close");
   }
 
-  /* Menü dışına (solundaki boşluk dahil) basınca kapat;
-     alttaki düğme de tetiklenmesin. Liste sayfası ve
-     pencereler menünün üstündeyken onlara dokunma. */
-  document.addEventListener("click", function (e) {
-    var a = aside();
-    if (!a) return;
-    if (!open) {
-      if (rectOpen(a)) setOpen(true, a);
-      else return;
-    }
-    if (a.contains(e.target)) return;
-    if (e.target.closest &&
-        e.target.closest("#vmhi-course,#vmhi-overlay,[data-popover]")) {
-      return;
-    }
-    e.preventDefault();
-    e.stopPropagation();
-    e.stopImmediatePropagation();
-    closeMenu();
-  }, true);
 
   /* ---------- Sunum üst düğmeleri ---------- */
   var ICONS = { "Çık": "✕", "Menü": "☰", "Araçlar": "⚙" };
@@ -460,14 +412,6 @@
     }
   }
   function openGroup(label) {
-    // Öncelik: help-info.js tarafından sağlanan doğrudan gezinme API'si.
-    // Böylece gizli aside düğmelerine click göndermeye gerek kalmaz.
-    var nav = window.__VM_NAV__;
-    if (nav && typeof nav.openCourses === "function") {
-      nav.openCourses(label.indexOf("Sunum") === 0 ? "sunum" : "ders");
-      return;
-    }
-    // Eski sürümle uyumluluk için güvenli geri dönüş.
     var wasOpen = menuOpen();
     if (wasOpen) closeMenu();
     setTimeout(function () {
