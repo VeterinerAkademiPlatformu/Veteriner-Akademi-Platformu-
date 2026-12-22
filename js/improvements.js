@@ -188,6 +188,7 @@
     setOpen(false, a);
     a.style.removeProperty("transform");
     a.style.removeProperty("transition");
+    a.style.transform = "";
     if (btn) { btn.click(); return; }
     var t = findToggle();
     if (t) { t.click(); return; }
@@ -201,38 +202,69 @@
     h.className = "vm-menu-handle";
     h.setAttribute("aria-hidden", "true");
     a.insertBefore(h, a.firstChild);
-    var startY = null, dy = 0;
-    h.addEventListener("pointerdown", function (e) {
-      startY = e.clientY; dy = 0; dragging = true;
-      try { h.setPointerCapture(e.pointerId); } catch (err) {}
-    });
-    h.addEventListener("pointermove", function (e) {
+
+    var startY = null, dy = 0, startT = 0;
+    function down(e) {
+      startY = e.clientY; dy = 0; startT = Date.now();
+      dragging = true;
+      try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {}
+    }
+    function move(e) {
       if (startY === null) return;
       dy = Math.max(0, e.clientY - startY);
       a.style.setProperty("transition", "none", "important");
       a.style.setProperty("transform",
         "translateY(" + dy + "px)", "important");
-    });
+    }
     function end() {
       if (startY === null) return;
+      var velocity = dy / Math.max(1, Date.now() - startT);
       startY = null; dragging = false;
-      a.style.removeProperty("transition");
-      a.style.removeProperty("transform");
-      if (dy > 90) closeMenu();
-      else if (open) sig = signature(a);
+      if (dy > 80 || (dy > 36 && velocity > 0.55)) {
+        a.style.setProperty("transition",
+          "transform .32s ease-in", "important");
+        a.style.setProperty("transform", "translateY(105%)", "important");
+        setTimeout(function () { closeMenu(); }, 320);
+      } else {
+        a.style.setProperty("transition",
+          "transform .25s ease", "important");
+        a.style.setProperty("transform", "translateY(0)", "important");
+        setTimeout(function () {
+          a.style.removeProperty("transition");
+          a.style.removeProperty("transform");
+          if (open) sig = signature(a);
+        }, 260);
+      }
       dy = 0;
     }
+    h.addEventListener("pointerdown", down);
+    h.addEventListener("pointermove", move);
     h.addEventListener("pointerup", end);
     h.addEventListener("pointercancel", end);
+    /* Tutamaç dışında, sayfanın üst başlık alanından da sürükle */
+    a.addEventListener("pointerdown", function (e) {
+      if (e.target === h) return;
+      if (e.target.closest && e.target.closest("button")) return;
+      var r = a.getBoundingClientRect();
+      if (e.clientY - r.top > 110) return;
+      down(e);
+    });
+    a.addEventListener("pointermove", move);
+    a.addEventListener("pointerup", end);
+    a.addEventListener("pointercancel", end);
   }
 
   /* Menü dışına (solundaki boşluk dahil) basınca kapat;
      alttaki düğme de tetiklenmesin. Liste sayfası ve
      pencereler menünün üstündeyken onlara dokunma. */
   document.addEventListener("click", function (e) {
-    if (!open) return;
     var a = aside();
-    if (!a || a.contains(e.target)) return;
+    if (!a) return;
+    if (!open) {
+      if (rectOpen(a)) setOpen(true, a);
+      else return;
+    }
+    if (a.contains(e.target)) return;
     if (e.target.closest &&
         e.target.closest("#vmhi-course,#vmhi-overlay,[data-popover]")) {
       return;
@@ -267,21 +299,16 @@
       }
       if (key) {
         b.classList.add("vm-pres-icon-btn");
-        if (b.getAttribute("data-vm-icon") !== ICONS[key]) {
-          b.setAttribute("data-vm-icon", ICONS[key]);
-        }
-        if (b.getAttribute("aria-label") !== key) {
-          b.setAttribute("aria-label", key);
-        }
-        if (b.title !== key) b.title = key;
+        b.setAttribute("data-vm-icon", ICONS[key]);
+        b.setAttribute("aria-label", key);
+        b.title = key;
         found.push(b);
       } else if (/ara|search/i.test(label)) {
         b.classList.add("vm-pres-icon-btn");
-        if (!b.querySelector("svg") &&
-            b.getAttribute("data-vm-icon") !== "⌕") {
+        if (!b.querySelector("svg")) {
           b.setAttribute("data-vm-icon", "⌕");
         }
-        if (b.title !== label) b.title = label;
+        b.title = label;
         found.push(b);
       }
     }
@@ -300,10 +327,28 @@
     var titles = top.querySelectorAll("p,div,span");
     for (var t = 0; t < titles.length; t++) {
       var el = titles[t];
-      if (!el.querySelector("button") &&
-          !(el.closest && el.closest("button")) &&
-          clean(el.textContent)) {
+      if (!el.querySelector("button") && clean(el.textContent)) {
         el.classList.add("vm-pres-title");
+      }
+    }
+  }
+
+  function annotateMenuButton() {
+    if (!mq.matches) return;
+    var btns = document.querySelectorAll("button");
+    for (var i = 0; i < btns.length; i++) {
+      var b = btns[i];
+      if (b.classList.contains("vm-menu-fab")) continue;
+      if (b.closest && (b.closest(".pc-menu aside") ||
+          b.closest("#vmhi-course") || b.closest(".vm-pres-topbar"))) {
+        continue;
+      }
+      var label = clean(b.getAttribute("aria-label") || "");
+      if (clean(b.textContent) === "Menü" ||
+          /menüyü aç|menü$/i.test(label)) {
+        var main = b.closest ? b.closest("main") : null;
+        if (main && main.querySelector("[data-pres-slide-area]")) continue;
+        b.classList.add("vm-menu-fab");
       }
     }
   }
@@ -316,6 +361,7 @@
       scheduled = false;
       try { probe(); } catch (e) {}
       try { annotatePres(); } catch (e) {}
+      try { annotateMenuButton(); } catch (e) {}
     });
   }
   if (window.MutationObserver) {
@@ -324,6 +370,16 @@
       attributes: true, attributeFilter: ["class", "style", "aria-hidden"]
     });
   }
-  setInterval(schedule, 500);
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest ? e.target.closest("button") : null;
+    if (!b || (b.closest && b.closest(".pc-menu aside"))) return;
+    var label = clean(b.getAttribute("aria-label") || "");
+    if (clean(b.textContent) === "Menü" || /menü|menu/i.test(label)) {
+      [60, 180, 400, 800].forEach(function (ms) {
+        setTimeout(schedule, ms);
+      });
+    }
+  });
+  setInterval(schedule, 250);
   schedule();
 })();
