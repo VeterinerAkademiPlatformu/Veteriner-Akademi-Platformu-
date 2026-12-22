@@ -554,3 +554,51 @@ body:has(.night-mode) .vmr-headings-btn svg,
     display:flex !important;align-items:center;justify-content:center;
   }
 }
+
+
+/* ---------- Simge düğmelerinde yazı kökten gizli ----------
+   Yazı kendi boyutuyla geldiği için düğme boyutunu
+   sıfırlamak yetmiyordu. Simge dışındaki her şey gizlenir,
+   düğmeler kenardan içeri alınır. Ana sayfa kilitlenir:
+   boşuna kaydırıp başlığı yukarı kaçırmak yok. */
+@media (max-width:1023px){
+  .vm-menu-fab *,.vm-icon-only *{
+    font-size:0 !important;line-height:0 !important;
+  }
+  .vm-menu-fab > *:not(svg),
+  .vm-icon-only > *:not(svg){display:none !important}
+  .vm-menu-fab svg{color:#fff8ea !important}
+  .vm-icon-only svg{color:#123c2e !important}
+  .vm-icon-headings{
+    position:fixed !important;
+    left:14px !important;right:auto !important;
+    top:auto !important;
+    bottom:calc(12px + env(safe-area-inset-bottom,0px)) !important;
+    transform:none !important;margin:0 !important;z-index:45 !important;
+  }
+  .vm-icon-sentence{
+    position:fixed !important;
+    right:14px !important;left:auto !important;
+    top:auto !important;
+    bottom:calc(12px + env(safe-area-inset-bottom,0px)) !important;
+    transform:none !important;margin:0 !important;z-index:45 !important;
+  }
+  .vm-icon-full{
+    position:fixed !important;
+    left:14px !important;right:auto !important;
+    top:calc(74px + env(safe-area-inset-top,0px)) !important;
+    bottom:auto !important;
+    transform:none !important;margin:0 !important;z-index:45 !important;
+  }
+  html:has(> body.vm-home){overflow:hidden !important}
+  body.vm-home{
+    overflow:hidden !important;height:100dvh !important;
+    overscroll-behavior:none;
+  }
+  body.vm-home > *{
+    overflow:hidden !important;max-height:100dvh !important;
+  }
+  body.vm-home .pc-main,body.vm-home main{
+    overflow:hidden !important;max-height:100dvh !important;
+  }
+}
