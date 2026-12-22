@@ -728,3 +728,31 @@ body:has(.night-mode) .vmr-headings-btn svg,
     transform:translateY(130%);opacity:0;pointer-events:none;
   }
 }
+
+/* ---------- va38 düzeltmeleri ----------
+   Tam ekran okumada (gerçek tam ekran olmasa bile) alt çubuk
+   gizlenir; liste sayfalarının son satırları çubuğun altında
+   kalmaz; ana sayfa kilidi yalnızca gövdeyi kilitler, iç
+   kutuları kilitleyip aramayı dondurmaz. */
+@media (max-width:1023px){
+  body.vm-fullscreen .vm-bottombar,
+  body.vmr-reading-fs .vm-bottombar,
+  :fullscreen .vm-bottombar{
+    transform:translateY(130%);opacity:0;pointer-events:none;
+  }
+  #vmhi-course{
+    overflow-y:auto !important;touch-action:pan-y;
+    -webkit-overflow-scrolling:touch;
+  }
+  .vmhi-course-grid{
+    padding-bottom:calc(110px + env(safe-area-inset-bottom,0px)) !important;
+  }
+  .vm-study-page{
+    height:100dvh;max-height:100dvh;box-sizing:border-box;
+  }
+  body.vm-home > #root,
+  body.vm-home .pc-main,body.vm-home main{
+    overflow:visible !important;max-height:none !important;
+  }
+  .pc-menu aside .vm-menu-dup{display:none !important}
+}
