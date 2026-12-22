@@ -91,6 +91,20 @@
 
   var mq = window.matchMedia("(max-width: 1023px)");
 
+  /* Sunum modu tam ekran açmaz; okuma tam ekranı etkilenmez */
+  try {
+    var origFS = Element.prototype.requestFullscreen;
+    if (origFS && !Element.prototype.__vmFsPatched) {
+      Element.prototype.__vmFsPatched = true;
+      Element.prototype.requestFullscreen = function () {
+        if (document.querySelector("[data-pres-slide-area]")) {
+          return Promise.resolve();
+        }
+        return origFS.apply(this, arguments);
+      };
+    }
+  } catch (e) {}
+
   function aside() { return document.querySelector(".pc-menu aside"); }
   function wrapper(a) { return a && a.closest ? a.closest(".pc-menu") : null; }
   function clean(s) { return (s || "").replace(/\s+/g, " ").trim(); }
@@ -407,6 +421,29 @@
     }
   }
 
+  var ICON_ONLY = { "Başlıklar": 1, "Cümle seç": 1, "Tam ekran": 1 };
+  function annotateIconButtons() {
+    if (!mq.matches) return;
+    if (document.querySelector("[data-pres-slide-area]") &&
+        document.fullscreenElement && document.exitFullscreen) {
+      document.exitFullscreen().catch(function () {});
+    }
+    var btns = document.querySelectorAll("button");
+    for (var i = 0; i < btns.length; i++) {
+      var b = btns[i];
+      var t = clean(b.textContent);
+      if (!ICON_ONLY[t]) continue;
+      if (b.closest && (b.closest(".pc-menu aside") ||
+          b.closest("#vmhi-course"))) continue;
+      if (!b.getAttribute("aria-label")) b.setAttribute("aria-label", t);
+      b.classList.add("vm-icon-only");
+    }
+    var fab = document.querySelector(".vm-menu-fab");
+    if (fab && !fab.getAttribute("aria-label")) {
+      fab.setAttribute("aria-label", "Menü");
+    }
+  }
+
   var scheduled = false;
   function schedule() {
     if (scheduled) return;
@@ -416,6 +453,7 @@
       try { probe(); } catch (e) {}
       try { annotatePres(); } catch (e) {}
       try { annotateMenuButton(); } catch (e) {}
+      try { annotateIconButtons(); } catch (e) {}
     });
   }
   if (window.MutationObserver) {
