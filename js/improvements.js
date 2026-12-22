@@ -440,6 +440,10 @@
   };
   function go(i) {
     var id = ITEMS[i].id;
+    /* Arama kutusu odaklıyken alt menüden gidilirse klavye
+       açık kalmasın. */
+    if (document.activeElement &&
+        document.activeElement.blur) document.activeElement.blur();
     if (id === "study") {
       if (page && page.classList.contains("vm-open")) {
         closePage(); return;
