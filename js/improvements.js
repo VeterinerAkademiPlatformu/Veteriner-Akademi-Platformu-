@@ -76,3 +76,254 @@
     } catch (e) {}
   }, 1200);
 })();
+
+
+// Telefon menüsü + sunum üst düğmeleri:
+// - Menü açıkken aside aşağıdan açılan sayfaya çevrilir
+//   (.vm-menu-sheet), dışarı basınca kapanır, tutamaçtan
+//   aşağı sürükleyince de kapanır.
+// - Sunumda Çık/Menü/Araçlar düğmeleri simgeye çevrilir,
+//   başlık ortada tek satıra sığdırılır.
+(function () {
+  "use strict";
+  if (window.__VM_MENU_SHEET__) return;
+  window.__VM_MENU_SHEET__ = true;
+
+  var mq = window.matchMedia("(max-width: 1023px)");
+
+  function aside() { return document.querySelector(".pc-menu aside"); }
+  function wrapper(a) { return a && a.closest ? a.closest(".pc-menu") : null; }
+  function clean(s) { return (s || "").replace(/\s+/g, " ").trim(); }
+
+  function rectOpen(a) {
+    if (!a || !mq.matches) return false;
+    var cs = window.getComputedStyle(a);
+    if (cs.display === "none" || cs.visibility === "hidden" ||
+        parseFloat(cs.opacity) === 0) return false;
+    var r = a.getBoundingClientRect();
+    return r.width > 40 && r.height > 40 &&
+      r.right > 8 && r.left < window.innerWidth - 8 &&
+      r.bottom > 8 && r.top < window.innerHeight - 8;
+  }
+  function signature(a) {
+    var w = wrapper(a);
+    return [a ? a.className : "", w ? w.className : "",
+      a ? a.getAttribute("style") || "" : "",
+      w ? w.getAttribute("style") || "" : "",
+      a ? a.getAttribute("aria-hidden") || "" : ""].join("|");
+  }
+
+  var open = false, sig = "", dragging = false;
+  function setOpen(v, a) {
+    open = v;
+    if (document.body) {
+      document.body.classList.toggle("vm-menu-sheet-open", v);
+    }
+    if (a) a.classList.toggle("vm-menu-sheet", v);
+    if (v && a) { ensureHandle(a); sig = signature(a); }
+  }
+
+  function probe() {
+    if (dragging) return;
+    var a = aside();
+    if (!a || !mq.matches) {
+      if (open) setOpen(false, a);
+      return;
+    }
+    if (!open) {
+      if (rectOpen(a)) setOpen(true, a);
+      return;
+    }
+    /* Uygulama menüyü kendi kapattıysa sınıf/stil değişir;
+       sayfa görünümünü bir an kaldırıp gerçek duruma bak. */
+    if (signature(a) !== sig) {
+      a.classList.remove("vm-menu-sheet");
+      if (rectOpen(a)) {
+        a.classList.add("vm-menu-sheet");
+        sig = signature(a);
+      } else {
+        setOpen(false, a);
+      }
+    }
+  }
+
+  function findClose(a) {
+    var btns = a.querySelectorAll("button");
+    var i, b, label, text;
+    for (i = 0; i < btns.length; i++) {
+      b = btns[i];
+      label = clean(b.getAttribute("aria-label") || b.title || "");
+      text = clean(b.textContent);
+      if (/kapat|close/i.test(label) || /^[×✕✖]$/.test(text)) return b;
+    }
+    /* Etiket yoksa: üstte, sağda duran küçük simge düğmesi (✕) */
+    var ar = a.getBoundingClientRect(), best = null, bestScore = -1;
+    for (i = 0; i < btns.length; i++) {
+      b = btns[i];
+      if (clean(b.textContent)) continue;
+      var r = b.getBoundingClientRect();
+      if (r.width < 24 || r.width > 52 || r.height < 24 || r.height > 52) {
+        continue;
+      }
+      if (r.top - ar.top > 90) continue;
+      var score = r.right - r.top;
+      if (score > bestScore) { bestScore = score; best = b; }
+    }
+    return best;
+  }
+  function findToggle() {
+    var btns = document.querySelectorAll("button");
+    for (var i = 0; i < btns.length; i++) {
+      var b = btns[i];
+      if (b.closest && b.closest(".pc-menu aside")) continue;
+      var label = clean(b.getAttribute("aria-label") || "");
+      if (/menü|menu/i.test(label)) return b;
+    }
+    return null;
+  }
+  function closeMenu() {
+    var a = aside();
+    if (!a) { open = false; return; }
+    var btn = findClose(a);
+    setOpen(false, a);
+    a.style.removeProperty("transform");
+    a.style.removeProperty("transition");
+    if (btn) { btn.click(); return; }
+    var t = findToggle();
+    if (t) { t.click(); return; }
+    document.dispatchEvent(new KeyboardEvent("keydown",
+      { key: "Escape", bubbles: true }));
+  }
+
+  function ensureHandle(a) {
+    if (a.querySelector(":scope > .vm-menu-handle")) return;
+    var h = document.createElement("div");
+    h.className = "vm-menu-handle";
+    h.setAttribute("aria-hidden", "true");
+    a.insertBefore(h, a.firstChild);
+    var startY = null, dy = 0;
+    h.addEventListener("pointerdown", function (e) {
+      startY = e.clientY; dy = 0; dragging = true;
+      try { h.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+    h.addEventListener("pointermove", function (e) {
+      if (startY === null) return;
+      dy = Math.max(0, e.clientY - startY);
+      a.style.setProperty("transition", "none", "important");
+      a.style.setProperty("transform",
+        "translateY(" + dy + "px)", "important");
+    });
+    function end() {
+      if (startY === null) return;
+      startY = null; dragging = false;
+      a.style.removeProperty("transition");
+      a.style.removeProperty("transform");
+      if (dy > 90) closeMenu();
+      else if (open) sig = signature(a);
+      dy = 0;
+    }
+    h.addEventListener("pointerup", end);
+    h.addEventListener("pointercancel", end);
+  }
+
+  /* Menü dışına (solundaki boşluk dahil) basınca kapat;
+     alttaki düğme de tetiklenmesin. Liste sayfası ve
+     pencereler menünün üstündeyken onlara dokunma. */
+  document.addEventListener("click", function (e) {
+    if (!open) return;
+    var a = aside();
+    if (!a || a.contains(e.target)) return;
+    if (e.target.closest &&
+        e.target.closest("#vmhi-course,#vmhi-overlay,[data-popover]")) {
+      return;
+    }
+    e.preventDefault();
+    e.stopPropagation();
+    e.stopImmediatePropagation();
+    closeMenu();
+  }, true);
+
+  /* ---------- Sunum üst düğmeleri ---------- */
+  var ICONS = { "Çık": "✕", "Menü": "☰", "Araçlar": "⚙" };
+  function annotatePres() {
+    var stage = document.querySelector("[data-pres-slide-area]");
+    if (!stage) return;
+    var root = (stage.closest && stage.closest("main")) ||
+      stage.parentElement;
+    if (!root) return;
+    var found = [];
+    var btns = root.querySelectorAll("button");
+    for (var i = 0; i < btns.length; i++) {
+      var b = btns[i];
+      if (stage.contains(b)) continue;
+      var label = clean(b.getAttribute("aria-label") || "");
+      var text = clean(b.textContent);
+      var key = null;
+      for (var k in ICONS) {
+        if (text === k || label === k ||
+            (text.indexOf(k) === 0 && text.length <= k.length + 3)) {
+          key = k; break;
+        }
+      }
+      if (key) {
+        b.classList.add("vm-pres-icon-btn");
+        if (b.getAttribute("data-vm-icon") !== ICONS[key]) {
+          b.setAttribute("data-vm-icon", ICONS[key]);
+        }
+        if (b.getAttribute("aria-label") !== key) {
+          b.setAttribute("aria-label", key);
+        }
+        if (b.title !== key) b.title = key;
+        found.push(b);
+      } else if (/ara|search/i.test(label)) {
+        b.classList.add("vm-pres-icon-btn");
+        if (!b.querySelector("svg") &&
+            b.getAttribute("data-vm-icon") !== "⌕") {
+          b.setAttribute("data-vm-icon", "⌕");
+        }
+        if (b.title !== label) b.title = label;
+        found.push(b);
+      }
+    }
+    if (!found.length) return;
+    var top = found[0];
+    while (top && top !== root) {
+      var all = true;
+      for (var j = 0; j < found.length; j++) {
+        if (!top.contains(found[j])) { all = false; break; }
+      }
+      if (all && !top.contains(stage)) break;
+      top = top.parentElement;
+    }
+    if (!top || top === root || top.contains(stage)) return;
+    top.classList.add("vm-pres-topbar");
+    var titles = top.querySelectorAll("p,div,span");
+    for (var t = 0; t < titles.length; t++) {
+      var el = titles[t];
+      if (!el.querySelector("button") &&
+          !(el.closest && el.closest("button")) &&
+          clean(el.textContent)) {
+        el.classList.add("vm-pres-title");
+      }
+    }
+  }
+
+  var scheduled = false;
+  function schedule() {
+    if (scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(function () {
+      scheduled = false;
+      try { probe(); } catch (e) {}
+      try { annotatePres(); } catch (e) {}
+    });
+  }
+  if (window.MutationObserver) {
+    new MutationObserver(schedule).observe(document.documentElement, {
+      subtree: true, childList: true,
+      attributes: true, attributeFilter: ["class", "style", "aria-hidden"]
+    });
+  }
+  setInterval(schedule, 500);
+  schedule();
+})();
