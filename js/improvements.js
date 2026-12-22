@@ -522,6 +522,8 @@
     if (pill) pill.style.transform = "translateX(" + (i * 100) + "%)";
   }
   function closePage() { if (page) page.classList.remove("vm-open"); }
+  /* Konu notu acik mi? Aciksa Dersler listeye degil konuya doner. */
+  function topicOpen() { return !!document.querySelector("#konu-not"); }
   function closeCourse() {
     if (window.__VM_CLOSE_COURSE__) window.__VM_CLOSE_COURSE__();
   }
@@ -604,7 +606,15 @@
       if (nav > 0) window.history.go(-nav);
       else window.scrollTo({ top: 0, behavior: "smooth" });
     } else if (id === "lessons") {
-      openGroup("Dersler");
+      if (topicOpen()) {
+        /* Acik konu var: liste acma, menuyu/liste katmanini kapatip
+           konuyu goster. Konudan geri ile cikilirsa #konu-not kalkar,
+           o zaman Dersler normal listeyi acar. */
+        closeCourse();
+        closeMenu();
+      } else {
+        openGroup("Dersler");
+      }
     } else if (id === "menu") {
       /* Dersler listesi Çalışma sayfasının altında açık kalmış
          olabilir; kapatılmazsa menünün üstünde o görünür. */
@@ -659,6 +669,8 @@
       if (active !== want) setActive(want);
     } else if (menuOpen()) {
       if (active !== 3) setActive(3);
+    } else if (topicOpen()) {
+      if (active !== 1) setActive(1);
     } else if (document.body.classList.contains("vm-home")) {
       if (active !== 0) setActive(0);
     }

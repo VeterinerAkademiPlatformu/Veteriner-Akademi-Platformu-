@@ -254,6 +254,23 @@
         return import("./app.js?v=va18");
       })
       .then(function () {
+        /* Kaldigin yer acilacaksa perdeyi konu gelmeden kaldirma;
+           yoksa arkada bir an ana sayfa gorunuyordu. */
+        var hasLast = false;
+        try { hasLast = !!localStorage.getItem("vm-last-page-v2"); }
+        catch (e) {}
+        if (!hasLast || document.querySelector("#konu-not")) return null;
+        return new Promise(function (resolve) {
+          var t0 = Date.now();
+          var iv = setInterval(function () {
+            if (document.querySelector("#konu-not") ||
+                Date.now() - t0 > 2500) {
+              clearInterval(iv); resolve();
+            }
+          }, 80);
+        });
+      })
+      .then(function () {
         setLoading(false);
         if (bootEl) bootEl.style.display = "none";
       });
