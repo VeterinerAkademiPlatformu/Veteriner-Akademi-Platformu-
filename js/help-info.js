@@ -738,9 +738,14 @@
     "İçerik Kontrolü": ["✅", "Konulardaki eksik ve hataları denetle"]
   };
 
-  /* Hangi araç hangi bölümde: geri tuşu, aracın bölüm listesine
-     dönsün diye. origin, kullanıcının en son hangi listeden
-     geldiğini tutar; geri tuşu ona göre davranır. */
+  /* Hangi araç hangi bölümde: bölüm listesi satırlarını bilmek için.
+     Geri düğmesi artık bölüm listesine değil, bir önceki kullanılan
+     ekrana döner. Uygulamanın kendi geçmişi (vmNav) bir adım geri
+     alınır; üstte duran katmandan (Çalışma ve Araçlar sayfası,
+     Dersler konu listesi, bölüm listesi) gelindiyse o katman,
+     dönülen ekranın üstünde yeniden açılır. Katman bilgisi, dönülen
+     geçmiş sırasına bağlanır; böylece derin gezinmede her geri
+     basışı tam bir önceki ekranı verir. */
   var GROUPS = {
     "Çalışma": ["İlerleme Haritası", "Boşluk Doldurma",
       "İki Konuyu Karşılaştır", "Vaka Modu", "Quiz Modu",
@@ -759,6 +764,53 @@
     return "";
   }
   var origin = null;
+  function navIndex() {
+    var s = window.history.state;
+    return s && typeof s.vmNav === "number" ? s.vmNav : null;
+  }
+  function returnStack() {
+    if (!window.__VM_OVERLAY_RETURN__) window.__VM_OVERLAY_RETURN__ = {};
+    return window.__VM_OVERLAY_RETURN__;
+  }
+  function pruneReturn(from) {
+    var st = returnStack();
+    Object.keys(st).forEach(function (k) {
+      if (Number(k) >= from) delete st[k];
+    });
+  }
+  function rememberReturn(desc) {
+    var i = navIndex();
+    if (i === null) return;
+    pruneReturn(i + 1);
+    returnStack()[i] = desc;
+  }
+  var handledReturnAt = 0, handledReturnIndex = null;
+  function reopenReturn(desc) {
+    if (!desc) return;
+    if (desc.kind === "study") {
+      if (window.__VM_OPEN_STUDY_PAGE__) window.__VM_OPEN_STUDY_PAGE__();
+    } else if (desc.kind === "section") {
+      openSection(desc.section, headerButtonFor(desc.section), null);
+    } else if (desc.kind === "topics") {
+      state.mode = "ders";
+      state.headerBtn = headerButtonFor("Dersler");
+      openTopics(desc.course, null);
+    } else if (desc.kind === "courses") {
+      openCourses("ders", headerButtonFor("Dersler"), null);
+    }
+  }
+  /* Cihazın geri tuşu ya da Ana Sayfa sıçraması katmanı yeniden
+     açmaz; o sıraya bağlı kayıt da düşer, sonra yanlış açılmaz. */
+  window.addEventListener("popstate", function () {
+    var i = navIndex();
+    if (i === null) return;
+    if (handledReturnIndex === i &&
+        Date.now() - handledReturnAt < 1500) {
+      handledReturnIndex = null;
+      return;
+    }
+    pruneReturn(i);
+  });
 
   var style = document.createElement("style");
   style.textContent = [
@@ -876,14 +928,6 @@
     backBtn.addEventListener("click", function () {
       if (state.page === "topics") {
         openCourses(state.mode, state.headerBtn, state.homeBtn);
-      } else if (state.homeBtn) {
-        /* Liste, bir ekranın geri tuşuyla açıldı: buradan geri,
-           aramaya (ana ekrana) gider. */
-        var hb = state.homeBtn;
-        state.homeBtn = null;
-        origin = null;
-        closeCourse();
-        clickOriginal(hb);
       } else closeCourse();
     });
     var titles = el("div", "vmhi-course-titles");
@@ -906,11 +950,9 @@
   }
   function showPage() {
     build();
-    backBtn.textContent =
-      (state.page === "topics" || state.homeBtn) ? "←" : "✕";
+    backBtn.textContent = state.page === "topics" ? "←" : "✕";
     backBtn.setAttribute("aria-label",
-      state.page === "topics" ? "Derslere dön"
-        : state.homeBtn ? "Aramaya dön" : "Kapat");
+      state.page === "topics" ? "Derslere dön" : "Kapat");
     searchEl.value = "";
     render("");
     overlay.classList.add("vmhi-course-open");
@@ -919,6 +961,7 @@
   function closeCourse() {
     if (overlay) overlay.classList.remove("vmhi-course-open");
   }
+  window.__VM_CLOSE_COURSE__ = closeCourse;
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape") closeCourse();
   });
@@ -997,6 +1040,7 @@
           "(" + (sections ? sections + " bölüm" : "konuyu aç") + ")",
         onClick: function () {
           origin = { kind: "topics", course: state.course, mode: state.mode };
+          rememberReturn({ kind: "topics", course: state.course });
           openDers(topic);
         }
       });
@@ -1040,6 +1084,7 @@
         icon: info[0], title: it.label, desc: info[1], badge: it.badge,
         onClick: function () {
           origin = { kind: "section", section: state.section };
+          rememberReturn({ kind: "section", section: state.section });
           closeCourse();
           clickOriginal(it.btn);
         }
@@ -1100,9 +1145,9 @@
       if (retry) clickOriginal(retry);
     }, 350);
   }
-  /* ---------- geri tuşu: geldiğin listeye dön ---------- */
+  /* ---------- geri düğmesi: bir önceki ekrana dön ---------- */
   var BACK_LABELS = ["Aramaya dön", "Araçlara dön",
-                     "Çalışmaya dön", "Konulara dön"];
+                     "Çalışmaya dön", "Konulara dön", "Geri dön"];
   function headerButtonFor(name) {
     var btns = asideButtons();
     for (var i = 0; i < btns.length; i++) {
@@ -1111,42 +1156,12 @@
     }
     return null;
   }
-  /* Geri düğmesi şu an hangi listeye dönmeli? Araç ekranı bölüm
-     listesine, konu ekranı dersin konu listesine döner. İkisi de
-     değilse null: düğme eskisi gibi aramaya gider. */
-  function backTarget(btn) {
-    if (!btn.closest) return null;
-    var main = btn.closest("main");
-    if (!main) return null;
-    var note = main.querySelector("#konu-not");
-    if (note) {
-      var titleEl2 = note.querySelector("h1");
-      if (!titleEl2) return null;
-      var title = titleEl2.textContent.replace(/\s+/g, " ").trim();
-      var topics = window.__VM_TOPICS__ || [];
-      for (var i = 0; i < topics.length; i++) {
-        if (topics[i] && topics[i].title === title) {
-          return { course: topics[i].course, mode: "ders",
-                   label: "Konulara dön" };
-        }
-      }
-      return null;
-    }
-    var h1 = main.querySelector("h1");
-    if (!h1) return null;
-    var group = groupOf(h1.textContent.replace(/\s+/g, " ").trim());
-    if (!group) return null;
-    return { section: group,
-             label: group === "Araçlar" ? "Araçlara dön" : "Çalışmaya dön" };
-  }
   function relabelBackButtons() {
     var btns = document.querySelectorAll("main button");
     for (var i = 0; i < btns.length; i++) {
       var text = btns[i].textContent.replace(/\s+/g, " ").trim();
       if (BACK_LABELS.indexOf(text) < 0) continue;
-      var target = backTarget(btns[i]);
-      var label = target ? target.label : "Aramaya dön";
-      if (text === label) continue;
+      var label = "Önceki ekrana dön";
       var nodes = btns[i].childNodes;
       for (var j = 0; j < nodes.length; j++) {
         if (nodes[j].nodeType === 3 &&
@@ -1182,24 +1197,33 @@
       e.stopPropagation();
       e.stopImmediatePropagation();
     }
-    /* Geri düğmesi: köken listesine dön, aramaya değil. */
-    if (BACK_LABELS.indexOf(text) >= 0 && !btn.closest("#vmhi-course")) {
-      var target = backTarget(btn);
-      if (!target) { origin = null; return; }
+    /* Geri düğmesi: bir önceki kullanılan ekrana dön. Geçmişte
+       önceki ekran yoksa düğmenin kendi davranışı kalır. */
+    if ((BACK_LABELS.indexOf(text) >= 0 ||
+         text === "Önceki ekrana dön") &&
+        btn.closest("main") && !btn.closest("#vmhi-course")) {
+      var idx = navIndex();
+      if (idx === null || idx <= 0) { origin = null; return; }
       stop();
-      if (target.section) {
-        openSection(target.section, headerButtonFor(target.section), btn);
-      } else {
-        state.mode = "ders";
-        state.headerBtn = headerButtonFor("Dersler");
-        openTopics(target.course, btn);
+      var target = idx - 1;
+      var desc = returnStack()[target] || null;
+      delete returnStack()[target];
+      pruneReturn(target + 1);
+      handledReturnIndex = target;
+      handledReturnAt = Date.now();
+      origin = null;
+      window.history.back();
+      if (desc) {
+        var done = false;
+        var tryOpen = function () {
+          if (done || navIndex() !== target) return;
+          done = true;
+          reopenReturn(desc);
+        };
+        setTimeout(tryOpen, 90);
+        setTimeout(tryOpen, 340);
       }
       return;
-    }
-    /* Liste dışından bir araca girilirse de kökeni bil. */
-    if (!btn.closest("#vmhi-course") && !btn.closest("main") &&
-        groupOf(text)) {
-      origin = { kind: "section", section: groupOf(text) };
     }
     if (!btn.closest(".pc-menu aside")) return;
     if (btn.closest("#vmhi-menu") || btn.closest("#vm-menu-footer")) return;

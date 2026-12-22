@@ -731,3 +731,33 @@ body:has(.night-mode) .vmr-headings-btn svg,
     color:var(--ink,#f2ead8) !important;
   }
 }
+
+/* ---------- va47: okuma düğmeleri sadece konu/sunum aktifken ---------- */
+body:not(.vmr-topic-active):not(.vmr-pres-active) .vm-bubble-btn,
+body:not(.vmr-topic-active) .vmr-reading-enter-mobile,
+body.vmr-overlay-open .vmr-sentence-bar,
+body.vmr-overlay-open .vmr-back-bubble {
+  display:none !important;
+}
+
+/* ---------- va47: özet çıktısı ve araç kartları gece kipinde ---------- */
+body:has(.night-mode) :is(.vm-card,.vm-enh-card) {
+  background:linear-gradient(180deg,#202e26,#1b241f) !important;
+  color:#f2ead8 !important;
+}
+body:has(.night-mode) .vm-btn {
+  background:var(--accent,#e8a13a) !important;
+  color:#2b1d05 !important;
+  border-color:#c9821e !important;
+}
+body:has(.night-mode) :is(.vm-btn2,.vm-enh-btn,.vm-chip,.vm-enh-chip) {
+  background:#202e26 !important;
+  color:#f2ead8 !important;
+  border-color:#3d4a40 !important;
+}
+body:has(.night-mode) :is(.vm-select,.vm-input,.vm-enh-input) {
+  background:#202e26 !important;
+  color:#f2ead8 !important;
+  border-color:#3d4a40 !important;
+}
+body:has(.night-mode) .vm-pre { color:#f2ead8 !important; }

@@ -221,3 +221,19 @@ body.vmr-reading-fs #konu-not figcaption > span:last-child {
 @media (min-width: 1024px) {
   .vmr-reading-enter-mobile { display: none !important; }
 }
+
+/* ---------- va12: tam ekran zemini ve bayat sınıf güvenliği ---------- */
+body.vmr-reading-fs { background:#fff8ea !important; }
+body:has(.night-mode).vmr-reading-fs { background:#101713 !important; }
+body.vmr-overlay-open .vmr-reading-enter-mobile { display:none !important; }
+/* Konu yokken tam ekran sınıfı kalırsa boş yeşil ekran oluşmaz. */
+body.vmr-reading-fs:not(:has(#konu-not)) .pc-main {
+  background:transparent !important;
+}
+body.vmr-reading-fs:not(:has(#konu-not)) .pc-menu,
+body.vmr-reading-fs:not(:has(#konu-not)) .pc-main > main > button {
+  display:revert !important;
+}
+body.vmr-reading-fs:not(:has(#konu-not)) #vmr-reading-exit {
+  display:none !important;
+}

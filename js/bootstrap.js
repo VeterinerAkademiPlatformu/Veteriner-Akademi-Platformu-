@@ -251,7 +251,7 @@
         if (!topics.length) throw new Error("Hiç konu yüklenemedi");
         buildGlobals();
         setStatus("Uygulama açılıyor…");
-        return import("./app.js?v=va16");
+        return import("./app.js?v=va17");
       })
       .then(function () {
         setLoading(false);

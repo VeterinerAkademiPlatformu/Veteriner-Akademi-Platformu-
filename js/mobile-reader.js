@@ -8,12 +8,45 @@
   var actualFsSeen = false;
   var exitBubble = null;
   var restoreTimers = [];
+  var selectingKey = "";
+  var lastSentenceExitAt = 0;
 
   function add(el, cls) {
     if (el && el.classList && !el.classList.contains(cls)) el.classList.add(cls);
   }
   function all(sel, root) {
     return Array.prototype.slice.call((root || document).querySelectorAll(sel));
+  }
+  function visible(el) {
+    if (!el) return false;
+    var cs = window.getComputedStyle(el);
+    if (cs.display === "none" || cs.visibility === "hidden" ||
+        parseFloat(cs.opacity) === 0) return false;
+    var r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0;
+  }
+  /* Üstte başka bir sayfa/katman açıkken konu düğmeleri sızmaz.
+     Çalışma sayfası, Dersler listesi, menü sayfası, yardım ve
+     yönetim panelleri ile ifade sayfası sayfa katmanıdır;
+     içindekiler, görsel büyütme ve sunum panelleri diyalogdur. */
+  function pageOverlayOpen() {
+    return !!document.querySelector(
+      ".vm-study-page.vm-open, #vmhi-course.vmhi-course-open, " +
+      "#vmhi-backdrop.vmhi-open, .vm-panel-overlay.vm-open, " +
+      "#vmws-sheet.vmws-open") ||
+      document.body.classList.contains("vm-menu-sheet-open");
+  }
+  function modalOpen() {
+    return !!document.querySelector(
+      'div[role="dialog"][aria-modal="true"]');
+  }
+  function topicActive() {
+    var note = document.getElementById("konu-not");
+    return !!note && visible(note) && !pageOverlayOpen() && !modalOpen();
+  }
+  function presActive() {
+    return !!document.querySelector("[data-pres-slide-area]") &&
+      !pageOverlayOpen() && !modalOpen();
   }
   function isPhoneLike() {
     var coarse = window.matchMedia &&
@@ -42,11 +75,6 @@
 
   // ---------- Tam ekran okuma ----------
   function captureAnchor() {
-    document.body.classList.toggle(
-      "vm-toc-open",
-      !!document.querySelector(
-        'div[role="dialog"][aria-label="Konu başlıkları"]')
-    );
 
     var note = document.getElementById("konu-not");
     if (!note) return null;
@@ -91,7 +119,7 @@
     return exitBubble;
   }
   function enterReadingFullscreen() {
-    if (readingFs || !document.getElementById("konu-not")) return;
+    if (readingFs || !topicActive()) return;
     var anchor = captureAnchor();
     readingFs = true;
     actualFsSeen = !!document.fullscreenElement;
@@ -168,10 +196,10 @@
     btn.addEventListener("click", enterReadingFullscreen);
     return btn;
   }
-  function ensureReadingButtons(note) {
+  function ensureReadingButtons(note, active) {
     var sticky = document.querySelector("[data-safe-area-sticky-top]");
     var mobile = document.querySelector(".vmr-reading-enter-mobile");
-    if (note) {
+    if (note && active) {
       if (sticky) add(sticky, "vmr-reading-topbar");
       if (!mobile) mobile = makeEnterButton("mobile");
       if (mobile.parentElement !== document.body) {
@@ -208,7 +236,6 @@
       row.remove();
     }
 
-    if (!note && readingFs) exitReadingFullscreen(false);
   }
   function annotateNote(note) {
     if (note) {
@@ -274,20 +301,52 @@
       b.classList.toggle("vm-bubble-active",
         b.getAttribute("aria-label") === "Cümle seçimini bitir");
     });
-    document.body.classList.toggle(
-      "vmr-selecting",
-      sentenceBtns.some(function (b) {
-        return b.getAttribute("aria-label") === "Cümle seçimini bitir";
-      })
-    );
+    var selecting = sentenceBtns.some(function (b) {
+      return b.getAttribute("aria-label") === "Cümle seçimini bitir";
+    });
+    document.body.classList.toggle("vmr-selecting", selecting);
     all('button[aria-label="Başlık listesini aç"]').forEach(function (b) {
       add(b, "vmr-headings-btn");
       bubbleIcon(b, ICON_LIST);
     });
 
     var note = document.getElementById("konu-not");
-    ensureReadingButtons(note);
+    var pageOverlay = pageOverlayOpen();
+    var modal = modalOpen();
+    var active = !!note && visible(note) && !pageOverlay && !modal;
+    var pres = !!document.querySelector("[data-pres-slide-area]") &&
+      !pageOverlay && !modal;
+    document.body.classList.toggle("vmr-topic-active", active);
+    document.body.classList.toggle("vmr-pres-active", pres);
+    document.body.classList.toggle("vmr-overlay-open", pageOverlay || modal);
+    document.body.classList.toggle("vm-toc-open",
+      !!document.querySelector(
+        'div[role="dialog"][aria-label="Konu başlıkları"]'));
+
+    /* Cümle seçimi sadece konu/sunum ekranında yaşar: üstte başka
+       sayfa açılırsa, konu kapanırsa ya da konu değişirse biter.
+       İçindekiler/görsel diyaloğu seçimi bitirmez, sadece gizler. */
+    if (selecting) {
+      var h1 = note ? note.querySelector("h1") : null;
+      var key = h1 ? h1.textContent.replace(/\s+/g, " ").trim() : "";
+      var stale = pageOverlay || (!note && !pres) ||
+        (key && selectingKey && key !== selectingKey);
+      if (key && !selectingKey) selectingKey = key;
+      if (stale && Date.now() - lastSentenceExitAt > 800) {
+        lastSentenceExitAt = Date.now();
+        selectingKey = "";
+        sentenceBtns.forEach(function (b) {
+          if (b.getAttribute("aria-label") ===
+              "Cümle seçimini bitir") b.click();
+        });
+      }
+    } else {
+      selectingKey = "";
+    }
+
+    ensureReadingButtons(note, active);
     annotateNote(note);
+    if (readingFs && !active) exitReadingFullscreen(false);
   }
 
   function schedule() {
@@ -298,8 +357,12 @@
 
   new MutationObserver(schedule).observe(document.documentElement, {
     childList: true,
-    subtree: true
+    subtree: true,
+    attributes: true,
+    attributeFilter: ["class", "style", "aria-hidden"]
   });
+  /* Sınıfla açılan katmanlar gözlemciye her zaman düşmeyebilir. */
+  setInterval(schedule, 500);
   window.addEventListener("resize", schedule, { passive: true });
   window.addEventListener("orientationchange", function () {
     setTimeout(schedule, 90);

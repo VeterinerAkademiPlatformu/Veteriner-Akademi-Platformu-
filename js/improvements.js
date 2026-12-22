@@ -389,6 +389,21 @@
     if (pill) pill.style.transform = "translateX(" + (i * 100) + "%)";
   }
   function closePage() { if (page) page.classList.remove("vm-open"); }
+  function closeCourse() {
+    if (window.__VM_CLOSE_COURSE__) window.__VM_CLOSE_COURSE__();
+  }
+  /* Katmandan araca girilirken, geri dönüşte bu sayfanın yeniden
+     açılması için dönülen geçmiş sırasına kayıt bırakılır. */
+  function rememberReturn(desc) {
+    var st = window.__VM_OVERLAY_RETURN__ ||
+      (window.__VM_OVERLAY_RETURN__ = {});
+    var s = window.history.state;
+    if (!s || typeof s.vmNav !== "number") return;
+    Object.keys(st).forEach(function (k) {
+      if (Number(k) > s.vmNav) delete st[k];
+    });
+    st[s.vmNav] = desc;
+  }
   function buildPage() {
     page = document.createElement("div");
     page.className = "vm-study-page";
@@ -409,17 +424,27 @@
       var b = e.target.closest ? e.target.closest(".vm-sp-item") : null;
       if (!b) return;
       var target = asideButton(b.getAttribute("data-label"));
+      if (target) rememberReturn({ kind: "study" });
       closePage();
+      closeCourse();
       if (target) target.click();
     });
     document.body.appendChild(page);
   }
+  /* Geri düğmesi bu sayfadan gelindiyse sayfayı geri açar. */
+  window.__VM_OPEN_STUDY_PAGE__ = function () {
+    if (!mq.matches) return;
+    if (!page) buildPage();
+    page.classList.add("vm-open");
+    setActive(2);
+  };
   function go(i) {
     var id = ITEMS[i].id;
     if (id === "study") {
       if (page && page.classList.contains("vm-open")) {
         closePage(); return;
       }
+      closeCourse();
       if (!page) buildPage();
       page.scrollTop = 0;
       requestAnimationFrame(function () {
@@ -431,9 +456,8 @@
     closePage();
     if (id === "home") {
       closeMenu();
-      var courseClose = document.querySelector(
-        "#vmhi-course.vmhi-course-open .vmhi-course-close");
-      if (courseClose) courseClose.click();
+      closeCourse();
+      window.__VM_OVERLAY_RETURN__ = {};
       var st = window.history.state;
       var nav = st && typeof st.vmNav === "number" ? st.vmNav : 0;
       if (nav > 0) window.history.go(-nav);
@@ -443,10 +467,10 @@
     } else if (id === "menu") {
       /* Dersler listesi Çalışma sayfasının altında açık kalmış
          olabilir; kapatılmazsa menünün üstünde o görünür. */
-      var courseClose2 = document.querySelector(
-        "#vmhi-course.vmhi-course-open .vmhi-course-close");
-      if (courseClose2) {
-        courseClose2.click();
+      var courseOpen = document.querySelector(
+        "#vmhi-course.vmhi-course-open");
+      if (courseOpen) {
+        closeCourse();
         if (!menuOpen()) openMenu();
       } else if (menuOpen()) closeMenu();
       else openMenu();
