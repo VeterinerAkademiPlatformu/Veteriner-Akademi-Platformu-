@@ -1427,19 +1427,29 @@
 })();
 
 
-// Yenileyince kaldığın sayfada kal: bulunulan sayfa sekme
-// oturumunda saklanır; yenilemede uygulama açılınca o sayfa
-// arka planda geri açılır, giriş/ana sayfa görünmez. Sekme
-// kapatılınca kayıt silinir, site ana sayfadan açılır.
+// Kaldığın yerden otomatik devam: son ders/konu kalıcı
+// saklanır; uygulama kapatılıp açılsa da o ders/konu arka
+// planda geri açılır, ekran kaldığın okuma konumuna iner
+// (konum inişini improvements.js yapar, buton çıkmaz).
+// Ana Sayfa'ya basılırsa kayıt silinir, açılış ana sayfa olur.
 (function () {
   "use strict";
   if (window.__VM_RESTORE_PAGE__) return;
   window.__VM_RESTORE_PAGE__ = true;
 
   var KEY = "vm-last-page";
+  var LOCAL_KEY = "vm-last-page-v2";
   var saved = null;
+  var savedLocal = null;
   try { saved = JSON.parse(sessionStorage.getItem(KEY) || "null"); }
   catch (e) { saved = null; }
+  try {
+    savedLocal = JSON.parse(localStorage.getItem(LOCAL_KEY) || "null");
+  } catch (e) { savedLocal = null; }
+  if (!saved && savedLocal &&
+      (savedLocal.kind === "topic" || savedLocal.kind === "list")) {
+    saved = savedLocal;
+  }
   var restoring = !!(saved && saved.kind && saved.kind !== "home");
   var restoreDeadline = Date.now() + 9000;
   var cover = null;
@@ -1449,8 +1459,15 @@
   }
   function save(entry) {
     try {
-      if (!entry || entry.kind === "home") sessionStorage.removeItem(KEY);
-      else sessionStorage.setItem(KEY, JSON.stringify(entry));
+      if (!entry || entry.kind === "home") {
+        sessionStorage.removeItem(KEY);
+        localStorage.removeItem(LOCAL_KEY);
+      } else {
+        sessionStorage.setItem(KEY, JSON.stringify(entry));
+        if (entry.kind === "topic" || entry.kind === "list") {
+          localStorage.setItem(LOCAL_KEY, JSON.stringify(entry));
+        }
+      }
     } catch (e) {}
   }
   function topicByTitle(title) {
@@ -1568,13 +1585,9 @@
       return openList("Dersler", saved.title, "");
     }
     if (saved.kind === "topic") {
-      return openList("Dersler", saved.course, saved.title)
-        .then(function (ok) {
-          if (ok && saved.y) {
-            setTimeout(function () { window.scrollTo(0, saved.y); }, 700);
-          }
-          return ok;
-        });
+      /* Konu açılır; kaldığın okuma konumuna inişi
+         improvements.js otomatik yapar. */
+      return openList("Dersler", saved.course, saved.title);
     }
     if (saved.kind === "screen") {
       var btn = asideButton(saved.title.replace(/\?$/, ""));
@@ -1592,6 +1605,15 @@
   }
 
   var restoreStarted = false;
+  var coverUntil = 0;
+  window.addEventListener("pagehide", function () {
+    if (!restoring) { var entry = detect(); if (entry) save(entry); }
+  });
+  document.addEventListener("visibilitychange", function () {
+    if (!restoring && document.visibilityState === "hidden") {
+      var entry = detect(); if (entry) save(entry);
+    }
+  });
   setInterval(function () {
     if (restoring) {
       if (Date.now() > restoreDeadline) {
@@ -1600,7 +1622,9 @@
         return;
       }
       if (restoreStarted) {
-        if (reached()) { restoring = false; hideCover(); }
+        if (reached() && Date.now() >= coverUntil) {
+          restoring = false; hideCover();
+        }
         return;
       }
       // Uygulama açıldı mı? Ana ekran başlığı belirdiyse başla.
@@ -1609,9 +1633,13 @@
       var bootGone = !boot || boot.style.display === "none";
       if (main && bootGone && asideButton("Dersler")) {
         restoreStarted = true;
+        if (saved && saved.kind === "topic") {
+          coverUntil = Date.now() + 1700;
+        }
         restore().then(function () {
           setTimeout(function () {
-            if (restoring && reached()) {
+            if (restoring && reached() &&
+                Date.now() >= coverUntil) {
               restoring = false;
               hideCover();
             }

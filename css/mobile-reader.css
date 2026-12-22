@@ -20,11 +20,9 @@ telefonda rahat okunur, tam ekran okuma modu ayrıca var. */
     max-width: 100% !important;
     height: auto !important;
   }
-  .vmr-headings-btn,
-  .vmr-sentence-btn {
-    padding: 10px 14px !important;
-    font-size: 13.5px !important;
-  }
+  /* Başlıklar / Cümle seç: yazı yok, şeffaf simge baloncuğu.
+     Kuralları design-polish.css'te; burada yazıyı büyüten
+     eski kural yok. */
 }
 
 /* Yatay telefonda normal not da dar sütuna sıkışmaz. */

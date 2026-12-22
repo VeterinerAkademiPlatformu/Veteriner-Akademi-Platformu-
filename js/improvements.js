@@ -1,5 +1,6 @@
-// İyileştirmeler: önbellek kaydı, okuma ilerlemesi,
-// kaldığın yerden devam baloncuğu.
+// İyileştirmeler: önbellek kaydı, okuma ilerlemesi ve
+// kaldığın yere OTOMATİK dönme. Buton çıkmaz: konu açılınca
+// ekran kendiliğinden kaldığın bölüme/konuma iner.
 (function () {
   "use strict";
   if ("serviceWorker" in navigator) {
@@ -7,74 +8,206 @@
       navigator.serviceWorker.register("sw.js").catch(function () {});
     });
   }
+  try { history.scrollRestoration = "manual"; } catch (e) {}
 
   var style = document.createElement("style");
-  style.textContent = [
-    "#vm-progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:9996;background:var(--accent,#e8a13a);transition:width .12s linear;pointer-events:none}",
-    "#vm-resume{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:9995;display:none;align-items:center;gap:8px;border-radius:999px;border:2px solid var(--accent,#e8a13a);background:var(--primary-dark,#123c2e);color:#fff8ea;padding:11px 18px;font:inherit;font-weight:800;cursor:pointer;box-shadow:0 12px 30px rgba(0,0,0,.4);max-width:92vw}",
-    "body.vmr-reading-fs #vm-resume{display:none!important}"
-  ].join("\n");
+  style.textContent =
+    "#vm-progress{position:fixed;top:0;left:0;height:3px;width:0;" +
+    "z-index:9996;background:var(--accent,#e8a13a);" +
+    "transition:width .12s linear;pointer-events:none}";
   document.head.appendChild(style);
 
   var bar = document.createElement("div"); bar.id = "vm-progress";
-  var resume = document.createElement("button");
-  resume.id = "vm-resume"; resume.type = "button";
-  resume.textContent = "↩ Kaldığın yerden devam";
-  var resumeY = 0;
-  resume.addEventListener("click", function () {
-    resume.style.display = "none";
-    window.scrollTo({ top: resumeY, behavior: "smooth" });
-  });
   function mount() {
-    if (!document.body) return;
-    [bar, resume].forEach(function (el) {
-      if (!document.body.contains(el)) document.body.appendChild(el);
-    });
+    if (document.body && !document.body.contains(bar)) {
+      document.body.appendChild(bar);
+    }
   }
   if (document.body) mount();
   else document.addEventListener("DOMContentLoaded", mount);
 
-  var KEY = "vm-okuma-konumu-v1";
-  function topicTitle() {
+  var LEGACY_KEY = "vm-okuma-konumu-v1";
+  var MAP_KEY = "vm-okuma-konumlari-v2";
+  function clean(s) {
+    return String(s || "").replace(/\s+/g, " ").trim();
+  }
+  function topicInfo() {
     var note = document.getElementById("konu-not");
-    if (!note) return "";
-    var h = document.querySelector("main h1, main h2");
-    return h ? h.textContent.trim().slice(0, 120) : "";
+    if (!note) return null;
+    var h1 = note.querySelector("h1");
+    var title = h1 ? clean(h1.textContent) : "";
+    if (!title) return null;
+    var chip = note.querySelector(":scope > span");
+    var course = chip ? clean(chip.textContent) : "";
+    return { note: note, title: title, course: course,
+      key: course + "|" + title };
   }
-  var saveTimer = 0;
-  function onScroll() {
-    var max = document.documentElement.scrollHeight - window.innerHeight;
-    var pct = max > 0 ? Math.min(100, window.scrollY / max * 100) : 0;
-    bar.style.width = pct + "%";
-    if (window.scrollY > 400) resume.style.display = "none";
-    clearTimeout(saveTimer);
-    saveTimer = setTimeout(function () {
-      var t = topicTitle();
-      if (!t || window.scrollY < 400) return;
-      try {
-        localStorage.setItem(KEY, JSON.stringify(
-          { title: t, y: Math.round(window.scrollY), at: Date.now() }));
-      } catch (e) {}
-    }, 350);
-  }
-  window.addEventListener("scroll", onScroll, { passive: true });
-
-  // Konu açıldığında kayıtlı konum aynı konuya aitse baloncuğu göster.
-  var shownFor = "";
-  setInterval(function () {
-    mount();
-    var t = topicTitle();
-    if (!t || t === shownFor || window.scrollY > 300) return;
+  function readMap() {
     try {
-      var saved = JSON.parse(localStorage.getItem(KEY) || "null");
-      if (saved && saved.title === t && saved.y > 800) {
-        resumeY = saved.y;
-        resume.style.display = "inline-flex";
-        shownFor = t;
-        setTimeout(function () { resume.style.display = "none"; }, 12000);
-      }
+      var m = JSON.parse(localStorage.getItem(MAP_KEY) || "{}");
+      return m && typeof m === "object" ? m : {};
+    } catch (e) { return {}; }
+  }
+  function savedFor(info) {
+    var m = readMap();
+    if (m[info.key]) return m[info.key];
+    try {
+      var legacy = JSON.parse(localStorage.getItem(LEGACY_KEY) || "null");
+      if (legacy && legacy.title === info.title) return legacy;
     } catch (e) {}
-  }, 1200);
+    return null;
+  }
+  function writeSaved(info, entry) {
+    var m = readMap();
+    m[info.key] = entry;
+    var keys = Object.keys(m);
+    if (keys.length > 80) {
+      keys.sort(function (a, b) {
+        return (m[a].at || 0) - (m[b].at || 0);
+      });
+      keys.slice(0, keys.length - 80).forEach(function (k) {
+        delete m[k];
+      });
+    }
+    try {
+      localStorage.setItem(MAP_KEY, JSON.stringify(m));
+      localStorage.setItem(LEGACY_KEY, JSON.stringify(
+        { title: info.title, y: entry.y, at: entry.at }));
+    } catch (e) {}
+  }
+
+  var currentKey = "";
+  var decisionDone = true;
+  var userMoved = false;
+  var autoSaved = null;
+  var autoUntil = 0;
+  var lastAutoY = null;
+  var maxY = 0;
+  var saveTimer = 0;
+
+  function anchorOf(info) {
+    var sections = info.note.querySelectorAll(
+      'section[id^="konu-bolum-"]');
+    var chosen = -1, offset = Math.round(window.scrollY);
+    for (var i = 0; i < sections.length; i++) {
+      var rect = sections[i].getBoundingClientRect();
+      if (rect.top <= 140) {
+        chosen = i;
+        offset = Math.round(-rect.top);
+      } else break;
+    }
+    return { section: chosen, offset: offset };
+  }
+  function savePosition() {
+    var info = topicInfo();
+    if (!info || info.key !== currentKey) return;
+    if (!decisionDone && !userMoved) return;
+    if (Date.now() < autoUntil && !userMoved && lastAutoY === null) return;
+    var y = Math.round(window.scrollY);
+    var existing = savedFor(info);
+    /* Konu yeni açıldı, henüz inilmedi/okunmadıysa tepedeki
+       konum, kayıtlı derin konumun üstüne yazılmaz. */
+    if (y < 160 && existing && existing.y > 240 && maxY < 400) return;
+    var a = anchorOf(info);
+    writeSaved(info, { title: info.title, course: info.course,
+      y: y, section: a.section, offset: a.offset, at: Date.now() });
+  }
+  function scheduleSave() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(savePosition, 250);
+  }
+  function targetY(info, saved) {
+    if (saved && typeof saved.section === "number" &&
+        saved.section >= 0) {
+      var el = document.getElementById(
+        "konu-bolum-" + saved.section);
+      if (el && info.note.contains(el)) {
+        return Math.max(0, Math.round(
+          el.getBoundingClientRect().top + window.scrollY +
+          (saved.offset || 0)));
+      }
+    }
+    return Math.max(0, Math.round((saved && saved.y) || 0));
+  }
+  function applyAuto() {
+    if (userMoved || !autoSaved) return;
+    var info = topicInfo();
+    if (!info || info.key !== currentKey) return;
+    if (lastAutoY !== null &&
+        Math.abs(window.scrollY - lastAutoY) > 160) {
+      userMoved = true; autoSaved = null; autoUntil = 0;
+      return;
+    }
+    lastAutoY = targetY(info, autoSaved);
+    window.scrollTo(0, lastAutoY);
+  }
+  function decide() {
+    if (decisionDone) return;
+    var info = topicInfo();
+    if (!info || info.key !== currentKey) return;
+    decisionDone = true;
+    /* Arama/yer imi ile belirli bölüme gelindiyse ekran zaten
+       aşağıdadır; otomatik dönme onu ezmez. */
+    if (userMoved || !autoSaved || !(autoSaved.y > 240) ||
+        window.scrollY >= 160) {
+      autoSaved = null;
+      scheduleSave();
+      return;
+    }
+    autoUntil = Date.now() + 2600;
+    [0, 350, 900, 1700].forEach(function (delay) {
+      setTimeout(applyAuto, delay);
+    });
+    setTimeout(function () {
+      autoSaved = null;
+      savePosition();
+    }, 2700);
+  }
+  function watchTopic() {
+    mount();
+    var info = topicInfo();
+    var key = info ? info.key : "";
+    if (key === currentKey) return;
+    currentKey = key;
+    decisionDone = !key;
+    userMoved = false;
+    autoSaved = info ? savedFor(info) : null;
+    autoUntil = 0;
+    lastAutoY = null;
+    maxY = Math.round(window.scrollY);
+    if (key) setTimeout(decide, 650);
+  }
+  setInterval(watchTopic, 300);
+  watchTopic();
+
+  /* Kullanıcı dokunur/kaydırırsa otomatik iniş iptal olur,
+     ekran kullanıcının bıraktığı yerde kalır. */
+  ["pointerdown", "touchstart", "wheel", "keydown"].forEach(
+    function (type) {
+      window.addEventListener(type, function () {
+        if (!currentKey) return;
+        if (!decisionDone || Date.now() < autoUntil) {
+          userMoved = true;
+          autoSaved = null;
+          autoUntil = 0;
+          decisionDone = true;
+        }
+      }, { passive: true, capture: true });
+    });
+
+  window.addEventListener("scroll", function () {
+    var max = document.documentElement.scrollHeight -
+      window.innerHeight;
+    var pct = max > 0 ?
+      Math.min(100, window.scrollY / max * 100) : 0;
+    bar.style.width = pct + "%";
+    if (window.scrollY > maxY) maxY = Math.round(window.scrollY);
+    scheduleSave();
+  }, { passive: true });
+  window.addEventListener("pagehide", savePosition);
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "hidden") savePosition();
+  });
 })();
 
 
@@ -461,6 +594,10 @@
     if (id === "home") {
       closeMenu();
       closeCourse();
+      try {
+        localStorage.removeItem("vm-last-page-v2");
+        sessionStorage.removeItem("vm-last-page");
+      } catch (e) {}
       window.__VM_OVERLAY_RETURN__ = {};
       var st = window.history.state;
       var nav = st && typeof st.vmNav === "number" ? st.vmNav : 0;
