@@ -706,3 +706,24 @@ body:has(.night-mode) .vmr-headings-btn svg,
   #vm-menu-footer{padding-bottom:6px}
   #vm-mf-user{margin-bottom:4px}
 }
+
+/* ---------- va42: Çalışma sayfası gece modu ----------
+   Sayfa gövdeye ekleniyor, gece değişkenleri uygulama
+   kökünde kaldığı için ona ulaşmıyordu; Dersler
+   listesindeki koyu tonların aynısı burada da geçerli. */
+@media (max-width:1023px){
+  body:has(.night-mode) .vm-study-page{
+    background:#17231c !important;color:#f2ead8 !important;
+  }
+  body:has(.night-mode) .vm-study-page h2{color:#f2ead8 !important}
+  body:has(.night-mode) .vm-study-page .vm-sp-sub{color:#a9b8a4 !important}
+  body:has(.night-mode) .vm-study-page h3{color:#5ec49a !important}
+  body:has(.night-mode) .vm-study-page .vm-sp-item{
+    background:#202e26 !important;border-color:#3d4a40 !important;
+    color:#f2ead8 !important;
+  }
+  body:has(.night-mode) .vm-study-page .vm-sp-item:active{
+    background:#27362c !important;border-color:var(--accent,#e8a13a) !important;
+  }
+  body:has(.night-mode) .vm-study-page .vm-sp-item::after{color:#8fa398 !important}
+}
