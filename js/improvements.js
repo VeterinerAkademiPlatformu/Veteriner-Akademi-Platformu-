@@ -317,7 +317,11 @@
     }
   }
 
-  var ICON_ONLY = { "Başlıklar": 1, "Cümle seç": 1, "Tam ekran": 1 };
+  var ICON_ONLY = {
+    "Başlıklar": "vm-icon-headings",
+    "Cümle seç": "vm-icon-sentence",
+    "Tam ekran": "vm-icon-full"
+  };
   function annotateIconButtons() {
     if (!mq.matches) return;
     if (document.querySelector("[data-pres-slide-area]") &&
@@ -333,6 +337,30 @@
           b.closest("#vmhi-course"))) continue;
       if (!b.getAttribute("aria-label")) b.setAttribute("aria-label", t);
       b.classList.add("vm-icon-only");
+      b.classList.add(ICON_ONLY[t]);
+    }
+    var home = !!document.querySelector(
+      'input[placeholder*="apoptin"]');
+    if (!home) {
+      var heads = document.querySelectorAll("h1,h2");
+      for (var k = 0; k < heads.length; k++) {
+        if (clean(heads[k].textContent) === "Ne arıyorsun?") {
+          home = true; break;
+        }
+      }
+    }
+    if (document.body) {
+      var wasHome = document.body.classList.contains("vm-home");
+      document.body.classList.toggle("vm-home", home);
+      if (home && !wasHome) {
+        if (document.scrollingElement) {
+          document.scrollingElement.scrollTop = 0;
+        }
+        var scrollers = document.querySelectorAll(".pc-main,main");
+        for (var m = 0; m < scrollers.length; m++) {
+          scrollers[m].scrollTop = 0;
+        }
+      }
     }
     var fab = document.querySelector(".vm-menu-fab");
     if (fab && !fab.getAttribute("aria-label")) {
