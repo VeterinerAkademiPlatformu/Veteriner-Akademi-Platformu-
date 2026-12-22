@@ -469,3 +469,19 @@ body:has(.night-mode) .vmr-headings-btn svg,
   .vm-menu-handle{height:40px !important;margin:-6px 0 0 !important}
   .pc-menu aside.vm-menu-sheet{overscroll-behavior:contain}
 }
+
+
+/* ---------- Telefonda kaydırma çubuğu görünmez ----------
+   Sitede her alana ince çubuk tanımlı; telefonda bu çubuk
+   hep sağda duruyordu. Kaydırma parmakla aynen çalışır,
+   sadece çubuk çizilmez. PC'de ince çubuk kalır. */
+@media (max-width:1023px){
+  html,body{overflow-x:clip}
+  *{scrollbar-width:none !important;-ms-overflow-style:none !important}
+  *::-webkit-scrollbar{
+    width:0 !important;height:0 !important;display:none !important;
+  }
+  *::-webkit-scrollbar-track,
+  *::-webkit-scrollbar-thumb{background:transparent !important}
+  .pc-menu aside.vm-menu-sheet{touch-action:pan-y}
+}
