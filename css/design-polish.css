@@ -212,3 +212,106 @@
   background:#1d2822 !important;
   border-color:#3a4a3f !important;
 }
+
+/* ---------- Liste sayfası: sol menüyle aynı dil ----------
+   Açık nane başlık bandı, Fraunces yazı ve krem arama kalktı.
+   Başlık, arama ve kartlar menü satırları gibi: düz yazı,
+   aynı zemin, aynı kenarlık, aynı vurgu. */
+#vmhi-course{background:var(--cream,#fff8ea) !important}
+.vmhi-course-head{
+  background:color-mix(in srgb,var(--cream,#fff8ea) 92%,transparent) !important;
+  backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line,#ddd2bd) !important;
+  box-shadow:none !important;
+}
+.vmhi-course-titles h2{
+  font-family:inherit !important;
+  font-weight:800 !important;
+  color:var(--primary-dark,#123c2e) !important;
+  letter-spacing:0;
+}
+.vmhi-course-titles p{color:var(--muted,#7a6a55) !important}
+.vmhi-course-search{
+  background:#fff !important;
+  border:1.5px solid var(--line,#ddd2bd) !important;
+  color:var(--ink,#2b2118) !important;
+  box-shadow:none !important;
+}
+.vmhi-course-search::placeholder{color:var(--muted,#7a6a55)}
+.vmhi-course-search:focus{border-color:var(--accent,#e8a13a) !important}
+.vmhi-row-card{
+  background:#fff !important;
+  border:1.5px solid var(--line,#ddd2bd) !important;
+  border-radius:16px !important;
+  padding:12px 14px !important;
+  box-shadow:none !important;
+}
+.vmhi-row-card::before{display:none !important}
+.vmhi-row-card:hover{
+  border-color:var(--accent,#e8a13a) !important;
+  background:var(--cream,#fff8ea) !important;
+}
+.vmhi-row-title{
+  font-family:inherit !important;
+  font-size:15.5px !important;
+  font-weight:800 !important;
+  color:var(--primary-dark,#123c2e) !important;
+}
+.vmhi-row-desc{color:var(--muted,#7a6a55) !important}
+.vmhi-row-ico{
+  width:36px !important;height:36px !important;border-radius:12px !important;
+  background:var(--surface-2,#f3e9d2) !important;
+  border:1px solid var(--line,#ddd2bd) !important;
+  color:var(--primary,#1e5c46) !important;
+}
+.vmhi-row-num{
+  background:var(--primary,#1e5c46) !important;
+  color:#fff8ea !important;
+  font-family:inherit !important;
+  font-size:14px !important;font-weight:800 !important;
+}
+.vmhi-row-arrow{
+  background:transparent !important;
+  color:var(--muted,#7a6a55) !important;
+  font-size:19px !important;
+}
+.vmhi-row-all{background:var(--accent-soft,#f7e3c2) !important}
+
+/* Gece: menüyle birebir aynı koyu yeşil tonlar */
+body:has(.night-mode) #vmhi-course{background:#17231c !important}
+body:has(.night-mode) .vmhi-course-head{
+  background:rgba(23,35,28,.94) !important;
+  border-bottom-color:#3d4a40 !important;
+}
+body:has(.night-mode) .vmhi-course-titles h2{color:#f2ead8 !important}
+body:has(.night-mode) .vmhi-course-titles p{color:#a9b8a4 !important}
+body:has(.night-mode) .vmhi-course-search{
+  background:#202e26 !important;
+  border-color:#3d4a40 !important;
+  color:#f2ead8 !important;
+}
+body:has(.night-mode) .vmhi-course-search::placeholder{color:#8fa398}
+body:has(.night-mode) .vmhi-course-search:focus{border-color:var(--accent,#e8a13a) !important}
+body:has(.night-mode) .vmhi-row-card{
+  background:#202e26 !important;
+  border-color:#3d4a40 !important;
+}
+body:has(.night-mode) .vmhi-row-card:hover{
+  background:#27362c !important;
+  border-color:var(--accent,#e8a13a) !important;
+}
+body:has(.night-mode) .vmhi-row-title{color:#f2ead8 !important}
+body:has(.night-mode) .vmhi-row-desc{color:#a9b8a4 !important}
+body:has(.night-mode) .vmhi-row-ico{
+  background:#2a352e !important;
+  border-color:#3d4a40 !important;
+  color:#a9dcc4 !important;
+}
+body:has(.night-mode) .vmhi-row-num{
+  background:#2a352e !important;
+  color:#5ec49a !important;
+  border:1px solid #3d4a40 !important;
+}
+body:has(.night-mode) .vmhi-row-arrow{color:#8fa398 !important}
+body:has(.night-mode) .vmhi-row-all{background:rgba(232,161,58,.14) !important}
+body:has(.night-mode) .vmhi-course-empty{color:#a9b8a4 !important;border-color:#3d4a40}
