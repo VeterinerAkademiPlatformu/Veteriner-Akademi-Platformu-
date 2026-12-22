@@ -1237,6 +1237,19 @@
   });
   relabelBackButtons();
 
+  // Mobil alt çubuk için açık gezinme arayüzü.
+  // Gizlenmiş React menü düğmelerine programatik click göndermek yerine
+  // aynı liste ekranlarını doğrudan açar; eski menü akışı korunur.
+  window.__VM_NAV__ = {
+    openCourses: function (mode) {
+      var name = mode === "sunum" ? "Sunum" : "Dersler";
+      openCourses(mode === "sunum" ? "sunum" : "ders", headerButtonFor(name), null);
+    },
+    openSection: function (section) {
+      openSection(section, headerButtonFor(section), null);
+    }
+  };
+
   // Menü başlığına basışı yakala: alt menü yerine sayfa aç.
   document.addEventListener("click", function (e) {
     if (bypass) return;
