@@ -197,8 +197,7 @@
 
   var ICON_ONLY = {
     "Başlıklar": "vm-icon-headings",
-    "Cümle seç": "vm-icon-sentence",
-    "Tam ekran": "vm-icon-full"
+    "Cümle seç": "vm-icon-sentence"
   };
   function annotateIconButtons() {
     if (!mq.matches) return;

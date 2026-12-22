@@ -152,24 +152,24 @@
     btn.type = "button";
     btn.className = "vmr-reading-enter vmr-reading-enter-" + kind;
     btn.setAttribute("aria-label", "Tam ekran okuma moduna gir");
-    btn.innerHTML = '<svg aria-hidden="true" width="16" height="16" ' +
+    btn.innerHTML = '<svg aria-hidden="true" width="20" height="20" ' +
       'viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
-      'stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">' +
+      'stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">' +
       '<path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/>' +
       '<path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/>' +
       '</svg><span>' +
-      (kind === "desktop" ? "Tam ekran oku" : "Tam ekran") + "</span>";
+      "Tam ekranda oku" + "</span>";
     btn.addEventListener("click", enterReadingFullscreen);
     return btn;
   }
   function ensureReadingButtons(note) {
     var sticky = document.querySelector("[data-safe-area-sticky-top]");
     var mobile = document.querySelector(".vmr-reading-enter-mobile");
-    if (note && sticky) {
-      add(sticky, "vmr-reading-topbar");
+    if (note) {
+      if (sticky) add(sticky, "vmr-reading-topbar");
       if (!mobile) mobile = makeEnterButton("mobile");
-      if (mobile.parentElement !== sticky) {
-        sticky.insertBefore(mobile, sticky.firstChild);
+      if (mobile.parentElement !== document.body) {
+        document.body.appendChild(mobile);
       }
     } else {
       if (mobile) mobile.remove();
@@ -224,13 +224,48 @@
     });
   }
 
+  var ICON_LIST = '<svg aria-hidden="true" width="24" height="24" ' +
+    'viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+    'stroke-width="2.4" stroke-linecap="round">' +
+    '<path d="M9 6h11"/><path d="M9 12h11"/><path d="M9 18h11"/>' +
+    '<circle cx="4.5" cy="6" r="1.15" fill="currentColor" stroke="none"/>' +
+    '<circle cx="4.5" cy="12" r="1.15" fill="currentColor" stroke="none"/>' +
+    '<circle cx="4.5" cy="18" r="1.15" fill="currentColor" stroke="none"/>' +
+    '</svg>';
+  var ICON_SENTENCE = '<svg aria-hidden="true" width="24" height="24" ' +
+    'viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+    'stroke-width="2.4" stroke-linecap="round">' +
+    '<path d="M4 5h16"/><path d="M4 19h10"/>' +
+    '<rect x="3" y="9.5" width="18" height="5" rx="2.5" ' +
+    'fill="currentColor" stroke="none" opacity="0.32"/>' +
+    '<path d="M5.5 12h13"/></svg>';
+  function bubbleIcon(b, svg) {
+    add(b, "vm-bubble-btn");
+    Array.prototype.slice.call(b.childNodes).forEach(function (n) {
+      if (n.nodeType === 3) n.remove();
+    });
+    var holder = b.querySelector(".vm-bubble-icon");
+    if (!holder) {
+      holder = document.createElement("span");
+      holder.className = "vm-bubble-icon";
+      holder.setAttribute("aria-hidden", "true");
+      holder.innerHTML = svg;
+      b.appendChild(holder);
+    }
+  }
+
   function annotate() {
     scheduled = false;
 
     var sentenceBtns = all(
       'button[aria-label="Cümle seç"],button[aria-label="Cümle seçimini bitir"]'
     );
-    sentenceBtns.forEach(function (b) { add(b, "vmr-sentence-btn"); });
+    sentenceBtns.forEach(function (b) {
+      add(b, "vmr-sentence-btn");
+      bubbleIcon(b, ICON_SENTENCE);
+      b.classList.toggle("vm-bubble-active",
+        b.getAttribute("aria-label") === "Cümle seçimini bitir");
+    });
     document.body.classList.toggle(
       "vmr-selecting",
       sentenceBtns.some(function (b) {
@@ -239,6 +274,7 @@
     );
     all('button[aria-label="Başlık listesini aç"]').forEach(function (b) {
       add(b, "vmr-headings-btn");
+      bubbleIcon(b, ICON_LIST);
     });
 
     var note = document.getElementById("konu-not");

@@ -127,7 +127,7 @@ body.vmr-reading-fs #konu-not {
   padding: calc(18px + var(--safe-area-inset-top, 0px)) 18px
     calc(104px + env(safe-area-inset-bottom, 0px)) !important;
 }
-/* Üst kontroller, sesli okuma, çalıştım kartı, içindekiler,
+/* Üst kontroller, içindekiler,
    konu geçişi ve ilgili konular gider; başlık ve notlar kalır. */
 body.vmr-reading-fs #konu-not > div,
 body.vmr-reading-fs #konu-not > nav,
@@ -175,3 +175,49 @@ body.vmr-reading-fs #konu-not figcaption > span:last-child {
   }
 }
 
+
+/* ---------- Tam ekranda oku: Başlık ile Cümle arasında ---------- */
+@media (max-width: 1023px) {
+  .vmr-reading-enter-mobile {
+    position: fixed !important;
+    left: 50% !important;
+    transform: translateX(-50%);
+    bottom: calc(92px + env(safe-area-inset-bottom, 0px)) !important;
+    z-index: 65 !important;
+    display: inline-flex !important;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 10px 18px !important;
+    border-radius: 999px !important;
+    background: var(--accent, #e8a13a) !important;
+    color: #2b1d05 !important;
+    border: 1.5px solid rgba(43, 29, 5, .3) !important;
+    font: inherit;
+    font-size: 14.5px !important;
+    font-weight: 800 !important;
+    line-height: 1 !important;
+    white-space: nowrap;
+    box-shadow: 0 10px 26px rgba(10, 30, 22, .38) !important;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .vmr-reading-enter-mobile svg {
+    width: 20px !important;
+    height: 20px !important;
+    flex: none;
+  }
+  .vmr-reading-enter-mobile:active { transform: translateX(-50%) scale(.96); }
+  body:has(.night-mode) .vmr-reading-enter-mobile,
+  .night-mode .vmr-reading-enter-mobile {
+    background: #f0a43c !important;
+    color: #241a04 !important;
+    border-color: rgba(255, 232, 190, .65) !important;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, .55) !important;
+  }
+  body.vmr-reading-fs .vmr-reading-enter-mobile,
+  body.vmr-selecting .vmr-reading-enter-mobile { display: none !important; }
+}
+@media (min-width: 1024px) {
+  .vmr-reading-enter-mobile { display: none !important; }
+}

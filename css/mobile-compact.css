@@ -210,57 +210,6 @@
     line-height: 1.45 !important;
   }
 
-  /* ---------- Bölüm butonları: sadece simge, tek sıra ---------- */
-  #konu-not section[id^="konu-bolum-"] > div:first-of-type {
-    flex-wrap: nowrap !important;
-    gap: 8px !important;
-    margin-top: 8px !important;
-  }
-  #konu-not section[id^="konu-bolum-"] > div:first-of-type > button,
-  #konu-not section[id^="konu-bolum-"] > div:first-of-type > span {
-    width: 38px !important;
-    height: 38px !important;
-    min-height: 38px !important;
-    padding: 0 !important;
-    border-radius: 50% !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    font-size: 0 !important;
-    line-height: 1 !important;
-    flex: 0 0 auto;
-    -webkit-tap-highlight-color: transparent;
-  }
-  #konu-not section[id^="konu-bolum-"] > div:first-of-type svg {
-    width: 18px !important;
-    height: 18px !important;
-  }
-  /* 📌 Burada kaldım / burada kaldın işareti */
-  #konu-not section[id^="konu-bolum-"] > div:first-of-type > button[aria-label*="Burada kaldım"]::before,
-  #konu-not section[id^="konu-bolum-"] > div:first-of-type > span::before {
-    content: "📌";
-    font-size: 16px;
-    line-height: 1;
-  }
-  /* İşareti kaldır */
-  #konu-not section[id^="konu-bolum-"] > div:first-of-type > button[class*="text-[#9a3b1e]"]::before {
-    content: "✕";
-    font-size: 15px;
-    font-weight: 800;
-    line-height: 1;
-  }
-  /* Okudum: işaretlenince dolu tik, değilken soluk tik */
-  #konu-not section[id^="konu-bolum-"] > div:first-of-type > button:last-child::before {
-    content: "✓";
-    font-size: 18px;
-    font-weight: 900;
-    line-height: 1;
-    opacity: .4;
-  }
-  #konu-not section[id^="konu-bolum-"] > div:first-of-type > button:last-child[aria-pressed="true"]::before {
-    opacity: 1;
-  }
-
   /* ---------- Sol alt: Başlıklar simgesi + yukarı ok yan yana ---------- */
   .vmr-headings-btn {
     left: 12px !important;
@@ -295,80 +244,9 @@
   }
   body.vmr-selecting #vm-top-btn { display: none !important; }
 
-  /* ---------- İkinci küçültme: simgeler, sesli okuma ---------- */
+  /* ---------- İkinci küçültme: simgeler ---------- */
 
-  /* Bölüm simgeleri daha da küçük */
-  #konu-not section[id^="konu-bolum-"] > div:first-of-type {
-    gap: 6px !important;
-    margin-top: 6px !important;
-  }
-  #konu-not section[id^="konu-bolum-"] > div:first-of-type > button,
-  #konu-not section[id^="konu-bolum-"] > div:first-of-type > span {
-    width: 30px !important;
-    height: 30px !important;
-    min-height: 30px !important;
-  }
-  #konu-not section[id^="konu-bolum-"] > div:first-of-type svg {
-    width: 15px !important;
-    height: 15px !important;
-  }
-  #konu-not section[id^="konu-bolum-"] > div:first-of-type > button[aria-label*="Burada kaldım"]::before,
-  #konu-not section[id^="konu-bolum-"] > div:first-of-type > span::before {
-    font-size: 13px;
-  }
-  #konu-not section[id^="konu-bolum-"] > div:first-of-type > button:last-child::before {
-    font-size: 15px;
-  }
-
-  /* Sesli okuma + kaç defa çalıştın: ince şerit */
-  #konu-not div[class~="mt-4"][class~="flex"][class~="rounded-2xl"] {
-    margin-top: 8px !important;
-    padding: 8px 10px !important;
-    gap: 6px !important;
-    border-radius: 14px !important;
-  }
-  /* Sesli okuma satırı */
-  #konu-not div[class~="mt-4"][class~="rounded-2xl"] > span:first-child {
-    font-size: 12.5px !important;
-  }
-  #konu-not div[class~="mt-4"][class~="rounded-2xl"] .vm-btn {
-    padding: 5px 10px !important;
-    font-size: 12px !important;
-    min-height: 28px !important;
-  }
-  #konu-not div[class~="mt-4"][class~="rounded-2xl"] > span[class~="text-sm"] {
-    font-size: 11.5px !important;
-  }
-  #konu-not div[class~="mt-4"][class~="rounded-2xl"] > button[class~="rounded-full"] {
-    padding: 3px 8px !important;
-    font-size: 11.5px !important;
-    min-height: 26px !important;
-  }
-  /* "Okunan bölüm kendiliğinden ekrana gelir" notu telefonda yok */
-  #konu-not div[class~="mt-4"][class~="rounded-2xl"] > span:last-child[class~="text-sm"] {
-    display: none !important;
-  }
-  /* Kaç defa çalıştın satırı */
-  #konu-not div[class~="mt-4"][class~="rounded-2xl"] p.font-display {
-    font-size: 14.5px !important;
-    line-height: 1.25 !important;
-  }
-  #konu-not div[class~="mt-4"][class~="rounded-2xl"] p[class~="text-sm"] {
-    font-size: 11.5px !important;
-    margin-top: 0 !important;
-  }
-  #konu-not div[class~="mt-4"][class~="rounded-2xl"] > button[class~="bg-[var(--primary)]"] {
-    padding: 6px 11px !important;
-    font-size: 12.5px !important;
-    gap: 5px !important;
-    min-height: 30px !important;
-  }
-  #konu-not div[class~="mt-4"][class~="rounded-2xl"] > button svg {
-    width: 14px !important;
-    height: 14px !important;
-  }
-
-  /* Tam ekran / Cümle seç hapları da incelir */
+  /* Cümle seç hapı da incelir */
   .vmr-reading-enter {
     min-height: 30px !important;
     padding: 5px 9px !important;
@@ -380,29 +258,6 @@
   }
   .vmr-sentence-btn svg { width: 14px !important; height: 14px !important; }
 
-  /* ---------- Başlıklar: Cümle seç gibi turuncu, belirgin hap ---------- */
-  .vmr-headings-btn {
-    left: 12px !important;
-    bottom: calc(12px + env(safe-area-inset-bottom, 0px)) !important;
-    width: auto !important;
-    height: auto !important;
-    min-height: 36px !important;
-    padding: 7px 12px !important;
-    border-radius: 999px !important;
-    border: 1px solid #c9821e !important;
-    background: var(--accent, #e8a13a) !important;
-    color: #2b1d05 !important;
-    font-size: 13px !important;
-    font-weight: 900 !important;
-    line-height: 1.2 !important;
-    gap: 6px !important;
-    justify-content: center !important;
-    box-shadow: 0 10px 26px rgba(18,60,46,.28) !important;
-  }
-  .vmr-headings-btn svg {
-    width: 16px !important;
-    height: 16px !important;
-  }
   /* Yukarı ok butonu kaldırıldı */
   #vm-top-btn { display: none !important; }
 
