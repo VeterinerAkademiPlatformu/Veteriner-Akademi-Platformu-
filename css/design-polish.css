@@ -196,3 +196,19 @@
   box-shadow:0 10px 26px rgba(18,60,46,.35) !important;
 }
 #vm-top-btn{display:none !important}
+
+/* ---------- Gece modu: Yardım satırları beyaza dönmesin ---------- */
+.night-mode .vmhi-menu-btn{
+  background:linear-gradient(180deg,#2a352e,#232d27) !important;
+  border-color:#3a4a3f !important;
+  color:#cfe8d8 !important;
+  box-shadow:none !important;
+}
+.night-mode .vmhi-menu-btn:hover{
+  background:linear-gradient(180deg,#33413a,#2a352e) !important;
+}
+.night-mode .vmhi-menu-btn .vmhi-sub{color:#a9b8a4 !important}
+.night-mode .vmhi-menu-btn .vmhi-ico{
+  background:#1d2822 !important;
+  border-color:#3a4a3f !important;
+}
