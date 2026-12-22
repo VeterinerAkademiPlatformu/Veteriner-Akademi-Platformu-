@@ -809,3 +809,17 @@ body:has(.night-mode) .vm-pre { color:#f2ead8 !important; }
     border-color:rgba(240,164,60,.8) !important;
   }
 }
+
+/* ---------- va52: tam ekranda iki baloncuk da yok ----------
+   İçerik listesi (sol) ve Cümle seç (sağ) baloncukları tam
+   ekran okuma modunda görünmez. Kural, va51'deki şeffaf
+   baloncuk kuralından güçlü; sınıf düşse bile aria-label
+   ile yine gizlenir. Tam ekrandan çık düğmesi kalır. */
+body.vmr-reading-fs button.vmr-headings-btn.vm-bubble-btn,
+body.vmr-reading-fs button.vmr-sentence-btn.vm-bubble-btn,
+body.vmr-reading-fs .vm-bubble-btn,
+body.vmr-reading-fs button[aria-label="Başlık listesini aç"],
+body.vmr-reading-fs button[aria-label="Cümle seç"],
+body.vmr-reading-fs button[aria-label="Cümle seçimini bitir"]{
+  display:none !important;
+}
