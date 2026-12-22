@@ -304,7 +304,8 @@
       var b = btns[i];
       if (b.classList.contains("vm-menu-fab")) continue;
       if (b.closest && (b.closest(".pc-menu aside") ||
-          b.closest("#vmhi-course") || b.closest(".vm-pres-topbar"))) {
+          b.closest("#vmhi-course") || b.closest(".vm-pres-topbar") ||
+          b.closest(".vm-bottombar") || b.closest(".vm-study-page"))) {
         continue;
       }
       var label = clean(b.getAttribute("aria-label") || "");
@@ -339,15 +340,17 @@
       b.classList.add("vm-icon-only");
       b.classList.add(ICON_ONLY[t]);
     }
-    var home = !!document.querySelector(
+    var searchInput = document.querySelector(
       'input[placeholder*="apoptin"]');
-    if (!home) {
-      var heads = document.querySelectorAll("h1,h2");
-      for (var k = 0; k < heads.length; k++) {
-        if (clean(heads[k].textContent) === "Ne arıyorsun?") {
-          home = true; break;
-        }
-      }
+    var home = !!searchInput &&
+      !clean(searchInput.value) &&
+      !document.querySelector("#vmhi-course") &&
+      !(document.body &&
+        document.body.classList.contains("vm-menu-sheet-open"));
+    if (home && document.body &&
+        document.body.innerText &&
+        document.body.innerText.indexOf("sonuç bulundu") >= 0) {
+      home = false;
     }
     if (document.body) {
       var wasHome = document.body.classList.contains("vm-home");
@@ -450,16 +453,33 @@
     }
   }
   function openGroup(label) {
-    openMenu();
+    var wasOpen = menuOpen();
+    if (wasOpen) closeMenu();
     setTimeout(function () {
       var b = asideButton(label);
+      if (b) b.click();
+    }, wasOpen ? 120 : 0);
+  }
+  function cleanMenu() {
+    var a = aside(); if (!a) return;
+    var dup = ["Bugün Ne Çalışayım?", "Sunum", "Dersler",
+               "Çalışma", "Araçlar"];
+    dup.forEach(function (label) {
+      var b = asideButton(label);
       if (!b) return;
-      if (b.getAttribute("aria-expanded") === "false") b.click();
-      setTimeout(function () {
-        try { b.scrollIntoView({ block: "start", behavior: "smooth" }); }
-        catch (e) { b.scrollIntoView(); }
-      }, 380);
-    }, 80);
+      var target = b;
+      if ((label === "Dersler" || label === "Çalışma" ||
+           label === "Araçlar") && b.parentElement &&
+          b.parentElement !== a) {
+        target = b.parentElement;
+      }
+      target.classList.add("vm-menu-dup");
+      if (label === "Sunum" && b.nextElementSibling &&
+          clean(b.nextElementSibling.textContent)
+            .indexOf("Ders seç") >= 0) {
+        b.nextElementSibling.classList.add("vm-menu-dup");
+      }
+    });
   }
 
   var ICON = {
@@ -543,6 +563,9 @@
     closePage();
     if (id === "home") {
       closeMenu();
+      var courseClose = document.querySelector(
+        "#vmhi-course .vmhi-course-close");
+      if (courseClose) courseClose.click();
       var st = window.history.state;
       var nav = st && typeof st.vmNav === "number" ? st.vmNav : 0;
       if (nav > 0) window.history.go(-nav);
@@ -577,15 +600,35 @@
   function sync() {
     if (!mq.matches) return;
     build();
-    if (document.body.classList.contains("vm-home") && active !== 0 &&
-        !(page && page.classList.contains("vm-open"))) {
-      setActive(0);
+    cleanMenu();
+    if (bar) {
+      var btns = bar.querySelectorAll("button");
+      for (var k = 0; k < btns.length; k++) {
+        btns[k].classList.remove("vm-menu-fab");
+      }
     }
-    if (document.querySelector("[data-pres-slide-area]") &&
-        active !== 2 && !menuOpen()) {
-      setActive(2);
+    document.body.classList.toggle("vm-fullscreen",
+      !!document.fullscreenElement);
+    var course = document.querySelector("#vmhi-course");
+    if (page && page.classList.contains("vm-open")) {
+      if (active !== 3) setActive(3);
+    } else if (course) {
+      var title = course.querySelector("h1,h2");
+      var t = title ? clean(title.textContent) : "";
+      if (t === "Sunum" && active !== 2) setActive(2);
+      else if (t === "Dersler" && active !== 1) setActive(1);
+    } else if (document.querySelector("[data-pres-slide-area]") &&
+        !menuOpen()) {
+      if (active !== 2) setActive(2);
+    } else if (menuOpen()) {
+      if (active !== 4) setActive(4);
+    } else if (document.body.classList.contains("vm-home")) {
+      if (active !== 0) setActive(0);
     }
   }
+  document.addEventListener("fullscreenchange", function () {
+    try { sync(); } catch (e) {}
+  });
   if (window.MutationObserver) {
     var scheduled = false;
     new MutationObserver(function () {
