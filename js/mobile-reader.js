@@ -239,9 +239,11 @@
   }
   function annotateNote(note) {
     if (note) {
-      all('section[id^="konu-bolum-"]', note).forEach(function (sec) {
-        var divs = all(":scope > div", sec);
-        if (divs[0]) add(divs[0], "vmr-section-actions");
+      /* Bölümün ilk div'i eylem satırı değil, bölüm metninin
+         kendisidir. Eski sürüm onu eylem sanıp tam ekranda
+         gizliyordu; sınıf kalmışsa temizle, bir daha ekleme. */
+      all(".vmr-section-actions", note).forEach(function (el) {
+        el.classList.remove("vmr-section-actions");
       });
     }
     all('button[aria-label="Geri baloncuğunu kapat, burada kal"]')

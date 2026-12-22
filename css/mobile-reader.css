@@ -131,9 +131,18 @@ body.vmr-reading-fs #konu-not {
    konu geçişi ve ilgili konular gider; başlık ve notlar kalır. */
 body.vmr-reading-fs #konu-not > div,
 body.vmr-reading-fs #konu-not > nav,
-body.vmr-reading-fs #konu-not > section:not([id^="konu-bolum-"]),
-body.vmr-reading-fs .vmr-section-actions {
+body.vmr-reading-fs #konu-not > section:not([id^="konu-bolum-"]) {
   display: none !important;
+}
+/* Bölüm metni tam ekranda görünür kalır. Eski sınıf bir şekilde
+   kalmış olsa bile metin gizlenmez. */
+body.vmr-reading-fs #konu-not section[id^="konu-bolum-"] > div {
+  display: block !important;
+}
+@media (min-width: 1400px) {
+  body.vmr-reading-fs #konu-not section[id^="konu-bolum-"] > div {
+    display: revert !important;
+  }
 }
 body.vmr-reading-fs #konu-not section[id^="konu-bolum-"] {
   scroll-margin-top: 18px !important;
