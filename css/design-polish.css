@@ -397,18 +397,6 @@ body:has(.night-mode) .vmr-headings-btn svg,
     transform:translateX(-50%);
     bottom:calc(12px + env(safe-area-inset-bottom,0px)) !important;
   }
-  .vm-icon-only{
-    width:44px !important;height:44px !important;
-    min-width:44px !important;min-height:44px !important;
-    padding:0 !important;border-radius:50% !important;
-    font-size:0 !important;gap:0 !important;
-    display:inline-flex !important;
-    align-items:center;justify-content:center;
-    overflow:hidden !important;white-space:nowrap !important;
-  }
-  .vm-icon-only svg{
-    width:21px !important;height:21px !important;flex:0 0 auto;
-  }
 }
 
 
@@ -444,34 +432,11 @@ body:has(.night-mode) .vmr-headings-btn svg,
    düğmeler kenardan içeri alınır. Ana sayfa kilitlenir:
    boşuna kaydırıp başlığı yukarı kaçırmak yok. */
 @media (max-width:1023px){
-  .vm-menu-fab *,.vm-icon-only *{
+  .vm-menu-fab *{
     font-size:0 !important;line-height:0 !important;
   }
-  .vm-menu-fab > *:not(svg),
-  .vm-icon-only > *:not(svg){display:none !important}
+  .vm-menu-fab > *:not(svg){display:none !important}
   .vm-menu-fab svg{color:#fff8ea !important}
-  .vm-icon-only svg{color:#123c2e !important}
-  .vm-icon-headings{
-    position:fixed !important;
-    left:14px !important;right:auto !important;
-    top:auto !important;
-    bottom:calc(12px + env(safe-area-inset-bottom,0px)) !important;
-    transform:none !important;margin:0 !important;z-index:45 !important;
-  }
-  .vm-icon-sentence{
-    position:fixed !important;
-    right:14px !important;left:auto !important;
-    top:auto !important;
-    bottom:calc(12px + env(safe-area-inset-bottom,0px)) !important;
-    transform:none !important;margin:0 !important;z-index:45 !important;
-  }
-  .vm-icon-full{
-    position:fixed !important;
-    left:14px !important;right:auto !important;
-    top:calc(74px + env(safe-area-inset-top,0px)) !important;
-    bottom:auto !important;
-    transform:none !important;margin:0 !important;z-index:45 !important;
-  }
   html:has(> body.vm-home){overflow:hidden !important}
   body.vm-home{
     overflow:hidden !important;height:100dvh !important;
@@ -531,10 +496,6 @@ body:has(.night-mode) .vmr-headings-btn svg,
   .vm-bottombar button.vm-bb-active svg{transform:translateY(-1px) scale(1.08)}
   /* Eski tek Menü düğmesi artık yok, çubukta var */
   .vm-menu-fab{display:none !important}
-  /* Okuma düğmeleri çubuğun üstüne çıkar */
-  .vm-icon-headings,.vm-icon-sentence{
-    bottom:calc(88px + env(safe-area-inset-bottom,0px)) !important;
-  }
   .pc-main{padding-bottom:96px !important}
   body.vm-home .pc-main{padding-bottom:0 !important}
 
@@ -685,13 +646,7 @@ body:has(.night-mode) .vmr-headings-btn svg,
 }
 
 
-/* ---------- va44: simge düğmelerinde yazı gizli ---------- */
-@media (max-width:1023px){
-  .vm-icon-only *{font-size:0 !important;line-height:0 !important}
-  .vm-icon-only span{display:none !important}
-}
-
-/* ---------- va45: Başlık / Cümle baloncukları sadece simge ---------- */
+/* ---------- va46: Başlık / Cümle baloncukları şeffaf, sadece simge ---------- */
 @media (max-width:1023px){
   .vm-bubble-btn{
     width:52px !important;height:52px !important;
@@ -701,33 +656,78 @@ body:has(.night-mode) .vmr-headings-btn svg,
     font-size:0 !important;gap:0 !important;
     bottom:calc(88px + env(safe-area-inset-bottom,0px)) !important;
     z-index:66 !important;
-    box-shadow:0 10px 26px rgba(10,30,22,.38) !important;
+    background:rgba(255,252,240,.38) !important;
+    border:1.5px solid rgba(18,60,46,.42) !important;
+    color:#123c2e !important;
+    box-shadow:0 6px 18px rgba(10,30,22,.22) !important;
     -webkit-tap-highlight-color:transparent;
   }
   .vm-bubble-btn > svg{display:none !important}
-  .vm-bubble-icon{display:flex;align-items:center;justify-content:center}
-  .vm-bubble-icon svg{width:24px;height:24px}
+  .vm-bubble-icon{display:flex !important;align-items:center;justify-content:center}
+  .vm-bubble-icon svg{width:24px !important;height:24px !important}
   .vmr-headings-btn.vm-bubble-btn{
     left:14px !important;right:auto !important;
-    background:#123c2e !important;color:#f5b04c !important;
-    border:1.5px solid rgba(240,164,60,.55) !important;
   }
   .vmr-sentence-btn.vm-bubble-btn{
     right:14px !important;left:auto !important;
-    background:var(--accent,#e8a13a) !important;color:#2b1d05 !important;
-    border:1.5px solid rgba(43,29,5,.25) !important;
+    color:#7a4d05 !important;
+    border-color:rgba(154,98,6,.5) !important;
   }
   .vmr-sentence-btn.vm-bubble-active{
-    background:var(--primary,#1d6a4a) !important;color:#fff8ea !important;
-    box-shadow:0 0 0 4px rgba(240,164,60,.55),0 10px 26px rgba(10,30,22,.38) !important;
+    background:rgba(29,106,74,.55) !important;color:#fff8ea !important;
+    border-color:rgba(240,164,60,.8) !important;
+    box-shadow:0 0 0 4px rgba(240,164,60,.45),0 6px 18px rgba(10,30,22,.3) !important;
   }
-  body:has(.night-mode) .vmr-headings-btn.vm-bubble-btn,
-  .night-mode .vmr-headings-btn.vm-bubble-btn{
-    background:#1d2b23 !important;color:#f5b04c !important;
-    border-color:rgba(240,164,60,.6) !important;
+  body:has(.night-mode) .vm-bubble-btn,
+  .night-mode .vm-bubble-btn{
+    background:rgba(16,26,20,.42) !important;
+    border-color:rgba(245,176,76,.6) !important;
+    color:#f5b04c !important;
+    box-shadow:0 6px 18px rgba(0,0,0,.4) !important;
+  }
+  body:has(.night-mode) .vmr-sentence-btn.vm-bubble-btn,
+  .night-mode .vmr-sentence-btn.vm-bubble-btn{
+    color:#ffd28a !important;
+  }
+  body:has(.night-mode) .vmr-sentence-btn.vm-bubble-active,
+  .night-mode .vmr-sentence-btn.vm-bubble-active{
+    background:rgba(58,154,115,.5) !important;color:#fff8ea !important;
   }
   body.vmr-selecting .vm-bubble-btn{
     bottom:calc(152px + env(safe-area-inset-bottom,0px)) !important;
   }
   body.vmr-reading-fs .vm-bubble-btn{display:none !important}
+}
+
+/* ---------- va46: içerik listesi ve cümle çubuğu ---------- */
+@media (max-width:1023px){
+  body.vm-toc-open .vm-bubble-btn,
+  body.vm-toc-open .vmr-reading-enter-mobile{
+    display:none !important;
+  }
+  div[role="dialog"][aria-label="Konu başlıkları"]{
+    z-index:90 !important;
+  }
+  div[role="dialog"][aria-label="Konu başlıkları"] > div:last-child{
+    padding-bottom:calc(20px + env(safe-area-inset-bottom,0px)) !important;
+  }
+  .vmr-sentence-bar{
+    bottom:calc(84px + env(safe-area-inset-bottom,0px)) !important;
+    z-index:60 !important;
+    padding-left:12px !important;padding-right:12px !important;
+    padding-bottom:0 !important;
+  }
+  .vmr-sentence-bar > div{
+    background:#fff8ea !important;
+    border-color:var(--accent,#e8a13a) !important;
+  }
+  body:has(.night-mode) .vmr-sentence-bar > div,
+  .night-mode .vmr-sentence-bar > div{
+    background:#1c211d !important;
+    color:#f2ead8 !important;
+  }
+  .night-mode button[aria-label^="Cümleyi seç:"]{
+    background:rgba(255,248,234,.07) !important;
+    color:var(--ink,#f2ead8) !important;
+  }
 }

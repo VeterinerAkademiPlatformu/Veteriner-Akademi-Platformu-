@@ -195,23 +195,8 @@
     }
   }
 
-  var ICON_ONLY = {
-    "Başlıklar": "vm-icon-headings",
-    "Cümle seç": "vm-icon-sentence"
-  };
   function annotateIconButtons() {
     if (!mq.matches) return;
-    var btns = document.querySelectorAll("button");
-    for (var i = 0; i < btns.length; i++) {
-      var b = btns[i];
-      var t = clean(b.textContent);
-      if (!ICON_ONLY[t]) continue;
-      if (b.closest && (b.closest(".pc-menu aside") ||
-          b.closest("#vmhi-course"))) continue;
-      if (!b.getAttribute("aria-label")) b.setAttribute("aria-label", t);
-      b.classList.add("vm-icon-only");
-      b.classList.add(ICON_ONLY[t]);
-    }
     var searchInput = document.querySelector(
       'input[placeholder*="apoptin"]');
     /* Liste sayfası kapanınca DOM'da kalır; açık sınıfına bakılır,

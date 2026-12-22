@@ -1,7 +1,7 @@
 // Veteriner Akademi önbelleği: tekrar açılışları hızlandırır.
 // Aynı kökenli dosyalar önce önbellekten verilir, arkada güncellenir.
 // Giriş/Firebase isteklerine dokunulmaz (farklı köken).
-var CACHE = "va-cache-v2";
+var CACHE = "va-cache-v3";
 self.addEventListener("install", function (e) { self.skipWaiting(); });
 self.addEventListener("activate", function (e) {
   e.waitUntil(caches.keys().then(function (keys) {

@@ -42,6 +42,12 @@
 
   // ---------- Tam ekran okuma ----------
   function captureAnchor() {
+    document.body.classList.toggle(
+      "vm-toc-open",
+      !!document.querySelector(
+        'div[role="dialog"][aria-label="Konu başlıkları"]')
+    );
+
     var note = document.getElementById("konu-not");
     if (!note) return null;
     var chosen = note;
@@ -241,6 +247,8 @@
     '<path d="M5.5 12h13"/></svg>';
   function bubbleIcon(b, svg) {
     add(b, "vm-bubble-btn");
+    b.classList.remove("vm-icon-only", "vm-icon-headings",
+      "vm-icon-sentence");
     Array.prototype.slice.call(b.childNodes).forEach(function (n) {
       if (n.nodeType === 3) n.remove();
     });
