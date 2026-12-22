@@ -342,9 +342,16 @@
     }
     var searchInput = document.querySelector(
       'input[placeholder*="apoptin"]');
+    /* Liste sayfası kapanınca DOM'da kalır; açık sınıfına bakılır,
+       yoksa ana sayfa bir daha hiç algılanmaz. Çalışma sayfası,
+       sunum ve konu notu açıkken de ana sayfa kilidi çalışmaz;
+       yoksa arama sonuçları ve listeler kaydırılamaz. */
     var home = !!searchInput &&
       !clean(searchInput.value) &&
-      !document.querySelector("#vmhi-course") &&
+      !document.querySelector("#vmhi-course.vmhi-course-open") &&
+      !document.querySelector(".vm-study-page.vm-open") &&
+      !document.querySelector("[data-pres-slide-area]") &&
+      !document.querySelector("#konu-not") &&
       !(document.body &&
         document.body.classList.contains("vm-menu-sheet-open"));
     if (home && document.body &&
@@ -462,24 +469,29 @@
   }
   function cleanMenu() {
     var a = aside(); if (!a) return;
-    var dup = ["Bugün Ne Çalışayım?", "Sunum", "Dersler",
-               "Çalışma", "Araçlar"];
-    dup.forEach(function (label) {
-      var b = asideButton(label);
-      if (!b) return;
-      var target = b;
-      if ((label === "Dersler" || label === "Çalışma" ||
-           label === "Araçlar") && b.parentElement &&
-          b.parentElement !== a) {
-        target = b.parentElement;
+    /* Alt çubukta olanlar menüde durmaz. İlk eşleşme değil,
+       bütün düğmeler taranır; React sınıfı yenilese de
+       sync aralıklı çalıştığı için kalıntı geri gelmez. */
+    var btns = a.querySelectorAll("button");
+    for (var i = 0; i < btns.length; i++) {
+      var b = btns[i];
+      var text = clean(b.textContent);
+      if (text.indexOf("Bugün Ne Çalışayım?") === 0) {
+        b.classList.add("vm-menu-dup");
+      } else if (text.indexOf("Sunum") === 0 &&
+                 b.hasAttribute("aria-expanded")) {
+        b.classList.add("vm-menu-dup");
+        var sib = b.nextElementSibling;
+        if (sib && clean(sib.textContent).indexOf("Ders seç") >= 0) {
+          sib.classList.add("vm-menu-dup");
+        }
+      } else if (text === "Dersler" || text === "Çalışma" ||
+                 text === "Araçlar") {
+        var target = (b.parentElement && b.parentElement !== a)
+          ? b.parentElement : b;
+        target.classList.add("vm-menu-dup");
       }
-      target.classList.add("vm-menu-dup");
-      if (label === "Sunum" && b.nextElementSibling &&
-          clean(b.nextElementSibling.textContent)
-            .indexOf("Ders seç") >= 0) {
-        b.nextElementSibling.classList.add("vm-menu-dup");
-      }
-    });
+    }
   }
 
   var ICON = {
@@ -564,7 +576,7 @@
     if (id === "home") {
       closeMenu();
       var courseClose = document.querySelector(
-        "#vmhi-course .vmhi-course-close");
+        "#vmhi-course.vmhi-course-open .vmhi-course-close");
       if (courseClose) courseClose.click();
       var st = window.history.state;
       var nav = st && typeof st.vmNav === "number" ? st.vmNav : 0;
@@ -609,14 +621,20 @@
     }
     document.body.classList.toggle("vm-fullscreen",
       !!document.fullscreenElement);
-    var course = document.querySelector("#vmhi-course");
+    /* Kapalı liste sayfası DOM'da durur; yalnızca açıkken sayılır.
+       Konu listesinde başlık ders adıdır, alt yazıdaki "sunum"
+       sözcüğü hangi sekmede olunduğunu söyler. */
+    var course = document.querySelector("#vmhi-course.vmhi-course-open");
     if (page && page.classList.contains("vm-open")) {
       if (active !== 3) setActive(3);
     } else if (course) {
       var title = course.querySelector("h1,h2");
       var t = title ? clean(title.textContent) : "";
-      if (t === "Sunum" && active !== 2) setActive(2);
-      else if (t === "Dersler" && active !== 1) setActive(1);
+      var sub = course.querySelector(".vmhi-course-titles p");
+      var st = sub ? clean(sub.textContent) : "";
+      var want = (t === "Çalışma" || t === "Araçlar") ? 3
+        : (t === "Sunum" || st.indexOf("sunum") >= 0) ? 2 : 1;
+      if (active !== want) setActive(want);
     } else if (document.querySelector("[data-pres-slide-area]") &&
         !menuOpen()) {
       if (active !== 2) setActive(2);
@@ -639,8 +657,13 @@
         try { sync(); } catch (e) {}
       });
     }).observe(document.documentElement,
-      { subtree: true, childList: true });
+      { subtree: true, childList: true,
+        attributes: true, attributeFilter: ["class"] });
   }
+  /* Sınıf değişimiyle açılan sayfalar (liste, menü, tam ekran)
+     gözlemciye her zaman düşmez; aralıklı denetim vurguyu ve
+     menü temizliğini güncel tutar. */
+  setInterval(function () { try { sync(); } catch (e) {} }, 400);
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", sync);
   } else sync();

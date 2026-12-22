@@ -92,15 +92,16 @@
       "border-radius:20px;background:var(--cream);padding:26px 18px;" +
       "text-align:center;cursor:pointer;line-height:1.55}",
     ".vm-up-drop strong{color:var(--primary-dark);font-size:17px}",
-    ".vm-up-row{display:flex;gap:8px;align-items:center;" +
+    ".vm-up-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;" +
       "border:1.5px solid var(--line);border-radius:14px;" +
       "background:var(--cream);padding:9px 11px;margin-top:8px}",
-    ".vm-up-path{flex:1;min-width:0;border:0;background:transparent;" +
+    ".vm-up-path{flex:1 1 150px;min-width:0;border:0;background:transparent;" +
       "color:var(--ink);font:inherit;font-weight:700;font-size:14px;" +
       "outline:none}",
     ".vm-up-size{color:var(--muted);font-size:12.5px;font-weight:700;" +
       "white-space:nowrap}",
-    ".vm-up-status{font-size:13px;font-weight:800;white-space:nowrap}",
+    ".vm-up-status{font-size:13px;font-weight:800;flex:1 1 100%;" +
+      "overflow-wrap:anywhere}",
     ".vm-up-remove{border:0;background:transparent;color:var(--muted);" +
       "font-size:16px;font-weight:900;cursor:pointer;padding:2px 4px}"
   ].join("\n");
@@ -1358,8 +1359,16 @@
           if (entry._statusEl) entry._statusEl.textContent = entry.status;
         });
         btn.disabled = false;
+        var hint = "";
+        if (err && /Resource not accessible/i.test(err.message || "") &&
+            valid.some(function (e) {
+              return e.path.indexOf(".github/workflows/") === 0;
+            })) {
+          hint = " Workflow dosyası için token'da Workflows:" +
+            " Read and write izni de olmalı.";
+        }
         uploadMsg("Yükleme olmadı: " +
-          (err && err.message ? err.message : err), false);
+          (err && err.message ? err.message : err) + hint, false);
       });
     });
   }
