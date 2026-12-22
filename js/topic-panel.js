@@ -1056,6 +1056,84 @@
     });
   }
 
+
+  /* Bütün dosyalar tek commit: her dosya ayrı commit olursa
+     her biri ayrı Pages yayını başlatır, ortadakiler iptal
+     olup ünleme düşer. Blob + tree + tek commit ile tek
+     yayın olur. */
+  function ghCommitMany(entries, message) {
+    var byPath = {};
+    entries.forEach(function (entry) { byPath[entry.path] = entry; });
+    var list = Object.keys(byPath).map(function (path) {
+      return byPath[path];
+    });
+    return ghBranch().then(function (branch) {
+      var repoPath = "/repos/" + GH_OWNER + "/" + GH_REPO;
+      var refPath = repoPath + "/git/ref/heads/" +
+        branch.split("/").map(encodeURIComponent).join("/");
+      var refsPath = repoPath + "/git/refs/heads/" +
+        branch.split("/").map(encodeURIComponent).join("/");
+      var blobs = [];
+      var chain = Promise.resolve();
+      list.forEach(function (entry) {
+        chain = chain.then(function () {
+          return ghFetch(repoPath + "/git/blobs", {
+            method: "POST",
+            body: JSON.stringify({
+              content: bytesBase64(entry.bytes),
+              encoding: "base64"
+            })
+          }).then(function (blob) {
+            blobs.push({
+              path: entry.path,
+              mode: "100644",
+              type: "blob",
+              sha: blob.sha
+            });
+          });
+        });
+      });
+      function attempt(retriesLeft) {
+        return ghFetch(refPath).then(function (ref) {
+          var headSha = ref && ref.object ? ref.object.sha : "";
+          return ghFetch(repoPath + "/git/commits/" + headSha)
+            .then(function (head) {
+              return ghFetch(repoPath + "/git/trees", {
+                method: "POST",
+                body: JSON.stringify({
+                  base_tree: head.tree.sha,
+                  tree: blobs
+                })
+              });
+            }).then(function (tree) {
+              return ghFetch(repoPath + "/git/commits", {
+                method: "POST",
+                body: JSON.stringify({
+                  message: message,
+                  tree: tree.sha,
+                  parents: [headSha]
+                })
+              });
+            }).then(function (commit) {
+              return ghFetch(refsPath, {
+                method: "PATCH",
+                body: JSON.stringify({ sha: commit.sha, force: false })
+              }).then(function () { return commit; });
+            });
+        }).catch(function (err) {
+          /* Bu sırada başka commit geldiyse yeni başın üstüne
+             bir kez daha dene; bloblar hazır, tekrar yüklenmez. */
+          if (retriesLeft > 0 &&
+              (err.status === 409 || err.status === 422)) {
+            return attempt(retriesLeft - 1);
+          }
+          throw err;
+        });
+      }
+      return chain.then(function () { return attempt(1); });
+    });
+  }
+
   function cleanPath(path) {
     var p = String(path || "").replace(/\\/g, "/").trim();
     p = p.replace(/^\.?\/+/, "");
@@ -1235,40 +1313,53 @@
         btn.disabled = false;
         return;
       }
-      var okCount = 0;
-      var chain = Promise.resolve();
+      var valid = [];
       uploadEntries.forEach(function (entry) {
-        chain = chain.then(function () {
-          var path = cleanPath(entry.path);
-          if (!path) {
-            entry.status = "✗ yol geçersiz";
-            if (entry._statusEl) entry._statusEl.textContent = entry.status;
-            return;
-          }
-          entry.path = path;
-          entry.status = "yükleniyor…";
+        var path = cleanPath(entry.path);
+        if (!path) {
+          entry.status = "✗ yol geçersiz";
           if (entry._statusEl) entry._statusEl.textContent = entry.status;
-          return ghCommitBytes(path, entry.bytes, "Dosya Yükle: " + path)
-            .then(function () {
-              okCount++;
-              entry.status = "✓ yüklendi";
-              if (entry._statusEl) entry._statusEl.textContent = entry.status;
-            })
-            .catch(function (err) {
-              entry.status = "✗ " + (err && err.message ? err.message : "hata");
-              if (entry._statusEl) entry._statusEl.textContent = entry.status;
-            });
-        });
-      });
-      return chain.then(function () {
-        btn.disabled = false;
-        if (okCount === uploadEntries.length) {
-          uploadMsg("✅ " + okCount + " dosya GitHub'a commit edildi. " +
-            "Site yaklaşık bir dakika içinde güncellenir; sonra sayfayı yenile.", true);
-        } else {
-          uploadMsg(okCount + "/" + uploadEntries.length +
-            " dosya yüklendi. Başarısız olanların yanında sebebi yazıyor.", false);
+          return;
         }
+        entry.path = path;
+        entry.status = "yükleniyor…";
+        if (entry._statusEl) entry._statusEl.textContent = entry.status;
+        valid.push(entry);
+      });
+      if (!valid.length) {
+        btn.disabled = false;
+        uploadMsg("Yüklenecek geçerli dosya yok.", false);
+        return;
+      }
+      var names = valid.map(function (entry) { return entry.path; });
+      var message = "Dosya Yükle: " + (names.length <= 3
+        ? names.join(", ")
+        : names.slice(0, 3).join(", ") + " +" +
+          (names.length - 3) + " dosya");
+      return ghCommitMany(valid, message).then(function () {
+        valid.forEach(function (entry) {
+          entry.status = "✓ yüklendi";
+          if (entry._statusEl) entry._statusEl.textContent = entry.status;
+        });
+        btn.disabled = false;
+        if (valid.length === uploadEntries.length) {
+          uploadMsg("✅ " + valid.length + " dosya tek commit ile " +
+            "yüklendi. Actions'ta tek yayın görünür; yeşil olunca " +
+            "sayfayı yenile.", true);
+        } else {
+          uploadMsg(valid.length + "/" + uploadEntries.length +
+            " dosya tek commit ile yüklendi. Kalanların yanında " +
+            "sebebi yazıyor.", false);
+        }
+      }).catch(function (err) {
+        valid.forEach(function (entry) {
+          entry.status = "✗ " +
+            (err && err.message ? err.message : "hata");
+          if (entry._statusEl) entry._statusEl.textContent = entry.status;
+        });
+        btn.disabled = false;
+        uploadMsg("Yükleme olmadı: " +
+          (err && err.message ? err.message : err), false);
       });
     });
   }
