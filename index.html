@@ -212,5 +212,134 @@
 <script src="js/perf-optimize.js?v=va13"></script>
 <script src="js/improvements.js?v=va43"></script>
 <script src="js/bootstrap.js?v=va27"></script>
+
+<script>
+/* ===== Gezinme bug duzeltmesi =====
+   Bug 1: Yenileyince "kaldigin yer aciliyor" derken arkada Ana Sayfa gorunuyordu.
+   Bug 2: Menuden geri donunce konu aciliyor ama altta Menu secili kaliyordu.
+   Cozum: Konu ekrani gorunur oldugu anda alt menude Dersler secili yapilir;
+          kaldigin yer acilirken konu gelene kadar ana sayfa flasi gizlenir. */
+(function () {
+  var LABELS = ['Ana Sayfa', 'Dersler', 'Çalışma', 'Menü'];
+  var CLASSES = ['active', 'is-active', 'selected', 'current', 'aktif'];
+  var menuOpen = false;
+  var overlay = null;
+  var overlayTimer = null;
+
+  function visible(el) {
+    if (!el) return false;
+    var r = el.getBoundingClientRect();
+    var st = window.getComputedStyle(el);
+    return r.width > 0 && r.height > 0 && st.display !== 'none' && st.visibility !== 'hidden';
+  }
+  function textOf(el) { return (el.textContent || '').replace(/\s+/g, ' ').trim(); }
+
+  function navButtons() {
+    var found = {};
+    var els = document.querySelectorAll('button, a, [role="button"], .nav-item, .tab, li');
+    Array.prototype.forEach.call(els, function (el) {
+      var t = textOf(el);
+      LABELS.forEach(function (label) {
+        if (t === label || t.slice(-(label.length + 1)) === ' ' + label) {
+          var r = el.getBoundingClientRect();
+          if (r.height > 0 && (!found[label] || r.top > found[label].getBoundingClientRect().top)) {
+            found[label] = el;
+          }
+        }
+      });
+    });
+    return found;
+  }
+
+  function setActiveTab(label) {
+    var btns = navButtons();
+    if (!btns[label]) return;
+    Object.keys(btns).forEach(function (key) {
+      var el = btns[key], on = key === label;
+      if (el.dataset.vmActive === (on ? '1' : '0')) return;
+      CLASSES.forEach(function (c) { el.classList.toggle(c, on); });
+      if (on) el.setAttribute('aria-current', 'page'); else el.removeAttribute('aria-current');
+      el.dataset.vmActive = on ? '1' : '0';
+      el.style.background = on ? 'rgba(245,179,1,.16)' : 'transparent';
+      el.style.color = on ? '#f5b301' : '';
+      el.style.borderRadius = '999px';
+    });
+  }
+  window.VMSyncNav = setActiveTab;
+
+  function topicVisible() {
+    var markers = ['Önceki ekrana dön', 'Tam ekranda oku'];
+    var els = document.querySelectorAll('button, a, div, span');
+    for (var i = 0; i < els.length; i++) {
+      if (markers.indexOf(textOf(els[i])) !== -1 && visible(els[i])) return true;
+    }
+    return false;
+  }
+  function resumeToastVisible() {
+    var els = document.querySelectorAll('div, span, p');
+    for (var i = 0; i < els.length; i++) {
+      var t = textOf(els[i]);
+      if (t.length < 80 && /kaldığın yer/i.test(t) && visible(els[i])) return true;
+    }
+    return false;
+  }
+  function bootVisible() { return visible(document.getElementById('vm-boot')); }
+
+  function showOverlay() {
+    if (overlay || bootVisible()) return;
+    overlay = document.createElement('div');
+    overlay.id = 'vm-resume-overlay';
+    overlay.textContent = 'Kaldığın yer açılıyor…';
+    overlay.style.cssText = 'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;' +
+      'justify-content:center;background:#12291c;color:#f5e9d3;font:600 18px system-ui,sans-serif;';
+    document.body.appendChild(overlay);
+    clearTimeout(overlayTimer);
+    overlayTimer = setTimeout(hideOverlay, 3000);
+  }
+  function hideOverlay() {
+    clearTimeout(overlayTimer);
+    if (overlay && overlay.parentNode) overlay.parentNode.removeChild(overlay);
+    overlay = null;
+  }
+
+  var syncing = false;
+  function sync() {
+    if (syncing) return;
+    syncing = true;
+    try {
+      if (topicVisible()) {
+        hideOverlay();
+        if (!menuOpen) setActiveTab('Dersler');
+      } else if (resumeToastVisible()) {
+        showOverlay();
+      }
+    } finally { syncing = false; }
+  }
+
+  document.addEventListener('click', function (e) {
+    var t = textOf(e.target.closest ? (e.target.closest('button, a, [role="button"], li') || e.target) : e.target);
+    if (t === 'Menü' || t.slice(-5) === ' Menü') menuOpen = true;
+    else menuOpen = false;
+    setTimeout(sync, 60);
+    setTimeout(sync, 350);
+  }, true);
+  window.addEventListener('popstate', function () {
+    menuOpen = false;
+    setTimeout(sync, 60);
+    setTimeout(sync, 350);
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { menuOpen = false; setTimeout(sync, 60); }
+  });
+
+  function init() {
+    sync();
+    var mo = new MutationObserver(function () { sync(); });
+    mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style'] });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
 </body>
 </html>
