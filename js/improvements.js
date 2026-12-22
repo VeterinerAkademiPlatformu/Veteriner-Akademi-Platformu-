@@ -460,6 +460,14 @@
     }
   }
   function openGroup(label) {
+    // Öncelik: help-info.js tarafından sağlanan doğrudan gezinme API'si.
+    // Böylece gizli aside düğmelerine click göndermeye gerek kalmaz.
+    var nav = window.__VM_NAV__;
+    if (nav && typeof nav.openCourses === "function") {
+      nav.openCourses(label.indexOf("Sunum") === 0 ? "sunum" : "ders");
+      return;
+    }
+    // Eski sürümle uyumluluk için güvenli geri dönüş.
     var wasOpen = menuOpen();
     if (wasOpen) closeMenu();
     setTimeout(function () {
