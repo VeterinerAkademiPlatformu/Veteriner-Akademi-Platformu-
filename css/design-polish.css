@@ -518,3 +518,39 @@ body:has(.night-mode) .vmr-headings-btn svg,
     width:21px !important;height:21px !important;flex:0 0 auto;
   }
 }
+
+
+/* ---------- Menü ayrı tam sayfa ----------
+   Yarım sayfa ve tutamaç yok. Menü ekranın tamamını kaplar,
+   içinde normal sayfa gibi aşağı yukarı kaydırılır.
+   Kapatma simgesi sağ üstte sabit durur. */
+@media (max-width:1023px){
+  .pc-menu aside{
+    top:0 !important;bottom:0 !important;
+    height:100dvh !important;max-height:none !important;
+    border-radius:0 !important;
+    box-shadow:none !important;
+    padding-top:calc(16px + env(safe-area-inset-top,0px)) !important;
+    padding-bottom:calc(32px + env(safe-area-inset-bottom,0px)) !important;
+    overflow-y:auto !important;
+    overscroll-behavior:contain;
+    -webkit-overflow-scrolling:touch;
+  }
+  .vm-menu-handle{display:none !important}
+  .pc-menu aside.vm-menu-sheet{
+    animation:vm-menu-page-in .38s cubic-bezier(.32,.72,.24,1);
+  }
+  @keyframes vm-menu-page-in{
+    from{transform:translateY(100%)}
+    to{transform:translateY(0)}
+  }
+  body.vm-menu-sheet-open .vm-menu-close{
+    position:fixed !important;
+    top:calc(12px + env(safe-area-inset-top,0px)) !important;
+    right:14px !important;left:auto !important;
+    z-index:70 !important;
+    width:42px !important;height:42px !important;
+    border-radius:50% !important;
+    display:flex !important;align-items:center;justify-content:center;
+  }
+}
