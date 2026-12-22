@@ -410,3 +410,62 @@ body:has(.night-mode) .vmr-headings-btn svg,
 .night-mode .vmr-headings-btn svg{
   color:var(--accent,#e8a13a) !important;
 }
+
+
+/* ---------- Menü sayfası: algılama beklemeden konum ----------
+   Aside telefonda her durumda altta durur; kapalı hâli
+   uygulamanın kendi gizlemesiyle (kaydırma/görünmezlik)
+   korunur. .vm-menu-sheet yalnızca açılış animasyonu ve
+   tutamaç için. */
+@media (max-width:1023px){
+  .pc-menu aside{
+    position:fixed !important;
+    left:0 !important;right:0 !important;
+    top:auto !important;bottom:0 !important;
+    width:100% !important;max-width:none !important;
+    height:min(88dvh,780px) !important;
+    max-height:88dvh !important;
+    margin:0 !important;
+    border-radius:24px 24px 0 0 !important;
+    box-shadow:0 -18px 50px rgba(0,0,0,.35) !important;
+    padding-bottom:calc(14px + env(safe-area-inset-bottom,0px)) !important;
+  }
+}
+
+
+/* ---------- Menü düğmesi aşağıda, açılış süzülerek ----------
+   Sağ üstteki Menü hapı telefonda sağ alta iner; okuma
+   ekranında Cümle seç'in üstüne dizilir, sunumda gizlenir
+   (sunumun kendi Menü simgesi var). Sayfa tam boy aşağıdan
+   yukarı süzülür, tutamaç alanı büyütüldü. */
+@media (max-width:1023px){
+  .vm-menu-fab{
+    position:fixed !important;
+    right:14px !important;left:auto !important;
+    top:auto !important;
+    bottom:calc(14px + env(safe-area-inset-bottom,0px)) !important;
+    z-index:44 !important;
+    margin:0 !important;
+    padding:11px 19px !important;
+    border-radius:999px !important;
+    background:var(--primary-dark,#123c2e) !important;
+    color:#fff8ea !important;
+    border:1.5px solid var(--accent,#e8a13a) !important;
+    font-weight:800 !important;font-size:15px !important;
+    box-shadow:0 12px 30px rgba(0,0,0,.35) !important;
+  }
+  body:has(#konu-not) .vm-menu-fab{
+    bottom:calc(70px + env(safe-area-inset-bottom,0px)) !important;
+  }
+  body.vmr-presenting .vm-menu-fab,
+  body.vm-menu-sheet-open .vm-menu-fab{display:none !important}
+  .pc-menu aside.vm-menu-sheet{
+    animation:vm-menu-up .45s cubic-bezier(.32,.72,.24,1);
+  }
+  @keyframes vm-menu-up{
+    from{transform:translateY(100%)}
+    to{transform:translateY(0)}
+  }
+  .vm-menu-handle{height:40px !important;margin:-6px 0 0 !important}
+  .pc-menu aside.vm-menu-sheet{overscroll-behavior:contain}
+}
